@@ -73,7 +73,7 @@ test('desktop-to-mobile resize settles before subsequent wheel scrolling', async
   await expect(page.locator('#work')).not.toHaveCSS('position','fixed')
   await page.setViewportSize({ width: 375, height: 812 })
   await expect(page.locator('.pin-spacer')).toHaveCount(0)
-  await expect(page.locator('.gallery-grid')).toHaveCSS('transform', 'none')
+  await expect(page.locator('.work-wall')).toHaveCSS('transform', 'none')
   // Resize is its own flow: wait for stable document geometry, not a guessed
   // sleep or a cached target from the outgoing desktop layout.
   let previous

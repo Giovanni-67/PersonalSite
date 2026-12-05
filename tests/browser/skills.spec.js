@@ -9,12 +9,12 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
       page.on('pageerror', error => errors.push(error.message))
       await page.goto('/')
       await page.evaluate(() => document.fonts.ready)
-      await expect(page.locator('.site-loader')).toBeHidden()
       if (viewport.width < 900) await page.getByRole('button', { name: 'Open navigation' }).click()
       await page.getByRole('link', { name: 'Skills', exact: true }).click()
       await expect(page).toHaveURL(/#skills$/)
       const section = page.locator('#skills')
       await expect.poll(() => section.evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
+      await section.getByRole('button', { name: 'List', exact: true }).click()
       await expect(section.locator('h3')).toHaveText([
         'Programming & web languages', 'Frameworks & technologies',
         'Tools & environments', 'Areas of interest', 'Spoken languages',
@@ -22,7 +22,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
       await expect(section).not.toContainText(/Concepts explored|Currently expanding|Binary trees|TCP sockets|Multithreading|race conditions/i)
       await expect(section).toContainText('English (native/bilingual) · Mandarin (native/bilingual)')
 
-      for (const group of await section.locator('.skill-group').all()) {
+      for (const group of await section.locator('.skill-inventory__row').all()) {
         await group.scrollIntoViewIfNeeded()
         await expect(group).toHaveCSS('opacity', '1')
         await expect(group).toHaveCSS('transform', 'none')

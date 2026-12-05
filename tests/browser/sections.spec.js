@@ -7,7 +7,6 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650
     page.on('pageerror', error => errors.push(error.message))
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
-    await expect(page.locator('.site-loader')).toBeHidden()
     for (const id of ['about', 'experience', 'education', 'skills']) {
       const section = page.locator(`#${id}`)
       if (viewport.width < 900) await page.getByRole('button', { name: 'Open navigation' }).click()
@@ -16,11 +15,11 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650
       await expect.poll(() => section.evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
       const sectionBox = await section.boundingBox()
       if (['experience','education'].includes(id)) expect(sectionBox.height).toBeGreaterThanOrEqual(viewport.height - 1)
-      const heading = section.locator('.section-heading')
+      const heading = section.getByRole('heading', {level: 2})
       await expect(heading).toHaveCSS('transform', 'none')
       const navbar = await page.locator('.nav-shell').boundingBox()
       expect((await heading.boundingBox()).y).toBeGreaterThan(navbar.y + navbar.height)
-      const content = section.locator(':scope > .container')
+      const content = section.locator(':scope > div').first()
       const contentBox = await content.boundingBox()
       expect(contentBox.y + contentBox.height).toBeLessThanOrEqual(sectionBox.y + sectionBox.height + 1)
     }
@@ -41,18 +40,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650
   })
 }
 
-test('hero scrolls away naturally with the sculpture and title', async ({ page }) => {
+test('the courtyard pins during exploration and releases after About', async ({ page }) => {
   await page.goto('/')
-  await page.evaluate(() => document.fonts.ready)
-  await expect(page.locator('.site-loader')).toBeHidden()
-  const hero = page.locator('#top')
-  await expect(hero.locator('..')).not.toHaveClass(/pin-spacer/)
-  await expect(hero.locator('canvas.fluid-surface')).toHaveCount(1)
-  const initial = await hero.boundingBox()
-  const about = await page.locator('#about').boundingBox()
-  expect(Math.abs(about.y - (initial.y + initial.height))).toBeLessThan(2)
-  const title = await hero.getByRole('heading').boundingBox()
+  const courtyard = page.locator('.landscape.courtyard')
   await page.mouse.wheel(0, 240)
-  await expect.poll(() => hero.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(-200)
-  expect((await hero.getByRole('heading').boundingBox()).y).toBeLessThan(title.y-200)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200)
+  await expect.poll(() => courtyard.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(1)
+  await page.locator('#work').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
+  await expect(courtyard).not.toBeInViewport()
+  await expect(page.getByRole('heading', {name: 'Projects', exact: true})).toBeInViewport()
 })

@@ -10,7 +10,6 @@ async function openNavLink(page, name) {
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => document.fonts.ready)
-  await expect(page.locator('.site-loader')).toBeHidden()
 })
 
 for (const viewport of [
@@ -57,8 +56,8 @@ for (const viewport of [
       const reversals = samples.slice(1).filter((position, index) => (position - samples[index]) * direction < -2)
       expect(reversals, `No scroll reversals from ${origin}`).toEqual([])
       expect(await page.locator('#work').evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
-      const first = page.locator('.gallery-card').first()
-      await expect(first.getByRole('button')).toBeInViewport()
+      const first = page.getByRole('group', { name: 'Project photographs' })
+      await expect(first).toBeInViewport()
       expect((await first.boundingBox()).x).toBeGreaterThanOrEqual(-1)
     }
   })
@@ -99,7 +98,7 @@ test('keyboard skip link and repeated Work navigation return to the gallery', as
   await skip.focus()
   await skip.press('Enter')
   await expect(work).toBeFocused()
-  await page.locator('.gallery-card').last().scrollIntoViewIfNeeded()
+  await page.locator('#contact').scrollIntoViewIfNeeded()
   await page.getByRole('link',{name:'Work',exact:true}).press('Enter')
   await expect.poll(()=>work.evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThan(1)
 })

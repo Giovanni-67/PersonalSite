@@ -1,18 +1,17 @@
 import { test, expect } from '@playwright/test'
 
-test('all supplied project images load in the requested order', async ({ page }) => {
-  await page.goto('/')
-  await page.evaluate(() => document.fonts.ready)
-  await expect(page.locator('.site-loader')).toBeHidden()
-  const photos = page.locator('.gallery-media img')
-  await expect(photos).toHaveCount(6)
-  const urls = await photos.evaluateAll(images => images.map(image => new URL(image.src).pathname))
-  expect(urls).toEqual(['newton.png', 'exam-registration.webp', 'minecraft.webp', 'cal-poly-slo.webp', 'rewind.webp', 'redis.webp'].map(name => `/assets/projects/${name}`))
-  for (const photo of await photos.all()) {
-    // Decode each lazy image too, including panels initially outside the viewport.
-    await photo.evaluate(image => { image.loading = 'eager' })
-    await expect.poll(() => photo.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
+test('each project selection loads its matching photograph', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/#work')
+  const chooser = page.getByLabel('Select a project')
+  const filenames = ['newton','exam-registration','minecraft','cal-poly-slo','rewind','redis']
+  await expect(chooser.locator('option')).toHaveCount(filenames.length)
+  for (const [index,name] of filenames.entries()) {
+    await chooser.selectOption(String(index))
+    const image = page.locator('.work-poster')
+    await expect(image).toHaveAttribute('src', '/assets/projects/gallery/' + name + '.webp')
+    await image.evaluate(image => image.decode())
+    expect(await image.evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
+    await expect(image).toHaveAttribute('alt', /.+/)
   }
-  expect(await photos.evaluateAll(images => [images[1], images[2], images[5]].map(image => [image.naturalWidth, image.naturalHeight]))).toEqual([[4160, 6240], [3840, 2400], [2500, 1875]])
-  await expect(page.locator('.gallery-media figcaption')).toHaveCount(0)
 })
