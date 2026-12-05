@@ -1,0 +1,6 @@
+.project-crumple{position:fixed;inset:0;z-index:10;pointer-events:none;visibility:hidden}
+.project-dialog[data-crumpling="true"] .project-crumple{visibility:visible}
+.project-crumple .paper-crumple-hit,.project-crumple .paper-crumple-focus{display:none}
+.project-dialog[data-crumpling="true"]{background:transparent!important;overflow:hidden}
+.project-dialog[data-crumpling="true"]::backdrop{background:transparent;backdrop-filter:none}
+.project-dialog[data-crumpling="true"]>.detail-close,.project-dialog[data-crumpling="true"]>.project-detail{visibility:hidden}

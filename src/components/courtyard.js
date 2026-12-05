@@ -1,0 +1,332 @@
+import * as T from 'three'
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { courtyardSky } from './courtyardSky'
+import { paperMid } from './chromePaper'
+
+const smooth = (a,b,x) => T.MathUtils.smoothstep(x,a,b)
+const gray = n => new T.Color().setRGB(n,n,n,T.SRGBColorSpace)
+
+function grain(wood) {
+  const size=256, data=new Uint8Array(size*size*4)
+  let seed=721
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const bend=2*Math.sin(y*Math.PI/128)+1.4*Math.sin(y*Math.PI/64+x*.035)
+    const ring=Math.sin((x+bend)*Math.PI/8)
+    const v=wood?179+22*ring+13*Math.sin((x+bend)*Math.PI/2)+17*(seed/4294967296):
+      188+22*(seed/4294967296)+9*Math.sin(x*.28+Math.sin(y*.11))
+    data.set([v,v,v,255],(y*size+x)*4)
+  }
+  const texture=new T.DataTexture(data,size,size)
+  texture.wrapS=texture.wrapT=T.RepeatWrapping
+  texture.generateMipmaps=true;texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter
+  texture.needsUpdate=true
+  return texture
+}
+
+export function mountCourt(canvas,host) {
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'})
+  renderer.shadowMap.enabled=true
+  renderer.shadowMap.type=T.PCFSoftShadowMap
+  renderer.toneMapping=T.ACESFilmicToneMapping
+  const scene=new T.Scene(), camera=new T.PerspectiveCamera(52,1,.08,100)
+  scene.background=new T.Color();scene.fog=new T.Fog(0,12,54)
+  const sky=courtyardSky();scene.add(sky)
+  const wood=grain(true),stone=grain(false)
+  const material=(tone,map,roughness=.8)=>new T.MeshStandardMaterial({color:gray(tone),map,bumpMap:map,bumpScale:.023,roughness,roughnessMap:map})
+  const timber=material(.43,wood), rail=material(.30,wood), rock=material(.63,stone),tile=material(.40,stone,.54), plaster=material(.78,stone), recess=material(.19,wood)
+  const surfaces=[]
+  const loader=new T.TextureLoader()
+  // A graded CC0 Poly Haven sky in full HDR range. It lights the scene through
+  // image-based lighting and is tone-compressed only for the visible dome.
+  let exterior
+  new HDRLoader().load('/assets/environments/courtyard-sky.hdr',texture=>{
+    if(disposed){texture.dispose();return}
+    exterior=texture
+    texture.mapping=T.EquirectangularReflectionMapping
+    sky.material.uniforms.panorama.value=texture
+    sky.material.uniforms.loaded.value=1
+    scene.environment=texture
+    scene.environmentRotation.y=sky.rotation.y
+    schedule()
+  })
+  function surface(label,materials) {
+    for(const [property,suffix] of [['map','color'],['normalMap','normal'],['roughnessMap','roughness']]){
+      const texture=loader.load('/assets/environments/'+label+'-'+suffix+'.webp',schedule)
+      texture.colorSpace=property==='map' ? T.SRGBColorSpace : T.NoColorSpace
+      texture.wrapS=texture.wrapT=T.RepeatWrapping
+      texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+      surfaces.push(texture)
+      for(const mat of materials)mat[property]=texture
+    }
+    for(const mat of materials){ mat.bumpMap=null;mat.normalScale.setScalar(.65) }
+  }
+  surface('timber',[timber,rail,recess])
+  surface('paving',[rock])
+  timber.color.setScalar(.68);rail.color.setScalar(.41);rock.color.setScalar(.83)
+  const hardware=new T.MeshStandardMaterial({color:0x969696,roughness:.32,metalness:.64})
+  const box=new T.BoxGeometry(),round=new T.CylinderGeometry(.5,.5,1,12)
+  const batches=new Map(),dummy=new T.Object3D()
+  function piece(parent,mat,x,y,z,w,h,d,rx=0,ry=0,rz=0,geo=box){
+    if(!batches.has(parent))batches.set(parent,new Map())
+    const parts=batches.get(parent), key=mat.uuid+geo.uuid
+    if(!parts.has(key))parts.set(key,{geo,mat,matrices:[]})
+    dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,ry,rz)
+    dummy.updateMatrix();parts.get(key).matrices.push(dummy.matrix.clone())
+  }
+  // Each gallery faces the open court. Negative local Z runs into the building.
+  for(let side=1;side<4;side++){
+    const wall=new T.Group();wall.rotation.y=side*Math.PI/2
+    wall.position.set(-9*Math.sin(wall.rotation.y),0,-9*Math.cos(wall.rotation.y));scene.add(wall)
+    piece(wall,rock,0,.19,-.55,20,.38,4.8)
+    piece(wall,rock,0,.09,1.98,20,.18,.4)
+    piece(wall,plaster,0,2.32,-2.75,23.75,4,.25)
+    for(let i=-3;i<=3;i++){
+      const x=i*2.8
+      piece(wall,recess,x,2.05,-2.54,2.56,3.3,.18)
+      piece(wall,timber,x,.94,-2.37,2.43,1.02,.14)
+      for(let j=-3;j<=3;j++)piece(wall,timber,x+j*.36,2.62,-2.35,.055,2.11,.08)
+      for(const k of [-1,1]) {
+        piece(wall,rail,x+k*.61,1.03,-2.23,1.08,.71,.10)
+        piece(wall,timber,x+k*1.22,2.57,-2.18,.095,2.27,.13)
+        piece(wall,rail,x+k*.25,3.8,.98,.14,.60,.27,0,0,-k*.68)
+        if(i%2===0)piece(wall,timber,x+k*.44,2.57,-2.21,.072,1.25,.08,0,0,k*.70)
+      }
+      piece(wall,rock,x-1.4,.69,.98,.40,.08,.40,0,0,0,round)
+      for(let j=0;j<6;j++)piece(wall,timber,x,1.61+j*.39,-2.29,2.53,.056,.085)
+      piece(wall,rock,x-1.4,.53,.98,.44,.3,.44,0,0,0,round)
+      piece(wall,timber,x-1.4,2.28,.98,.30,3.36,.30,0,0,0,round)
+      for(let k=0;k<3;k++)piece(wall,rail,x-1.4,3.84+k*.13,.98,.48+k*.28,.14,.58+k*.2)
+    }
+    piece(wall,timber,0,4.05,.98,20,.37,.38)
+    piece(wall,rail,0,3.84,-2.4,20,.25,.27)
+    // Concave roof pitch and gently lifted eave tips, built in overlapping tile courses.
+    for(let i=-43;i<=43;i++){
+      const x=i*.235
+      for(let j=0;j<9;j++){
+        const t=j/8,z=2.15-t*5.25
+        const lift=.48*Math.pow(Math.abs(i)/43,7)*(1-t)
+        const y=4.04+.35*t+1.57*t*t+lift
+        const pitch=Math.atan((.35+3.14*t)/5.25)
+        piece(wall,tile,x,y,z,.255,.10,.78,pitch)
+        piece(wall,tile,x+.108,y+.061,z,.091,.76,.091,Math.PI/2+pitch,0,0,round)
+      }
+    }
+    piece(wall,tile,0,6.04,-3.22,20.6,.25,.25)
+  }
+  piece(scene,rock,0,-.21,0,30,.3,32)
+  for(let row=-11;row<=11;row++)for(let i=-7;i<=7;i++){
+    piece(scene,rock,(i+(row%2)*.5)*1.38,-.045,row*.86,1.368,.09,.848)
+  }
+  // The far gallery is an open terrace. The hall and two recessed wings sit
+  // behind its steps, so crossing the gate reveals several depths of roofline.
+  for (let stair=0;stair<3;stair++) {
+    piece(scene,rock,0,.07+stair*.14,-8.1-stair*.39,10.4-stair*.24,.14,.45)
+  }
+  piece(scene,rock,0,.22,-21,40,.44,24.2)
+  // The perimeter wall closes the view through the two service lanes and
+  // grounds the far buildings when the camera moves away from the centre.
+  piece(scene,plaster,0,1.62,-27,38,2.38,.42)
+  piece(scene,tile,0,2.86,-27,38.3,.21,.7)
+  const hallMeshes=new Set(), hallMaterials=new Set(), hallTextures=new Set()
+  function disposeHall(){
+    hallMeshes.forEach(geometry=>geometry.dispose())
+    hallMaterials.forEach(material=>material.dispose())
+    hallTextures.forEach(texture=>texture.dispose())
+  }
+  const architecture=new GLTFLoader()
+  function placeBuilding(url,placements){
+    architecture.load(url,({scene:hall})=>{
+    hall.traverse(object=>{
+      if(!object.isMesh)return
+      object.castShadow=object.receiveShadow=true
+      hallMeshes.add(object.geometry)
+      hallMaterials.add(object.material)
+      for(const value of Object.values(object.material))if(value?.isTexture)hallTextures.add(value)
+    })
+    if(disposed){disposeHall();return}
+    hallTextures.forEach(texture=>{
+      texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+    })
+    hallMaterials.forEach(material=>{
+      material.normalScale?.setScalar(.65)
+      material.roughness=Math.max(.76,material.roughness)
+    })
+    placements.forEach(({x,z,scale,turn,base},index)=>{
+      const building=index===0?hall:hall.clone(true)
+      building.position.set(x,base ?? .46+.18*scale,z)
+      building.scale.setScalar(scale)
+      building.rotation.y=turn
+      scene.add(building)
+    })
+    schedule()
+  },undefined,error=>console.warn('Courtyard building could not load.',error))
+  }
+  placeBuilding('/assets/environments/courtyard-hall.glb',[
+    {x:3.4,z:-21.25,scale:1.12,turn:Math.PI/2-.24},
+    {x:13.4,z:-23.6,scale:.86,turn:Math.PI-.08},
+  ])
+  // A photogrammetry scan of a three-tier pagoda anchors the far left of the
+  // terrace and gives Wukong a real roofline to rise behind.
+  placeBuilding('/assets/environments/pagoda.glb',[
+    {x:-6.7,z:-16.7,scale:1.39,turn:-.42,base:-.18},
+  ])
+  const ring=new T.TorusGeometry(.095,.014,8,32)
+  const doors=[]
+  for(const sign of [-1,1]){
+    const hinge=new T.Group();hinge.position.set(sign*1.58,0,7.55);scene.add(hinge);doors.push(hinge)
+    const center=-sign*.79
+    for(let i=0;i<6;i++)piece(hinge,timber,-sign*(i+.5)*1.58/6,1.85,0,.254,3.7,.135)
+    for(const y of [.21,1.61,3.48])piece(hinge,rail,center,y,.09,1.57,.18,.11)
+    for(const x of [.12,1.46])piece(hinge,rail,-sign*x,1.86,.09,.13,3.55,.11)
+    // The raised fretwork is set inside the stiles. Every turn joins
+    // its neighbour and casts a small shadow onto the timber panel.
+    function fret(points) {
+      for(let i=1;i<points.length;i++){
+        const [x0,y0]=points[i-1],[x1,y1]=points[i]
+        const dx=x1-x0,dy=y1-y0
+        piece(hinge,timber,center+(x0+x1)*.5,(y0+y1)*.5,.129,
+          Math.hypot(dx,dy)+.022,.035,.038,0,0,Math.atan2(dy,dx))
+      }
+    }
+    for(const y of [1.89,3.24])piece(hinge,rail,center,y,.105,1.18,.064,.092)
+    for(const x of [-.56,.56])piece(hinge,rail,center+x,2.56,.105,.063,1.35,.092)
+    for(const flip of [-1,1]){
+      const inset=[[.558,1.96],[.35,1.96],[.35,2.09],[.45,2.09],[.45,2.24],[.23,2.24],[.23,2.45],[0,2.64]]
+      for(const mirrored of [false,true])fret(inset.map(([x,y])=>[x*flip,mirrored?5.14-y:y]))
+    }
+    for(const x of [-.53,.53])piece(hinge,rail,center+x,.91,.098,.055,1.04,.059)
+    for(const y of [.40,1.42])piece(hinge,rail,center,y,.098,1.10,.055,.059)
+    piece(hinge,hardware,-sign*1.34,1.55,.18,.14,.18,.09)
+    piece(hinge,hardware,-sign*1.34,1.43,.25,1,1,1,0,0,0,ring)
+    piece(scene,timber,sign*1.77,1.98,7.55,.34,3.96,.48)
+    piece(scene,plaster,sign*5.9,1.96,7.65,8.1,3.92,.45)
+  }
+  piece(scene,rail,0,3.92,7.55,12,.39,.57)
+  let encounter,requested=false,disposed=false
+  const lookRig=new T.PerspectiveCamera(),lookTarget=new T.Vector3()
+  const wireMat=new T.LineBasicMaterial({color:0x888888,transparent:true,opacity:0,depthWrite:false})
+  const lines=[]
+  for(const [parent,parts] of batches)for(const {geo,mat,matrices} of parts.values()){
+    const mesh=new T.InstancedMesh(geo,mat,matrices.length)
+    matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix))
+    if(mat===tile || mat===rock){
+      const shade=new T.Color()
+      matrices.forEach((_,i)=>mesh.setColorAt(i,shade.setScalar(.78+.22*(.5+.5*Math.sin(i*78.23)))))
+    }
+    mesh.castShadow=mesh.receiveShadow=true; parent.add(mesh)
+    if(geo===box && mat!==tile){
+      const edges=new T.EdgesGeometry(geo), vertices=[], point=new T.Vector3()
+      for(const matrix of matrices)for(let i=0;i<edges.attributes.position.count;i++){
+        point.fromBufferAttribute(edges.attributes.position,i).applyMatrix4(matrix)
+        vertices.push(point.x,point.y,point.z)
+      }
+      edges.dispose()
+      const geometry=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+      const line=new T.LineSegments(geometry,wireMat);lines.push(line);parent.add(line)
+    }
+  }
+  const ambient=new T.HemisphereLight(0xffffff,0x666666,1)
+  const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(-8,15,8)
+  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+  Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,far:50})
+  sun.shadow.normalBias=.018;scene.add(sun,ambient)
+  // Broad fill from the courtyard opening reveals joinery under the deep
+  // eaves and gives the iron pulls a reflection before the gate opens.
+  const bounce=new T.DirectionalLight(0xffffff,.75)
+  bounce.position.set(7,4,18)
+  scene.add(bounce)
+  const motion=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal}
+  let yaw=0,pitch=0,targetX=0,targetY=0,down=null,elapsed=0,last=0,frame=0,visible=true
+  let light=Number(document.documentElement.dataset.theme==='light'), resolution=1,slow=0
+  
+  function resize(){
+    camera.aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight)
+    camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*resolution)
+    renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);schedule()
+  }
+  function schedule(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw)}
+  function draw(now){
+    frame=0
+    const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt
+    const scroll=motion.matches?0:T.MathUtils.clamp(-host.getBoundingClientRect().top/(host.offsetHeight-canvas.clientHeight||1),0,1)
+    const progress=T.MathUtils.clamp((scroll*2.65-.70)/1.95,0,1)
+    if(!motion.matches && !requested && (elapsed>2 || scroll>.02)){
+      requested=true
+      import('./courtyardEncounter').then(({createEncounter})=>{
+        if(!disposed)encounter=createEncounter(scene,schedule)
+      }).catch(()=>{})
+    }
+    if(scroll>.26)elapsed=Math.max(elapsed,7)
+    const t=motion.matches?8:elapsed
+    const travel=smooth(1.05,5.6,t), swing=smooth(.58,3.2,t)
+    doors.forEach((door,i)=>door.rotation.y=(i===0?1:-1)*swing*1.49)
+    const damp=1-Math.exp(-dt*7)
+    if(!down){targetX*=Math.exp(-dt*2.2);targetY*=Math.exp(-dt*2.2)}
+    yaw+=(targetX-yaw)*damp;pitch+=(targetY-pitch)*damp
+    camera.position.set(yaw*.65,1.64+.32*travel,10.65-6.4*travel)
+    camera.position.x+=smooth(.13,.52,progress)*.36-smooth(.62,.855,progress)*.4
+    camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=.025+smooth(3.2,6.6,t)*.34+pitch+smooth(.09,.48,progress)*.19+smooth(.48,.68,progress)*.046-smooth(.69,.85,progress)*.069
+    // Keep the entrance wide, then tighten the lens as the figure clears the roof.
+    // The delayed release keeps the approaching ferrule centred through contact.
+    const portrait = camera.aspect < .8
+    const framing = smooth(.17,.64,progress) * (1-smooth(.86,.94,progress))
+    const fov = (portrait ? 74 : 70) - framing * (portrait ? 14 : 25)
+    if (camera.fov !== fov) {camera.fov=fov;camera.updateProjectionMatrix()}
+    const goal=Number(document.documentElement.dataset.theme==='light')
+    light=motion.matches?goal:T.MathUtils.lerp(light,goal,1-Math.exp(-dt*5))
+    const dissolve=smooth(.88,1,progress)
+    const mid=T.MathUtils.lerp(paperMid('dark'),paperMid('light'),light)/255
+    scene.background.copy(gray(T.MathUtils.lerp(.22+.66*light,mid,dissolve)))
+    sky.position.copy(camera.position);sky.material.uniforms.day.value=light;sky.material.uniforms.blend.value=dissolve;sky.material.uniforms.paper.value=mid
+    scene.fog.color.copy(scene.background);scene.fog.near=8-dissolve*30;scene.fog.far=72+smooth(.16,.53,progress)*(40+55*light)-dissolve*(78+55*light)
+    renderer.toneMappingExposure=.85+light*.41;ambient.intensity=.60+light*.77
+    bounce.intensity=.72+.46*light;sun.intensity=1.45+1.7*light;scene.environmentIntensity=.68+light*.30
+    const approach=smooth(.01,.42,progress)
+    sun.position.set(-8+approach*5,15+approach*16,8-approach*49)
+    sun.shadow.camera.far=85;sun.shadow.camera.updateProjectionMatrix()
+    const recoil=Math.sin((progress-.836)*165)*smooth(.833,.845,progress)*(1-smooth(.85,.892,progress))
+    camera.rotation.z=recoil*.012
+    camera.position.y+=recoil*.07
+    const contact=encounter?.update(progress,camera,light) ?? 0
+    // As the strike begins the camera instinctively turns to face the fist driving
+    // the staff, so the extending tip arrives head-on through the centre of frame.
+    const track=encounter?.focus ? smooth(.77,.83,progress) : 0
+    if(track>0){
+      lookTarget.copy(encounter.focus)
+      lookRig.position.copy(camera.position);lookRig.lookAt(lookTarget)
+      camera.quaternion.slerp(lookRig.quaternion,track)
+      camera.rotation.setFromQuaternion(camera.quaternion,'YXZ')
+      camera.rotation.z+=recoil*.012
+    }
+    host.style.setProperty('--name-x',yaw*canvas.clientWidth*.36+'px')
+    host.style.setProperty('--name-y',pitch*canvas.clientHeight*.4+'px')
+    host.style.setProperty('--impact',Math.max(contact,smooth(.855,.86,progress)))
+    document.documentElement.toggleAttribute('data-impact',progress>=.85 && progress<.94 && scrollY<host.offsetHeight)
+    wireMat.opacity=Math.sin(dissolve*Math.PI)*.76
+    lines.forEach(line=>line.visible=wireMat.opacity>.005)
+    host.style.setProperty('--surface',1-smooth(.90,1,progress))
+    host.style.setProperty('--arrival',smooth(3.8,6.5,t)*(1-smooth(.0,.20,progress)))
+    renderer.render(scene,camera)
+    if(dt>.048 && ++slow>18 && resolution>.64){resolution*=.85;slow=0;resize()}
+    if(!motion.matches && (elapsed<7 || down || Math.abs(yaw)+Math.abs(pitch)>.001 || Math.abs(light-goal)>.002))schedule()
+  }
+  canvas.addEventListener('pointerdown',e=>{if(!motion.matches && e.button===0){down=e.pointerId;canvas.setPointerCapture(down);last=performance.now();schedule()}},opts)
+  canvas.addEventListener('pointermove',e=>{if(down===e.pointerId){targetX=T.MathUtils.clamp(targetX-e.movementX*.002,-.32,.32);targetY=T.MathUtils.clamp(targetY-e.movementY*.0017,-.18,.18);schedule()}},opts)
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{down=null;schedule()},opts)
+  const theme=new MutationObserver(()=>{last=performance.now();schedule()});theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+  const observer=new ResizeObserver(resize);observer.observe(canvas)
+  const visibility=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible)document.documentElement.removeAttribute('data-impact');last=performance.now();schedule()});visibility.observe(canvas)
+  window.addEventListener('scroll',schedule,{...opts,passive:true})
+  document.addEventListener('visibilitychange',schedule,opts);motion.addEventListener('change',schedule,opts)
+  resize()
+  return ()=>{disposed=true;encounter?.dispose();document.documentElement.removeAttribute('data-impact');events.abort();cancelAnimationFrame(frame);theme.disconnect();observer.disconnect();visibility.disconnect()
+    scene.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose()})
+    for(const m of [timber,rail,rock,tile,plaster,recess,wireMat])m.dispose()
+    scene.environment=null;exterior?.dispose();disposeHall();bounce.dispose();sky.material.dispose();surfaces.forEach(texture=>texture.dispose());hardware.dispose();wood.dispose();stone.dispose();sun.shadow.dispose();renderer.dispose()}
+}
+
+
+
+

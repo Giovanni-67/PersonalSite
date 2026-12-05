@@ -7,48 +7,6 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('.site-loader')).toBeHidden()
 })
 
-test('Redis shows the complete green end gutter while the rail is still pinned', async ({ page }) => {
-  const end = await page.locator('#work').evaluate(section => {
-    const spacer = section.parentElement
-    return spacer.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(spacer).paddingBottom)
-  })
-  await page.evaluate(top => scrollTo({ top, behavior: 'instant' }), end - 100)
-  const rail = page.locator('#work')
-  await expect(rail).toHaveCSS('position', 'fixed')
-  const gutterError = () => page.locator('.project-rail').evaluate(element => {
-    const actual = document.documentElement.clientWidth - element.lastElementChild.getBoundingClientRect().right
-    return Math.abs(actual - parseFloat(getComputedStyle(element).paddingRight))
-  })
-  await expect.poll(gutterError).toBeLessThan(1)
-  await expect(page.locator('#experience')).not.toBeInViewport()
-  await page.mouse.wheel(0, 40)
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(end - 80)
-  expect(await gutterError()).toBeLessThan(1)
-  await expect(rail).toHaveCSS('position', 'fixed')
-  await page.mouse.wheel(0, 200)
-  await expect.poll(() => rail.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(-1)
-  expect(await gutterError()).toBeLessThan(1)
-})
-
-test('wheel scrolling settles full-screen chapters without neighboring strips', async ({ page }) => {
-  for (const id of ['about', 'experience', 'education', 'skills']) {
-    const section = page.locator(`#${id}`)
-    const start = await section.evaluate(element => element.getBoundingClientRect().top + scrollY)
-    for (const direction of [1, -1]) {
-      await page.evaluate(top => scrollTo({ top, behavior: 'instant' }), start - direction * 220)
-      await expect.poll(() => section.evaluate(element => Math.round(element.getBoundingClientRect().top))).toBe(direction * 220)
-      await page.mouse.wheel(0, direction * 140)
-      await expect.poll(() => section.evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
-      const coverage = await section.evaluate(element => {
-        const rect = element.getBoundingClientRect()
-        return { top: rect.top, bottom: rect.bottom, viewport: innerHeight }
-      })
-      expect(coverage.top).toBeLessThan(1)
-      expect(coverage.bottom).toBeGreaterThanOrEqual(coverage.viewport - 1)
-    }
-  }
-})
-
 test('keyboard input cancels a pending wheel settle', async ({ page }) => {
   const section = page.locator('#skills')
   const start = await section.evaluate(element => element.getBoundingClientRect().top + scrollY)
@@ -112,10 +70,10 @@ for (const mode of ['mobile', 'reduced motion']) {
 }
 
 test('desktop-to-mobile resize settles before subsequent wheel scrolling', async ({ page }) => {
-  await expect(page.locator('.pin-spacer')).toHaveCount(1)
+  await expect(page.locator('#work')).not.toHaveCSS('position','fixed')
   await page.setViewportSize({ width: 375, height: 812 })
   await expect(page.locator('.pin-spacer')).toHaveCount(0)
-  await expect(page.locator('.project-rail')).toHaveCSS('transform', 'none')
+  await expect(page.locator('.gallery-grid')).toHaveCSS('transform', 'none')
   // Resize is its own flow: wait for stable document geometry, not a guessed
   // sleep or a cached target from the outgoing desktop layout.
   let previous

@@ -1,0 +1,12 @@
+
+@media(prefers-reduced-motion:no-preference){body,.section,.project-gallery,.project-dialog,.nav-shell,.gallery-open{transition:background-color .35s ease,color .35s ease,border-color .35s ease}}
+.theme-switch{min-height:44px;gap:9px}.theme-switch:hover{background:var(--bone-deep)}
+.site-header[data-tone="dark"] .theme-switch:hover{background:var(--jade-deep)}
+.theme-switch:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.project-dialog .detail-link{color:var(--ink);border-bottom:2px solid var(--jade);text-decoration:none}
+:root[data-theme="chrome"]{--bone:#f4f4f4;--bone-deep:#dedede;--ink:#101010;--ink-soft:#353535;--jade:#555;--jade-deep:#242424;--jade-light:#e8e8e8;--hero-bg:#080808;--fluid-low:#090909;--fluid-high:#e6e6e6;--fluid-tint:#aaa;--muted:#555;--line:#10101030}
+:root[data-theme="chrome"] .theme-swatch{background:#bbb;border:1px solid #777}
+
+:root{--particle-bloom:.062}
+:root[data-theme="abyss"]{--particle-bloom:.075}
+:root[data-theme="chrome"]{--particle-bloom:.045}

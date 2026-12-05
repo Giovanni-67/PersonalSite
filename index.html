@@ -1,11 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Giovanni Peila's portfolio" />
+    <meta name="description" content="Software projects, experience, and coursework by Giovanni Peila, a computer science student at Cal Poly San Luis Obispo." />
     <link rel="icon" href="/assets/symbologo.svg" />
-    <title>Gio's Portfolio</title>
+    <meta property="og:title" content="Giovanni Peila &mdash; Portfolio" />
+    <meta property="og:description" content="Selected software projects, experience, and coursework." />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://giovanni-67.github.io/PersonalSite/" />
+    <meta property="og:url" content="https://giovanni-67.github.io/PersonalSite/" />
+    <meta property="og:image" content="https://giovanni-67.github.io/PersonalSite/assets/portfolio-preview.jpg" />
+    <meta property="og:image:alt" content="Giovanni Peila above a monochrome wireframe mountain valley" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Giovanni Peila &mdash; Portfolio</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('portfolio-theme-choice')
+        document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark'
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

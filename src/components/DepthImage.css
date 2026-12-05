@@ -1,0 +1,5 @@
+.depth-window{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--bone-deep)}
+.depth-window img{display:block;width:100%;height:100%;object-fit:cover;transform:translate(var(--depth-x,0px),var(--depth-y,0px)) scale(1.045);transition:transform 240ms cubic-bezier(.2,.65,.3,1);user-select:none}
+.depth-window--contain{background:#f9f6ef}
+.depth-window--contain img{object-fit:contain}
+@media(prefers-reduced-motion:reduce),(hover:none){.depth-window img{transform:none;transition:none}}

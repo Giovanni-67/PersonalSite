@@ -1,0 +1,33 @@
+main:has(> .contour-background) {
+  isolation: isolate;
+  background: var(--bone);
+}
+
+.contour-background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(var(--contour-inset, 100%) 0 0);
+  pointer-events: none;
+  z-index: -1;
+}
+
+main:has(> .contour-background) > :is(#work, #experience, #education, #skills, #contact),
+main:has(> .contour-background) .cinematic-intro > #about.section {
+  background-color: transparent;
+}
+
+.cinematic-intro > #about .about-aperture {
+  background: transparent;
+}
+
+.project-dialog > .contour-background { z-index: 0; }
+.project-dialog:has(> .contour-background) .study-detail { position: relative; z-index: 1; background-color: transparent; }
+.project-dialog[data-crumpling="true"] > .contour-background { visibility: hidden; }
+
+@media (forced-colors: active), print {
+  .contour-background { display: none; }
+}
+
+

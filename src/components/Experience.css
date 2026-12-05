@@ -1,0 +1,166 @@
+.academic-width {
+  width: min(88%, 1440px);
+  margin-inline: auto;
+}
+.academic-heading {
+  margin: 0;
+  color: var(--ink);
+  font: 450 clamp(3.2rem, 7.5vw, 8rem)/.99 var(--sans, 'DM Sans', sans-serif);
+  letter-spacing: -.075em;
+}
+.career, .academic {
+  position: relative;
+  scroll-margin-top: 5rem;
+  padding-block: clamp(5rem, 10vw, 11rem);
+  color: var(--ink);
+  background: var(--bone);
+}
+.career__header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.career__header .academic-heading span {
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--ink) 70%, var(--bone));
+  font-size: .52em;
+  letter-spacing: -.055em;
+}
+.career__controls { display: flex; gap: .45rem; flex: none; }
+.career__controls button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 42%, var(--bone));
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.career__controls button:hover:enabled { color: var(--bone); background: var(--ink); }
+.career__controls button:disabled { opacity: .38; cursor: default; }
+.career__stage {
+  --event-width: clamp(200px, 19vw, 290px);
+  --expanded-width: clamp(315px, 29vw, 460px);
+  position: relative;
+  container-type: inline-size;
+  margin-top: clamp(2rem, 5vw, 5.5rem);
+}
+.career__mesh {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 94px;
+  pointer-events: none;
+  color: var(--ink);
+  background-color: transparent;
+}
+.career__scroller {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: contain;
+  scrollbar-color: color-mix(in srgb, var(--ink) 42%, var(--bone)) transparent;
+  scrollbar-width: thin;
+  cursor: grab;
+  user-select: none;
+}
+.career__scroller[data-scrubbing] { cursor: grabbing; }
+.career__events {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  min-height: 315px;
+  box-sizing: border-box;
+  padding: 95px 2px 1.8rem;
+  padding-inline-end: max(2px, calc(100cqi - var(--expanded-width)));
+  margin: 0;
+  list-style: none;
+}
+.career__event {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--event-width) + var(--tenure) * 4px);
+  box-sizing: border-box;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 27%, var(--bone));
+  padding-right: clamp(1.35rem, 2.8vw, 3.5rem);
+  transition: width .36s cubic-bezier(.22,.8,.24,1);
+}
+.career__event--active { width: var(--expanded-width); }
+.career__event::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 1px;
+  height: 22px;
+  background: currentColor;
+}
+.career__event--active::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -15px;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+}
+.career__event h3 { margin: 0; font: inherit; }
+.career__event button {
+  display: block;
+  width: 100%;
+  padding: 1.25rem 0 .8rem;
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: inherit;
+  font: inherit;
+  text-align: left;
+}
+.career__date {
+  display: block;
+  margin-bottom: 1.5rem;
+  font: .78rem/1.4 var(--mono, monospace);
+}
+.career__role {
+  display: block;
+  max-width: 14em;
+  font-size: clamp(1.35rem, 2.1vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -.052em;
+  font-weight: 500;
+}
+.career__organization {
+  display: block;
+  margin-top: .44rem;
+  font-size: .98rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--ink) 75%, var(--bone));
+}
+.career__event p {
+  width: min(100%, 38ch);
+  margin: .2rem 0 .5rem;
+  font: 400 1rem/1.58 var(--sans, sans-serif);
+  color: color-mix(in srgb, var(--ink) 80%, var(--bone));
+  user-select: text;
+}
+.career :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (max-width: 720px) {
+  .academic-width { width: calc(100% - 2.5rem); }
+  .career__header { align-items: center; gap: .5rem; }
+  .career__header .academic-heading span { display: block; font-size: .43em; margin-top: .32rem; }
+  .career__controls { gap: .25rem; }
+  .career__stage {
+    margin-top: 1.7rem;
+    --event-width: min(53vw, 230px);
+    --expanded-width: min(80vw, 350px);
+  }
+  .career__event { padding-right: 1.45rem; }
+  .career__date { margin-bottom: 1.05rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .career__event { transition: none; }
+}

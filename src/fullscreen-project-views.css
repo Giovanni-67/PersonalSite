@@ -1,0 +1,17 @@
+
+.project-dialog{inset:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border:0;border-radius:0;box-shadow:none;margin:0;overscroll-behavior:contain}
+.project-dialog::backdrop{background:var(--hero-bg)}
+.project-zoom-stage{position:fixed;inset:0;z-index:1000;overflow:hidden}
+.project-zoom-matte{position:absolute;inset:0;background:var(--hero-bg)}
+.project-zoom-image{position:absolute;overflow:hidden}
+.project-zoom-image img{position:absolute;display:block;max-width:none;max-height:none}
+.detail-close{position:sticky;top:20px;float:none;display:block;margin:20px 5%;border-radius:999px;min-height:48px;padding:12px 24px;background:var(--bone);border:1px solid var(--ink);z-index:3}
+.project-detail{min-height:calc(100dvh - 110px);grid-template-columns:1.25fr 1fr;align-items:center;gap:5vw;padding:24px 5% 70px;clear:none}
+.detail-image{height:min(70dvh,900px);width:100%;border-radius:12px;align-self:center}
+.detail-image--portrait{width:auto;max-width:100%;aspect-ratio:2/3;justify-self:center;background:transparent}
+.detail-image--portrait img{object-fit:contain}
+.detail-copy h2{font-size:clamp(2.8rem,5vw,7rem);font-weight:500;margin:0 0 32px;line-height:.98}
+.detail-copy p,.detail-copy li{font-size:clamp(1rem,1.1vw,1.35rem);max-width:55ch}
+.detail-copy .gallery-stack{font-size:.85rem;margin-bottom:28px}
+.detail-copy ul{margin-top:28px}.detail-link{min-height:44px}
+@media(max-width:899px){.project-detail{grid-template-columns:1fr;padding:12px 5% 50px;gap:32px}.detail-image{height:48dvh}.detail-image:not(.detail-image--cover){background:transparent}.detail-image img{object-fit:contain}.detail-close{top:12px;margin-block:12px}.detail-copy h2{font-size:clamp(2.8rem,9vw,5rem)}}

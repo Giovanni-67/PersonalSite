@@ -57,8 +57,8 @@ for (const viewport of [
       const reversals = samples.slice(1).filter((position, index) => (position - samples[index]) * direction < -2)
       expect(reversals, `No scroll reversals from ${origin}`).toEqual([])
       expect(await page.locator('#work').evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
-      const first = page.locator('.project-panel').first()
-      await expect(first.getByRole('heading')).toBeInViewport()
+      const first = page.locator('.gallery-card').first()
+      await expect(first.getByRole('button')).toBeInViewport()
       expect((await first.boundingBox()).x).toBeGreaterThanOrEqual(-1)
     }
   })
@@ -93,44 +93,13 @@ test('hero has no active glass item after returning from About', async ({ page }
   await expect(nav.locator('.nav-item--highlighted')).toHaveCount(0)
 })
 
-test('hero Work click does not pin the rail before reaching its start', async ({ page }) => {
-  const work = page.locator('#work')
-  const start = await work.evaluate(section => section.parentElement.getBoundingClientRect().top + scrollY)
-  const transition = page.evaluate(target => new Promise(resolve => {
-    const work = document.getElementById('work')
-    const earlyPin = []
-    const sample = () => {
-      if (scrollY < target - 1 && getComputedStyle(work).position === 'fixed') earlyPin.push(scrollY)
-      if (Math.abs(scrollY - target) <= 1) resolve(earlyPin)
-      else requestAnimationFrame(sample)
-    }
-    requestAnimationFrame(sample)
-  }), start)
-  await page.getByRole('link', { name: 'View selected work' }).click()
-  expect(await transition).toEqual([])
+test('keyboard skip link and repeated Work navigation return to the gallery', async ({page}) => {
+  const work=page.locator('#work')
+  const skip=page.getByRole('link',{name:'Skip to selected work'})
+  await skip.focus()
+  await skip.press('Enter')
   await expect(work).toBeFocused()
-})
-
-test('Work links support keyboard entry and restarting the pinned rail', async ({ page }) => {
-  const work = page.locator('#work')
-  const start = await work.evaluate(section => section.parentElement.getBoundingClientRect().top + scrollY)
-  for (const name of ['View selected work', 'Skip to selected work']) {
-    await page.getByRole('link', { name: 'Giovanni Peila, back to top' }).click()
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
-    const link = page.getByRole('link', { name })
-    await link.focus()
-    await link.press('Enter')
-    await expect.poll(() => page.evaluate(start => Math.abs(scrollY - start), start)).toBeLessThan(1)
-    await expect(work).toBeFocused()
-    await expect(page).toHaveURL(/#work$/)
-  }
-  // The hash is already #work: clicking Work must still return to panel one.
-  await page.evaluate(top => scrollTo({ top, behavior: 'instant' }), start + 1000)
-  await expect.poll(() => page.locator('.project-panel').first().evaluate(panel => panel.getBoundingClientRect().left)).toBeLessThan(0)
-  const navLink = page.getByRole('navigation').getByRole('link', { name: 'Work', exact: true })
-  await navLink.focus()
-  await navLink.press('Enter')
-  await expect.poll(() => page.evaluate(start => Math.abs(scrollY - start), start)).toBeLessThan(1)
-  await expect(work).toBeFocused()
-  await expect.poll(() => page.locator('.project-panel').first().evaluate(panel => panel.getBoundingClientRect().left)).toBeGreaterThanOrEqual(0)
+  await page.locator('.gallery-card').last().scrollIntoViewIfNeeded()
+  await page.getByRole('link',{name:'Work',exact:true}).press('Enter')
+  await expect.poll(()=>work.evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThan(1)
 })

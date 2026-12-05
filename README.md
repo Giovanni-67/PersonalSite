@@ -9,7 +9,7 @@ A collection of software projects, experience, and ongoing work, presented throu
 - **Explore the work.** Browse projects with descriptions of their purpose, the work involved, and their current status.
 - **Follow the background.** Read about experience, leadership, education, and relevant coursework.
 - **Discover interests.** Explore the skills and technical areas behind the projects.
-- **Browse across devices.** A horizontal project gallery on larger screens becomes a stacked layout on smaller screens.
+- **Browse across devices.** Rotate the project gallery, select a project by name, or browse using the keyboard.
 
 ## Featured projects
 
@@ -22,4 +22,4 @@ A collection of software projects, experience, and ongoing work, presented throu
 
 ## The experience
 
-An animated abstract hero, liquid-glass navigation, subtle text reveals, and scroll-linked transitions give the site its character. Project imagery is illustrative; detailed project descriptions and current progress are available on the live site.
+An ASCII-rendered name above an interactive wireframe mountain valley, liquid-glass navigation, subtle text reveals, and scroll-linked transitions give the site its character. Project imagery is illustrative; detailed project descriptions and current progress are available on the live site.

@@ -1,0 +1,156 @@
+import { useEffect, useRef, useState } from 'react'
+import { photoUrl, studyFor } from '../data/projectStudies'
+import './ProjectArchitecture.css'
+
+// Keep diagram poses independent of the explanation, including when a visitor
+// changes their mind halfway through a spring or uses reduced motion.
+function usePlateMotion(stage, focus, spread, rotation) {
+  const poses = useRef(null)
+  useEffect(() => {
+    const elements = [...stage.current.querySelectorAll('.architecture-plate')]
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    const goals = elements.map((_, i) => {
+      if (focus === i) return [0,0,38,0,0,1]
+      const level = 1-i
+      const scale = spread/100
+      return [
+        level*scale*55, level*-scale*81, level*(16+scale*24),
+        44+rotation.y, -20+rotation.x, focus===null ? 1 : .8,
+      ]
+    })
+    if (!poses.current) poses.current = goals.map(values=>({values:[...values],velocity:values.map(()=>0)}))
+    let frame=0, last=performance.now()
+    function tick(now) {
+      const dt = Math.min(.032,(now-last)/1000)
+      last = now
+      let moving = false
+      for (let i=0;i<elements.length;i++) {
+        const {values,velocity} = poses.current[i]
+        for (let j=0;j<values.length;j++) {
+          const d = goals[i][j]-values[j]
+          if (reduce.matches || (Math.abs(d)<.008 && Math.abs(velocity[j])<.08)) {
+            values[j]=goals[i][j]; velocity[j]=0
+          } else {
+            moving=true; velocity[j]+=(d*180-velocity[j]*24)*dt; values[j]+=velocity[j]*dt
+          }
+        }
+        const [x,y,z,rx,ry,s] = values
+        elements[i].style.transform = 'translate(-50%,-50%) translate3d('+x+'px,'+y+'px,'+z+'px) rotateX('+rx+'deg) rotateY('+ry+'deg) scale('+s+')'
+      }
+      if (moving) frame=requestAnimationFrame(tick)
+    }
+    tick(last)
+    return () => cancelAnimationFrame(frame)
+  },[stage,focus,spread,rotation])
+}
+
+function Architecture({ study, project }) {
+  const [spread,setSpread]=useState(84), [focus,setFocus]=useState(null)
+  const [rotation,setRotation]=useState({x:0,y:0})
+  const [sample,setSample]=useState(0), [step,setStep]=useState(-1), [run,setRun]=useState(0)
+  const stage=useRef(null), gesture=useRef(null), skipClick=useRef(false)
+  const example=study.examples[sample]
+  usePlateMotion(stage,focus,spread,rotation)
+  useEffect(()=>{
+    if (!run) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {setStep(2);return}
+    setStep(0)
+    const timers=[1,2].map(i=>setTimeout(()=>setStep(i),i*650))
+    return ()=>timers.forEach(clearTimeout)
+  },[run])
+  const pointDown=e=>{
+    if (!e.isPrimary || e.button!==0) return
+    skipClick.current=false
+    gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,rotation,spread,layer:Boolean(e.target.closest('.architecture-plate'))}
+  }
+  const pointMove=e=>{
+    const drag=gesture.current
+    if (!drag || drag.id!==e.pointerId) return
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    if (!skipClick.current && Math.hypot(dx,dy)<6) return
+    skipClick.current=true
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setFocus(null)
+    setRotation({x:Math.max(-30,Math.min(30,drag.rotation.x+dx*.18)),y:Math.max(-18,Math.min(16,drag.rotation.y+(drag.layer?0:dy*.12)))})
+    if (drag.layer) setSpread(Math.max(0,Math.min(100,Math.round(drag.spread-dy*.45))))
+  }
+  const pointEnd=e=>{
+    gesture.current=null
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
+  }
+  const select=i=>{ setFocus(current=>current===i?null:i) }
+  return <section className="architecture" aria-labelledby="architecture-heading">
+    <div className="architecture-intro"><h3 id="architecture-heading">Inside the project</h3><p>Rotate the diagram or select a layer to inspect it.</p></div>
+    <div className="architecture-layout">
+      <div className="architecture-assembly">
+        <div className="architecture-stage" ref={stage} data-focused={focus!==null} aria-label="Exploded architecture diagram"
+          onPointerDown={pointDown} onPointerMove={pointMove} onPointerUp={pointEnd} onPointerCancel={pointEnd} onLostPointerCapture={pointEnd}>
+          {study.layers.map(([name],i)=><button key={name} type="button" className="architecture-plate"
+            style={{zIndex:focus===i?8:3-i}} data-focused={focus===i} data-lit={step===i}
+            aria-label={'Inspect '+name} aria-pressed={focus===i}
+            onClick={e=>{if(e.detail===0 || !skipClick.current) select(i)}}>
+            <span className="plate-name">{name}</span>
+            <span className="plate-content">
+              <span className="plate-caption">{example.steps[i][0]}</span>
+              <strong className={'plate-value plate-value--'+project.variant}>{example.steps[i][1]}</strong>
+            </span>
+          </button>)}
+        </div>
+        <div className="architecture-controls">
+          <label>Separation<input aria-label="Layer separation" type="range" min="0" max="100" value={spread} onChange={e=>{setFocus(null);setSpread(Number(e.target.value))}}/></label>
+          <button type="button" onClick={()=>{setFocus(null);setSpread(84);setRotation({x:0,y:0})}}>Reset view</button>
+        </div>
+      </div>
+      <div className="architecture-notes">
+        <ol className="layer-list">{study.layers.map(([name,meaning],i)=><li key={name} data-focused={focus===i} data-lit={step===i}>
+          <button type="button" onClick={()=>select(i)} aria-pressed={focus===i}>{name}</button>
+          <p>{meaning}</p>
+        </li>)}</ol>
+      </div>
+    </div>
+    <div className="architecture-example">
+      <h4>{project.variant==='rewind'?'Planned workflow simulation':'Local simulation'}</h4>
+      <div className="simulation-controls">
+        <label>{study.question}
+          <select value={sample} onChange={e=>{setSample(Number(e.target.value));setRun(0);setStep(-1)}}>{study.examples.map((ex,i)=><option key={ex.name} value={i}>{ex.name}</option>)}</select>
+        </label>
+        <button type="button" className="study-action" onClick={()=>{setFocus(null);setRun(r=>r+1)}}>{study.action}</button>
+      </div>
+      <ol className="example-flow" aria-label="Example data flow" aria-live="polite">
+        {example.steps.map(([label,result],i)=><li key={label} data-reached={step>=i}><span>{label}</span><b>{step>=i?result:'—'}</b></li>)}
+      </ol>
+    </div>
+  </section>
+}
+
+export default function ProjectArchitecture({ project }) {
+  const study=studyFor(project)
+  return <div className="project-detail study-detail">
+    <div className="study-hero">
+      <div className="study-title">
+        <h2 id="detail-title">{project.title}</h2>
+        <p className="work-stack">{project.stack.join(' / ')}</p>
+        <p className="study-description">{project.description}</p>
+        {project.context && <p className="study-context">{project.context}</p>}
+        {project.status && <p className="study-context">{project.status}</p>}
+      </div>
+      <figure className={'detail-image study-photo photo-'+project.variant}>
+        <img src={photoUrl(project)} alt={study.alt}/>
+      </figure>
+    </div>
+    <Architecture study={study} project={project}/>
+    <section className="case-notes" aria-labelledby="case-title">
+      <h3 id="case-title">Case study</h3>
+      <div className="case-content">
+        <h4>Problem</h4><p>{study.problem}</p>
+        <h4>{project.variant==='rewind'?'Project scope':'Project work'}</h4><ul>{project.details.map(d=><li key={d}>{d}</li>)}</ul>
+        <h4>Implementation decision</h4><p>{study.decision}</p>
+        <h4>Scope and limitations</h4><p>{study.limit}</p>
+        {(project.url || study.source) && <div className="study-links">
+          {project.url && <a className="work-link" href={project.url} target="_blank" rel="noreferrer">Try Newton ↗</a>}
+          {study.source && <a className="work-link" href={study.source} target="_blank" rel="noreferrer">Source code ↗</a>}
+        </div>}
+      </div>
+    </section>
+  </div>
+}

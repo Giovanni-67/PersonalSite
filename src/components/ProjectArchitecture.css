@@ -1,0 +1,23 @@
+.architecture .architecture-intro h3 { margin-bottom: 1.25rem; }
+.architecture .architecture-intro { margin-bottom: 1.5rem; }
+.architecture .architecture-controls { align-items: end; gap: 1.25rem; }
+.architecture .architecture-controls label { display: grid; gap: .65rem; }
+.architecture .architecture-controls input { margin: 0; width: min(220px, 100%); }
+.architecture .layer-list { margin: 0; padding-left: 1.5rem; }
+.architecture .layer-list li { padding: 0 0 1.5rem .5rem; }
+.architecture .layer-list li:last-child { padding-bottom: 0; }
+.architecture .layer-list p { margin: .65rem 0 0; line-height: 1.6; }
+.architecture .architecture-example { margin-top: 2.5rem; max-width: none; }
+.architecture .architecture-example h4 { margin: 0 0 1.25rem; }
+.architecture .simulation-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 1rem 1.5rem; }
+.architecture .simulation-controls label { display: grid; gap: .65rem; flex: 0 1 320px; min-width: 0; }
+.architecture .simulation-controls select { width: 100%; min-height: 44px; border: 1px solid var(--line); padding: .65rem .75rem; background: var(--bone); color: var(--ink); font: inherit; }
+.architecture .simulation-controls .study-action { min-height: 44px; }
+.architecture .example-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 1.75rem 0 0; padding-left: 1.5rem; }
+.architecture .example-flow li { padding-left: .25rem; overflow-wrap: anywhere; }
+.architecture .example-flow span { display: block; color: var(--muted); }
+.architecture .example-flow b { display: block; margin-top: .5rem; font-weight: 500; line-height: 1.5; }
+@media (max-width: 720px) {
+  .architecture .example-flow { grid-template-columns: 1fr; gap: 1.25rem; }
+  .architecture .simulation-controls label { flex-basis: 100%; }
+}

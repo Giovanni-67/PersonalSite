@@ -1,0 +1,31 @@
+/* The canvas covers the same coordinate frame as the interaction surface. */
+.hero--experimental {isolation:isolate;background:var(--hero-bg)}
+.hero--experimental .fluid-surface {inset:0;width:100%;height:100%;opacity:1;mask-image:none}
+.hero--experimental .hero-content {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(55vw,900px,94svh);margin:0;z-index:2;pointer-events:none;color:var(--fluid-high)}
+.signature {display:block;position:relative;width:100%;aspect-ratio:559/342;color:var(--fluid-high)}
+.signature-ink,.signature canvas {position:absolute;inset:0;width:100%;height:100%}
+.signature-ink {background:currentColor;mask:var(--ink-mask) center / contain no-repeat}
+.signature canvas,.signature[data-writing] .signature-ink {visibility:hidden}
+.signature[data-writing] canvas {visibility:visible}
+.hero--experimental h1 {position:absolute;z-index:3;right:5%;bottom:5%;display:flex;gap:.34em;align-items:center;justify-content:center;margin:0;font:400 clamp(15px,1.1vw,22px)/1.3 Georgia,serif;letter-spacing:.08em;color:var(--fluid-high)}
+.hero--experimental h1 span:last-child {margin:0}
+.signature-footer {display:grid;place-items:center;background:var(--hero-bg);color:var(--bone);padding:2rem 0 4rem}
+.signature-footer a {width:82px;color:inherit}
+:root[data-theme="abyss"] {--fluid-low:#17252e;--fluid-tint:#64818c;--fluid-high:#dde6e8;--hero-bg:#060e16;--jade-light:#a9c9d0;--particle-bloom:.038}
+:root[data-theme="chrome"] {--fluid-low:#30333a;--fluid-tint:#a9afbb;--fluid-high:#f2f6ff;--hero-bg:#08090b;--particle-bloom:.045}
+:root[data-theme="jade"] {--fluid-low:#123f35;--fluid-tint:#a0c0a5;--fluid-high:#f4ead3;--hero-bg:#061d17;--jade-light:#dfc68b;--particle-bloom:.05}
+@media(max-width:680px){
+ .hero--experimental .hero-content {top:50%;width:84%;left:50%}
+ .hero--experimental h1 {margin-top:.4rem}
+}
+@media(prefers-reduced-motion:reduce){.signature--writing .signature-reveal{animation:none}.pen-light{display:none}}
+
+@media(min-width:900px){.timeline-item{column-gap:clamp(1rem,3vw,3.5rem)}}
+
+.hero--experimental .hero-content::before{content:"";position:absolute;inset:8% -3% 0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse,color-mix(in srgb,var(--hero-bg) 52%,transparent),transparent 70%)}
+
+:root{--signature-shadow:#9eaebd}
+:root[data-theme="jade"]{--signature-shadow:#b4a482}
+:root[data-theme="abyss"]{--signature-shadow:#8faec4}
+
+:root[data-theme="abyss"] .theme-swatch{background:#536e7d}

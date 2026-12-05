@@ -1,51 +1,105 @@
 import { AnimatePresence, motion } from 'motion/react'
-import LiquidGlass from 'liquid-glass-react'
-import { useEffect, useRef, useState } from 'react'
+import NavGlass from './NavGlass'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useActiveSection } from '../hooks/useActiveSection'
+import ThemeSwitch from './ThemeSwitch'
 
 const navItems = [['about', 'About'], ['work', 'Work'], ['experience', 'Experience'], ['education', 'Education'], ['skills', 'Skills'], ['contact', 'Contact']]
 const sectionIds = navItems.map(([id]) => id)
-
-function NavGlass({ mouseContainer }) {
-  return <LiquidGlass className="nav-item__liquid" mouseContainer={mouseContainer} displacementScale={64} blurAmount={0.1} saturation={130} aberrationIntensity={2} elasticity={0} cornerRadius={999} padding="0" mode="standard" style={{ position: 'absolute', top: '50%', left: '50%', width: '100%', height: '100%' }}>
-    <span aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%' }} />
-  </LiquidGlass>
-}
 
 export default function Navbar() {
   const activeSection = useActiveSection(sectionIds)
   const [isOpen, setIsOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const [tone, setTone] = useState('dark')
   const [useLiquidNav, setUseLiquidNav] = useState(false)
   const [hoveredId, setHoveredId] = useState(null)
   const headerRef = useRef(null)
+  const navRef = useRef(null)
+  const indicatorRef = useRef(null)
   const highlightedId = hoveredId ?? activeSection
 
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+  useLayoutEffect(() => {
+    const nav = navRef.current
+    const indicator = indicatorRef.current
+    if (!nav || !indicator) return undefined
+    let cancelled = false
+    const measure = () => {
+      const link = nav.querySelector(`a[href="#${highlightedId}"]`)
+      if (!link) {
+        indicator.style.opacity = '0'
+        return
+      }
+      const parent = nav.getBoundingClientRect()
+      const bounds = link.getBoundingClientRect()
+      indicator.style.width = `${bounds.width}px`
+      indicator.style.height = `${bounds.height}px`
+      indicator.style.transform = `translate(${bounds.left - parent.left}px, ${bounds.top - parent.top}px)`
+      indicator.style.opacity = '1'
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(nav)
+    document.fonts.ready.then(() => { if (!cancelled) measure() })
+    return () => { cancelled = true; observer.disconnect() }
+  }, [highlightedId, useLiquidNav, isOpen])
+
+  useLayoutEffect(() => {
+    const sections = ['top', ...sectionIds].map(id => document.getElementById(id)).filter(Boolean)
+    let frame = 0
+    const update = () => {
+      frame = 0
+      setIsScrolled(window.scrollY > 24)
+      const shell = headerRef.current.querySelector('.nav-shell').getBoundingClientRect()
+      const line = shell.top + shell.height / 2
+      const section = sections.find(element => {
+        const bounds = element.getBoundingClientRect()
+        return bounds.top <= line && bounds.bottom > line
+      })
+      // Follow the surface behind the header, independently of the clicked destination.
+      setTone(section ? (['top', 'contact'].includes(section.id) ? 'dark' : 'light') : (window.scrollY < 2 || line > sections.at(-1).getBoundingClientRect().bottom ? 'dark' : 'light'))
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    const layout = new ResizeObserver(schedule)
+    sections.forEach(section => layout.observe(section))
+    window.addEventListener('pageshow', schedule)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      layout.disconnect()
+      window.removeEventListener('pageshow', schedule)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
   }, [])
 
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 781px)')
-    const update = () => setUseLiquidNav(query.matches)
+    const query = window.matchMedia('(min-width: 900px)')
+    const update = () => { setUseLiquidNav(query.matches); if (query.matches) setIsOpen(false) }
     update()
     query.addEventListener('change', update)
     return () => query.removeEventListener('change', update)
   }, [])
 
-  return <header ref={headerRef} className={`site-header${isScrolled ? ' site-header--scrolled' : ''}`}>
+  return <header onKeyDown={event => {
+    if (event.key === 'Escape' && isOpen) {
+      setIsOpen(false)
+      headerRef.current.querySelector('.menu-button').focus()
+    }
+  }} ref={headerRef} data-tone={tone} className={`site-header${isScrolled ? ' site-header--scrolled' : ''}`}>
     <div className="nav-shell nav-shell--fallback">
+      <NavGlass />
       <a className="brand" href="#top" aria-label="Giovanni Peila, back to top">Giovanni Peila</a>
+      <ThemeSwitch />
       <button className="menu-button" type="button" aria-expanded={isOpen} aria-controls="primary-navigation" onClick={() => setIsOpen(open => !open)}><span className="sr-only">{isOpen ? 'Close' : 'Open'} navigation</span><span aria-hidden="true" /><span aria-hidden="true" /></button>
-      <nav id="primary-navigation" className={isOpen ? 'nav--open' : ''} aria-label="Primary navigation" onMouseLeave={() => setHoveredId(null)}>
+      <nav ref={navRef} id="primary-navigation" className={isOpen ? 'nav--open' : ''} aria-label="Primary navigation" onMouseLeave={() => setHoveredId(null)}>
+        {useLiquidNav && <span ref={indicatorRef} className="nav-liquid-indicator" aria-hidden="true"></span>}
         <ul>{navItems.map(([id, label]) => {
           const isHighlighted = highlightedId === id
           return <li key={id} className={isHighlighted ? 'nav-item nav-item--highlighted' : 'nav-item'}>
-            {useLiquidNav && <span className="nav-item__glass-stage" aria-hidden="true"><NavGlass mouseContainer={headerRef} /></span>}
-            <a className={activeSection === id ? 'is-active' : ''} href={`#${id}`} onMouseEnter={() => setHoveredId(id)} onFocus={() => setHoveredId(id)} onBlur={() => setHoveredId(null)} onClick={() => setIsOpen(false)}>{label}</a>
+            <a className={activeSection === id ? 'is-active' : ''} aria-current={activeSection === id ? 'location' : undefined} href={`#${id}`} onMouseEnter={() => setHoveredId(id)} onFocus={() => setHoveredId(id)} onBlur={() => setHoveredId(null)} onClick={() => setIsOpen(false)}>{label}</a>
           </li>
         })}</ul>
       </nav>

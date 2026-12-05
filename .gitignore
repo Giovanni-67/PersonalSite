@@ -20,3 +20,6 @@ Thumbs.db
 coverage/
 test-results/
 playwright-report/
+
+# Local verification artifacts and history-maintenance worktrees
+.local/

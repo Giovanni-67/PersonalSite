@@ -1,0 +1,40 @@
+Courtyard environment and encounter
+
+Ancient Chinese Courtyard House by BlackBirb
+https://sketchfab.com/3d-models/ancient-chinese-courtyard-house-ed4ea9eb5f024d989eec182d48fa72d8
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Adapted for the portfolio with monochrome texture grading, reduced texture resolution and a new GLB export.
+
+Chinese Pagoda in Taipei, Taiwan by dlfitch (pagoda.glb)
+https://sketchfab.com/3d-models/chinese-pagoda-in-taipei-taiwan-520c3273706d48a5af13e0133e4a3e5e
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+The scanned pavilion was cropped, simplified and graded in monochrome for real-time rendering.
+
+Kloppenheim 06 (Pure Sky), Poly Haven (courtyard-sky.hdr)
+Original panorama by Greg Zaal, sky edits by Jarod Guest.
+https://polyhaven.com/a/kloppenheim_06_puresky
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+The 1K HDR panorama was converted to monochrome for the courtyard sky and reflections.
+
+Wukong encounter character (wukong.glb)
+Character generated and rigged with Tripo Studio. The encounter animation and staff were authored in Blender for this portfolio.
+https://www.tripo3d.ai/terms
+
+Earlier pilgrim character base created with Meshy 6 Lite (pilgrim.glb)
+https://www.meshy.ai/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+The portfolio adaptation includes mesh shaping, UV mapping, materials, a custom weighted skeleton and animation. The character texture uses the original warrior artwork generated for this portfolio.
+Meshy licensing: https://help.meshy.ai/en/articles/15696428-what-is-included-on-the-free-plan
+
+Brown Planks 03 by Rob Tuytel, Poly Haven
+https://polyhaven.com/a/brown_planks_03
+Stone Tiles 02 by Charlotte Baglioni, Poly Haven
+https://polyhaven.com/a/stone_tiles_02
+Both texture sets are released under CC0 1.0 Universal. The portfolio uses locally converted and graded maps.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The staff was modeled in Blender for this portfolio.
