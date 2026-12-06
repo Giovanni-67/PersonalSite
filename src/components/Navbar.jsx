@@ -9,6 +9,7 @@ const sectionIds = navItems.map(([id]) => id)
 
 export default function Navbar() {
   const activeSection = useActiveSection(sectionIds)
+  const [revealed, setRevealed] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [tone, setTone] = useState('dark')
@@ -50,6 +51,9 @@ export default function Navbar() {
     const update = () => {
       frame = 0
       setIsScrolled(window.scrollY > 24)
+      const about = sections.find(section => section.id === 'about')
+      const arrived = about && about.getBoundingClientRect().top <= innerHeight * .15
+      setRevealed(Boolean(arrived && !document.documentElement.hasAttribute('data-cinematic-handoff')))
       const shell = headerRef.current.querySelector('.nav-shell').getBoundingClientRect()
       const line = shell.top + shell.height / 2
       const section = sections.find(element => {
@@ -61,12 +65,15 @@ export default function Navbar() {
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
     update()
+    const handoff = new MutationObserver(schedule)
+    handoff.observe(document.documentElement, {attributes:true, attributeFilter:['data-cinematic-handoff']})
     const layout = new ResizeObserver(schedule)
     sections.forEach(section => layout.observe(section))
     window.addEventListener('pageshow', schedule)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     return () => {
+      handoff.disconnect()
       layout.disconnect()
       window.removeEventListener('pageshow', schedule)
       cancelAnimationFrame(frame)
@@ -83,7 +90,9 @@ export default function Navbar() {
     return () => query.removeEventListener('change', update)
   }, [])
 
-  return <header onKeyDown={event => {
+  useEffect(() => { if (!revealed) setIsOpen(false) }, [revealed])
+
+  return <header inert={!revealed} aria-hidden={!revealed} data-revealed={revealed} onKeyDown={event => {
     if (event.key === 'Escape' && isOpen) {
       setIsOpen(false)
       headerRef.current.querySelector('.menu-button').focus()
