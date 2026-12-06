@@ -39,8 +39,6 @@ function Courtyard() {
       <picture className="courtyard-poster" aria-hidden="true"><img className="poster-dark" src="/assets/environments/courtyard-dark-poster.webp" alt="" fetchPriority="high" /><img className="poster-light" src="/assets/environments/courtyard-light-poster.webp" alt="" /></picture>
       <canvas className="terrain-view" ref={scene} aria-hidden="true" />
       <h1 id="landscape-name"><span className="sr-only">Giovanni Peila</span><canvas ref={name} aria-hidden="true" /></h1>
-      <button className="cinematic-skip" onClick={() => host.current.dispatchEvent(new Event('cinematic-skip'))}>{state === 'loading' ? 'Continue to About' : 'Skip introduction'}</button>
-      <span className="cinematic-status" role="status">{state === 'loading' ? 'Preparing introduction…' : ''}</span>
     </div>
   </section>
 }

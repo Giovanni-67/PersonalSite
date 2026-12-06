@@ -26,7 +26,7 @@ function grain(wood) {
   return texture
 }
 
-export function mountCourt(canvas,host) {
+export function mountCourt(canvas,host,{introductionOnly=false}={}) {
   const assets=new T.LoadingManager()
   let courtReady=false
   assets.onLoad=()=>{courtReady=true;preparePlayback()}
@@ -245,12 +245,13 @@ export function mountCourt(canvas,host) {
   let yaw=0,pitch=0,targetX=0,targetY=0,down=null,elapsed=0,last=0,frame=0,visible=true
   const playback=createPlayback()
   let actorReady=false, compiled=false, compiling=false, previousState=''
+  let introSeconds=0, introFinished=false
   let captureSeconds=null
   let departed=false
   let intent=0, touchY=null, lastInput=0, readyTimeout=0, resetUntil=0
   function publish(){
     const state=playback.state
-    host.dataset.state=state
+    if(!introductionOnly)host.dataset.state=state
     if(state!==previousState){previousState=state;host.dispatchEvent(new CustomEvent('cinematic-state',{detail:{state}}))}
   }
   function complete(jump=true){
@@ -264,22 +265,22 @@ export function mountCourt(canvas,host) {
     publish();schedule()
   }
   async function preparePlayback(){
-    if(disposed||!courtReady||!actorReady||compiled||compiling)return
+    if(disposed||!courtReady||(!introductionOnly&&!actorReady)||compiled||compiling)return
     compiling=true
-    try{encounter.update(.04,camera,light);await renderer.compileAsync(scene,camera);encounter.update(0,camera,light);compiled=true}catch(error){console.warn('Cinematic shader preparation failed.',error)}
+    try{encounter?.update(.04,camera,light);await renderer.compileAsync(scene,camera);encounter?.update(0,camera,light);compiled=true}catch(error){console.warn('Cinematic shader preparation failed.',error)}
     compiling=false
     if(disposed)return
     playback.ready();publish();last=performance.now();schedule()
   }
   function preload(){
-    if(requested||disposed||motion.matches)return
+    if(introductionOnly||requested||disposed||motion.matches)return
     requested=true
     import('./courtyardEncounter').then(({createEncounter})=>{
       if(!disposed)encounter=createEncounter(scene,()=>{actorReady=true;preparePlayback();schedule()})
     }).catch(error=>console.warn('Cinematic could not initialize.',error))
   }
   function trigger(){
-    if(motion.matches||playback.state!=='idle'||scrollY>host.offsetTop+8||performance.now()<resetUntil)return false
+    if(introductionOnly||motion.matches||playback.state!=='idle'||scrollY>host.offsetTop+8||performance.now()<resetUntil)return false
     playback.request(compiled);publish();preload();last=performance.now();schedule()
     clearTimeout(readyTimeout)
     readyTimeout=setTimeout(()=>{if(playback.state==='loading')complete()},20000)
@@ -301,15 +302,16 @@ export function mountCourt(canvas,host) {
     camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*resolution)
     renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);schedule()
   }
-  function schedule(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw)}
+  function schedule(){if(introductionOnly&&!['intro','resting'].includes(host.dataset.state))return;if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw)}
   function draw(now){
     frame=0
     const clockDelta=last?Math.max(0,(now-last)/1000):0
     const dt=captureSeconds===null?Math.min(.08,clockDelta):1/60;last=now;elapsed=playback.seconds
     const before=playback.state
     if(!document.hidden&&captureSeconds===null)playback.advance(clockDelta)
-    const seconds=captureSeconds??playback.seconds
-    const progress=cinematicProgress(seconds)
+    if(introductionOnly&&compiled)introSeconds=motion.matches?7:Math.min(7,introSeconds+clockDelta)
+    const seconds=captureSeconds??(introductionOnly?introSeconds:playback.seconds)
+    const progress=introductionOnly?0:cinematicProgress(seconds)
     if(before==='playing'&&playback.state==='complete')complete()
     host.dataset.progress=progress.toFixed(5)
     const t=seconds
@@ -362,14 +364,15 @@ export function mountCourt(canvas,host) {
     wireMat.opacity=Math.sin(dissolve*Math.PI)*.76
     lines.forEach(line=>line.visible=wireMat.opacity>.005)
     host.style.setProperty('--surface',1-smooth(.90,1,progress))
-    host.style.setProperty('--arrival',1-smooth(0,.20,progress))
+    host.style.setProperty('--arrival',smooth(3.8,6.5,seconds)*(1-smooth(0,.20,progress)))
     renderer.render(scene,camera)
     host.dataset.rendered='true'
     if(captureSeconds!==null)host.dataset.captured=captureSeconds.toFixed(6)
     if(compiled)host.dataset.captureReady='true'
     if(compiled)host.dataset.sceneReady='true'
+    if(introductionOnly&&introSeconds>=7&&!introFinished){introFinished=true;host.dispatchEvent(new Event('introduction-complete'))}
     if(captureSeconds===null && dt>.048 && ++slow>18 && resolution>.64){resolution*=.85;slow=0;resize()}
-    if(captureSeconds===null && !motion.matches && (playback.state==='playing' || down || Math.abs(yaw)+Math.abs(pitch)>.001 || Math.abs(light-goal)>.002))schedule()
+    if(captureSeconds===null && !motion.matches && ((introductionOnly&&compiled&&introSeconds<7) || playback.state==='playing' || down || Math.abs(yaw)+Math.abs(pitch)>.001 || Math.abs(light-goal)>.002))schedule()
   }
   canvas.addEventListener('pointerdown',e=>{if(!motion.matches && playback.state==='idle' && e.button===0){down=e.pointerId;canvas.setPointerCapture(down);last=performance.now();schedule()}},opts)
   canvas.addEventListener('pointermove',e=>{if(down===e.pointerId){targetX=T.MathUtils.clamp(targetX-e.movementX*.002,-.32,.32);targetY=T.MathUtils.clamp(targetY-e.movementY*.0017,-.18,.18);schedule()}},opts)
@@ -385,12 +388,11 @@ export function mountCourt(canvas,host) {
     if(['ArrowDown','PageDown',' '].includes(e.key))downward(24,e)
     if(e.key==='Escape'&&['loading','playing'].includes(playback.state))complete()
   },opts)
-  host.addEventListener('cinematic-skip',()=>complete(),opts)
   document.addEventListener('click',e=>{
     const anchor=e.target.closest('a[href^="#"]')
     if(!anchor)return
     if(anchor.hash==='#top'){reset();return}
-    if(['loading','playing'].includes(playback.state))complete(false)
+    if(!introductionOnly&&['loading','playing'].includes(playback.state))complete(false)
   },opts)
   window.addEventListener('scroll',()=>{
     if(['playing','loading'].includes(playback.state)&&scrollY>host.offsetTop+12){complete(false)}
@@ -400,6 +402,7 @@ export function mountCourt(canvas,host) {
   },{...opts,passive:true})
   document.addEventListener('visibilitychange',()=>{last=performance.now();schedule()},opts);motion.addEventListener('change',()=>{if(motion.matches&&['playing','loading'].includes(playback.state))complete();schedule()},opts)
   if(import.meta.env.DEV)host.addEventListener('cinematic-capture',event=>{captureSeconds=event.detail.seconds;yaw=pitch=targetX=targetY=0;schedule()},opts)
+  if(introductionOnly)host.addEventListener('cinematic-state',()=>{last=performance.now();schedule()},opts)
   resize()
   return ()=>{clearTimeout(preloadTimer);clearTimeout(readyTimeout);disposed=true;encounter?.dispose();document.documentElement.removeAttribute('data-impact');events.abort();cancelAnimationFrame(frame);theme.disconnect();observer.disconnect();visibility.disconnect()
     scene.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose()})

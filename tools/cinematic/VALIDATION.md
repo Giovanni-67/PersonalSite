@@ -1,3 +1,21 @@
+Correction validation: production build,11unit tests and2focused browser workflows passed. The workflows include autoplay without input, an extended resting interval with paused encounter, live drag, deliberate downward trigger, opposing scroll input, full impact transition, About, reverse return, light portrait selection and reduced motion.
+
+# Separate entrance and encounter correction
+
+The current default no longer uses the merged poster/video introduction described in the historical measurements below.
+
+The original entrance is restored from commit0e24d59: door swing smoothstep0.58–3.2seconds, camera travel1.05–5.6seconds, upward tilt3.2–6.6seconds, ASCII descent/reveal3.8–6.5seconds. The scene then rests at7seconds. Loading waits for the courtyard assets and shader preparation before advancing that entrance. No visitor input starts it. It does not load or show the Wukong model in the resting scene. Live ASCII interaction and actual camera drag use the original code and geometry.
+
+Only downward input after the resting state starts the separate encounter video. Its four theme/framing files contain only the final10.417seconds, cut from the deterministic60fps scene renders at6.5seconds. They do not contain the doorway introduction. Video playback has its own clock. The live courtyard renderer is suspended while the encounter plays.
+
+At the strike, a viewport overlay reaches opaque black in ChromeDark or white in ChromeLight. After a400ms hold, About is aligned beneath that solid surface; the surface fades away over1.1seconds. Navigation remains available. No SkipIntroduction button, status text, replacement instruction or skip-event listener remains. KeyboardEscape/navigation can still leave the encounter.
+
+Returning to the top restores the completed interactive courtyard directly. A later downward gesture can replay the encounter. Reduced motion opens directly at the resting scene and keeps ordinary scrolling.
+
+The previous hybrid performance numbers below are historical and do not describe this restored live entrance. Its asset/compile cost returns in exchange for the requested genuine3D resting interaction. The Wukong clip remains video to avoid that character/rendering cost. Physical mobile hardware and Firefox/Safari remain unverified.
+
+---
+
 # Cinematic playback validation
 
 The default hero uses a small scene poster, live ASCII name interaction and an HTML video. A downward wheel, touch or keyboard gesture starts the complete sequence. The cinematic has idle, loading, playing and complete states. Scroll cannot seek the video. Skip, Escape and navigation leave playback; returning to the top resets it for another intentional gesture. The previous 365vh track is one viewport tall.
@@ -12,7 +30,7 @@ A scene-only video prototype measured main-thread task time 0.017s over17s versu
 
 Final video sizes: dark desktop5.93MB, light desktop6.40MB, dark portrait5.36MB, light portrait5.76MB. Only the selected theme/framing is loaded. Switching theme preserves playback time while the replacement buffers. Video replaces scene model/texture/shader setup on the default path. Hardware decoding depends on the browser/device.
 
-## Local loading measurements
+## Historical local loading measurements
 
 Chrome on Windows/RTX5080,1280x768, fresh contexts for cold, same-context reload for cached. These are single-run development-server laboratory samples, not deployed benchmarks or real-user percentiles. Development modules are uncompressed. Runs were sequential but machine load varied.
 

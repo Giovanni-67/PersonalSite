@@ -11,13 +11,13 @@ export default function CinematicHero() {
     const portrait = matchMedia('(max-aspect-ratio: 4/5)')
     const events = new AbortController(), options = { signal: events.signal }
     const stopName = mountName(name.current, surface.current)
-    let state = 'idle', frame = 0, timeout = 0, departed = false, resetUntil = 0
+    let state = 'intro', frame = 0, timeout = 0, departed = false, resetUntil = 0
     let intent = 0, lastIntent = 0, touchY = null, source = '', switching = false, resumeTime = 0
     const active = () => state === 'playing' || state === 'loading'
-    function setState(next) { state = next; root.dataset.state = next }
+    function setState(next) { state = next; root.dataset.state = next; root.dispatchEvent(new CustomEvent('cinematic-state',{detail:{state:next}})) }
     function selectSource() {
       const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
-      const next = `/assets/environments/courtyard-${theme}-${portrait.matches ? 'portrait' : 'desktop'}.mp4`
+      const next = `/assets/environments/encounter-${theme}-${portrait.matches ? 'portrait' : 'desktop'}.mp4`
       if (source === next) return
       switching = active(); resumeTime = switching ? film.currentTime : 0
       source = next; film.src = next; film.load()
@@ -25,26 +25,30 @@ export default function CinematicHero() {
     function paint() {
       frame = 0
       if (state !== 'playing') return
-      const progress = cinematicProgress(film.currentTime)
+      const progress = cinematicProgress(6.5 + film.currentTime)
       root.dataset.progress = progress.toFixed(5)
       root.style.setProperty('--arrival', 1 - Math.min(1, progress / .20))
+      root.style.setProperty('--impact-flash', Math.max(0, Math.min(1, (progress - .835) / .02)))
       frame = requestAnimationFrame(paint)
     }
     function finish(jump = true) {
       clearTimeout(timeout); cancelAnimationFrame(frame); film.pause()
-      departed = false; setState('complete')
-      root.style.setProperty('--arrival', '0')
-      if (jump) {
-        const about = document.getElementById('about')
+      departed = false
+      if (!jump) { setState('complete'); return }
+      setState('transition')
+      root.style.setProperty('--impact-flash', '1')
+      const about = document.getElementById('about')
+      document.documentElement.setAttribute('data-cinematic-handoff', '')
+      timeout = setTimeout(() => {
         about?.scrollIntoView({ behavior: 'instant', block: 'start' })
-        const heading = about?.querySelector('h2')
-        if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }) }
-      }
+        setState('complete')
+        requestAnimationFrame(() => document.documentElement.removeAttribute('data-cinematic-handoff'))
+      }, 400)
     }
     function reset() {
       clearTimeout(timeout); cancelAnimationFrame(frame); film.pause(); film.currentTime = 0
       switching = false; resumeTime = 0; intent = 0; resetUntil = performance.now() + 450
-      root.dataset.progress = '0.00000'; root.style.setProperty('--arrival', '1'); setState('idle')
+      root.dataset.progress = '0.00000'; root.style.setProperty('--arrival', '1'); root.style.setProperty('--impact-flash','0'); setState('resting')
     }
     async function play() {
       if (!active() || motion.matches) return
@@ -56,15 +60,16 @@ export default function CinematicHero() {
       } catch { if (active()) finish() }
     }
     function trigger() {
-      if (motion.matches || state !== 'idle' || scrollY > root.offsetTop + 8 || performance.now() < resetUntil) return false
+      if (motion.matches || state !== 'resting' || scrollY > root.offsetTop + 8 || performance.now() < resetUntil) return false
       setState('loading'); selectSource()
       timeout = setTimeout(() => { if (active()) finish() }, 20000)
       if (film.readyState >= 3) play()
       return true
     }
     function downward(amount, event) {
+      if (state === 'intro') { if (event.cancelable) event.preventDefault(); return }
       if (active()) { if (event.cancelable) event.preventDefault(); return }
-      if (amount <= 0 || state !== 'idle' || motion.matches || scrollY > root.offsetTop + 8) return
+      if (amount <= 0 || state !== 'resting' || motion.matches || scrollY > root.offsetTop + 8) return
       const now = performance.now()
       if (now - lastIntent > 250) intent = 0
       lastIntent = now; intent += amount
@@ -82,7 +87,6 @@ export default function CinematicHero() {
     }, options)
     film.addEventListener('ended', () => finish(), options)
     film.addEventListener('error', () => { if (active()) finish() }, options)
-    root.addEventListener('cinematic-skip', () => finish(), options)
     window.addEventListener('wheel', e => downward(e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1), e), { ...options, passive: false })
     window.addEventListener('touchstart', e => { touchY = e.touches[0]?.clientY ?? null }, { ...options, passive: true })
     window.addEventListener('touchmove', e => {
@@ -118,18 +122,24 @@ export default function CinematicHero() {
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     // Metadata and the first media buffer load after the immediate HTML hero paints.
     const preload = setTimeout(() => { if (!motion.matches) selectSource() }, 300)
-    setState('idle'); root.dataset.rendered = 'true'; root.dataset.progress = '0.00000'
+    let stopCourt, disposed = false
+    const entered = () => { if (state === 'intro') { setState('resting'); resetUntil = performance.now()+300 } }
+    root.addEventListener('introduction-complete', entered, options)
+    import('./courtyard').then(({mountCourt}) => {
+      if (!disposed) stopCourt = mountCourt(surface.current.querySelector('.terrain-view'), root, {introductionOnly:true})
+    }).catch(() => { root.style.setProperty('--arrival','1'); entered() })
+    setState('intro'); root.dataset.rendered = 'true'; root.dataset.progress = '0.00000'
     return () => {
-      clearTimeout(preload); clearTimeout(timeout); cancelAnimationFrame(frame); events.abort(); theme.disconnect(); stopName()
+      disposed = true; stopCourt?.(); document.documentElement.removeAttribute('data-cinematic-handoff'); clearTimeout(preload); clearTimeout(timeout); cancelAnimationFrame(frame); events.abort(); theme.disconnect(); stopName()
       film.pause(); film.removeAttribute('src'); film.load()
     }
   }, [])
-  return <section ref={host} id="top" className="courtyard-scroll cinematic-video" data-state="idle" aria-labelledby="landscape-name">
+  return <section ref={host} id="top" className="courtyard-scroll cinematic-video" data-state="intro" aria-labelledby="landscape-name">
     <div className="landscape courtyard" ref={surface}>
       <div className="courtyard-poster" aria-hidden="true"><picture className="poster-dark"><source media="(max-aspect-ratio: 4/5)" srcSet="/assets/environments/courtyard-dark-portrait-poster.webp" /><img src="/assets/environments/courtyard-dark-poster.webp" alt="" fetchPriority="high" /></picture><picture className="poster-light"><source media="(max-aspect-ratio: 4/5)" srcSet="/assets/environments/courtyard-light-portrait-poster.webp" /><img src="/assets/environments/courtyard-light-poster.webp" alt="" /></picture></div>
+      <canvas className="terrain-view" aria-hidden="true" />
       <video ref={video} muted playsInline preload="auto" aria-hidden="true" />
       <h1 id="landscape-name"><span className="sr-only">Giovanni Peila</span><canvas ref={name} aria-hidden="true" /></h1>
-      <button className="cinematic-skip" onClick={() => host.current.dispatchEvent(new Event('cinematic-skip'))}>Skip introduction</button>
     </div>
   </section>
 }
