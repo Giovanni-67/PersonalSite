@@ -100,3 +100,11 @@ html[data-cinematic-handoff]::after {opacity:1;transition:none}
 /* The opening uses the actual camera from its first frame, never a cropped poster. */
 .cinematic-video .terrain-view {opacity:1}
 .cinematic-video .courtyard {background:var(--hero-bg)}
+
+.section--contact .contact-surface h2 {font-size:clamp(3rem,6vw,9rem);white-space:normal;line-height:1.05}
+.study-scroll-cue {display:inline-flex;align-items:center;gap:.8rem;margin-top:1.5rem;min-height:44px;padding:.5rem 0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.study-scroll-cue span {display:inline-block;font-size:1.4em;animation:study-scroll-down 1.8s ease-in-out infinite}
+.study-scroll-cue:focus-visible {outline:2px solid var(--ink);outline-offset:5px}
+.architecture {scroll-margin-top:5rem}
+@keyframes study-scroll-down {0%,100%{transform:translateY(-3px)}50%{transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.study-scroll-cue span{animation:none}}

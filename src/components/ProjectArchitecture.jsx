@@ -133,6 +133,11 @@ export default function ProjectArchitecture({ project }) {
         <p className="study-description">{project.description}</p>
         {project.context && <p className="study-context">{project.context}</p>}
         {project.status && <p className="study-context">{project.status}</p>}
+        <button className="study-scroll-cue" onClick={event => {
+          event.currentTarget.closest('.study-detail').querySelector('.architecture').scrollIntoView({
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start'
+          })
+        }}>Learn more <span aria-hidden="true">↓</span></button>
       </div>
       <figure className={'detail-image study-photo photo-'+project.variant}>
         <img src={photoUrl(project)} alt={study.alt}/>

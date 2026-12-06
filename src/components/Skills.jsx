@@ -78,7 +78,7 @@ export default function Skills() {
                 {!peers.some(peer => peer.project) && <p>No project use is listed in this portfolio.</p>}
                 {relationList('Related technologies', peers.filter(peer => !peer.project))}
               </>}
-              {node.project && <a href={'#project/'+node.project.variant}>Explore project ↗</a>}
+              {node.project && <a href={'#project/'+node.project.variant}>Click to see more ↗</a>}
               <button className="skill-reset" type="button" onClick={() => { setSelected(''); setProject(''); detailTitle.current?.focus({ preventScroll: true }) }}>Clear selection</button>
             </> : null}
             <span className="skill-announcement" role="status">{node ? 'Showing connections for ' + (node.project?.title || node.label) : ''}</span>
