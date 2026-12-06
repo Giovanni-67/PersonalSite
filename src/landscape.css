@@ -122,3 +122,4 @@ html[data-cinematic-handoff]::after {opacity:1;transition:none}
 .architecture-plate:focus-visible {outline:2px solid var(--ink);outline-offset:4px}
 .plate-inspect {display:block;font:.75rem/1.5 var(--sans);color:var(--muted)}
 .architecture-view-help {line-height:1.5;margin:1rem 0}
+.skill-section + .section--contact::before { content:none }

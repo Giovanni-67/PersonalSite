@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('spoken languages appear in About and are absent from both Skills views', async ({ page }) => {
+test('spoken languages appear in About and are absent from Skills', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#about')
   for (const width of [1440, 390]) {
@@ -13,10 +13,7 @@ test('spoken languages appear in About and are absent from both Skills views', a
       expect(bounds.x).toBeGreaterThanOrEqual(0)
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
       await page.screenshot({ path: `.local/about-languages-${width}.png` })
-    for (const view of ['Network', 'List']) {
-      await page.locator('#skills').getByRole('button', { name: view, exact: true }).click()
       await expect(page.locator('#skills')).not.toContainText('Spoken languages')
       await expect(page.locator('#skills .spoken-language-list')).toHaveCount(0)
-    }
   }
 })

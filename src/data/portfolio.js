@@ -95,6 +95,6 @@ export const skills = [
   { label: 'Programming & web languages', items: ['Java', 'Python', 'C++', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS'] },
   { label: 'Frameworks & technologies', items: ['React', 'Next.js', 'Node.js', 'Flask', 'Supabase', 'PostgreSQL', 'MySQL', 'Google OAuth', 'GSAP', 'Vite'] },
   { label: 'Tools & environments', items: ['Git', 'GitHub', 'Maven', 'Vercel', 'Groq', 'Qwen', 'Deepgram', 'VLM integration', 'Vitest', 'Playwright'] },
-  { label: 'Areas of interest', items: ['Frontend development', 'UI design and interaction', 'Backend development', 'Artificial intelligence and machine learning', 'Systems and networking'] },
+  { label: 'Areas of interest', items: ['Frontend development', 'UI design and interaction', 'Backend development', 'Artificial intelligence and machine learning', 'System design'] },
   { label: 'Spoken languages', items: ['English (native/bilingual)', 'Mandarin (native/bilingual)'] },
 ]
