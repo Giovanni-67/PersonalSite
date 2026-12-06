@@ -1,25 +1,50 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import CinematicHero from './CinematicHero'
 import MountainHero from './MountainHero'
 import { mountName } from './courtyardName'
-
 function Courtyard() {
   const host = useRef(null), scene = useRef(null), name = useRef(null)
+  const [state, setState] = useState('idle')
   useEffect(() => {
-    let closed = false, stop
+    let closed = false, failed = false, stop
     const stopName = mountName(name.current, scene.current)
-    import('./courtyard').then(({ mountCourt }) => {
+    const update = event => setState(event.detail.state)
+    host.current.addEventListener('cinematic-state', update)
+    const finish = () => {
+      const about = document.getElementById('about')
+      about?.scrollIntoView({ behavior: 'instant', block: 'start' })
+      // Keyboard visitors continue at the newly revealed section.
+      const heading = about?.querySelector('h2')
+      if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }) }
+    }
+    host.current.addEventListener('cinematic-complete', finish)
+    const rememberIntent = event => {
+      if (failed || stop || matchMedia('(prefers-reduced-motion: reduce)').matches || scrollY > innerHeight * .4) return
+      const downward = event.type === 'wheel' ? event.deltaY > 5 : ['ArrowDown', 'PageDown', ' '].includes(event.key)
+      if (downward && !event.target.closest('button,a,input,select,textarea')) {
+        host.current.dataset.pendingTrigger = 'true'
+        if (event.cancelable) event.preventDefault()
+      }
+    }
+    window.addEventListener('wheel', rememberIntent, { passive: false })
+    window.addEventListener('keydown', rememberIntent)
+    // Let the poster, name and navigation paint before decoding the scene.
+    const timer = setTimeout(() => import('./courtyard').then(({ mountCourt }) => {
       if (!closed) stop = mountCourt(scene.current, host.current)
-    }).catch(() => host.current?.style.setProperty('--arrival', '1'))
-    return () => { closed = true; stop?.(); stopName() }
+    }).catch(() => { if (!closed) { failed = true; setState('unavailable') } }), 250)
+    return () => { closed = true; clearTimeout(timer); window.removeEventListener('wheel', rememberIntent); window.removeEventListener('keydown', rememberIntent); host.current?.removeEventListener('cinematic-state', update); host.current?.removeEventListener('cinematic-complete', finish); stop?.(); stopName() }
   }, [])
-  return <section ref={host} id="top" className="courtyard-scroll" aria-labelledby="landscape-name">
+  return <section ref={host} id="top" className="courtyard-scroll" data-state={state} aria-labelledby="landscape-name">
     <div className="landscape courtyard">
+      <picture className="courtyard-poster" aria-hidden="true"><img className="poster-dark" src="/assets/environments/courtyard-dark-poster.webp" alt="" fetchPriority="high" /><img className="poster-light" src="/assets/environments/courtyard-light-poster.webp" alt="" /></picture>
       <canvas className="terrain-view" ref={scene} aria-hidden="true" />
       <h1 id="landscape-name"><span className="sr-only">Giovanni Peila</span><canvas ref={name} aria-hidden="true" /></h1>
+      <button className="cinematic-skip" onClick={() => host.current.dispatchEvent(new Event('cinematic-skip'))}>{state === 'loading' ? 'Continue to About' : 'Skip introduction'}</button>
+      <span className="cinematic-status" role="status">{state === 'loading' ? 'Preparing introduction…' : ''}</span>
     </div>
   </section>
 }
-
 export default function Hero() {
-  return new URLSearchParams(location.search).get('hero') === 'mountains' ? <MountainHero /> : <Courtyard />
+  const variant = new URLSearchParams(location.search).get('hero')
+  return variant === 'mountains' ? <MountainHero /> : variant === 'webgl' ? <Courtyard /> : <CinematicHero />
 }

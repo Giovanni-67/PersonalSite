@@ -61,31 +61,26 @@
 html[data-impact] .site-header{opacity:0;pointer-events:none}
 html[data-impact] .site-header:focus-within{opacity:1;pointer-events:auto}
 .landscape.courtyard h1{translate:var(--name-x,0px) var(--name-y,0px)}
-@media (prefers-reduced-motion: no-preference) {
-  /* About occupies the same last viewport the camera uses for its release. */
-  .cinematic-intro:has(> .courtyard-scroll) {
-    --camera-travel: 265svh;
-    display: grid;
-    grid-template-rows: var(--camera-travel) minmax(100svh, auto);
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cinematic-intro > .courtyard-scroll {
-    grid-area: 1 / 1 / 3;
-    align-self: start;
-    height: calc(var(--camera-travel) + 100svh);
-  }
-  .courtyard-scroll + #about {
-    grid-area: 2 / 1;
-    position: relative;
-    opacity: var(--handoff, 0);
-  }
-  .courtyard-scroll + #about .about-aperture {
-    min-height: 100svh;
-    clip-path: none;
-  }
-  .courtyard-scroll + #about .about-copy {
-    clip-path: none;
-    opacity: clamp(0, calc(var(--handoff, 0) * 1.35 - .15), 1);
-  }
-  .courtyard-scroll + #about:not([data-emerging]) { pointer-events: none }
-}
+/* A single viewport replaces the previous 365vh scrub track. */
+.cinematic-intro { display:block }
+.courtyard-scroll { --arrival:1; height:100svh }
+.courtyard-scroll + #about { opacity:1; position:relative }
+.courtyard-scroll + #about .about-aperture { min-height:100svh; clip-path:none }
+.courtyard-scroll + #about .about-copy { opacity:1; clip-path:none }
+html[data-impact] .site-header { opacity:1; pointer-events:auto }
+.courtyard-poster,.courtyard-poster img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.poster-light { display:none }
+[data-theme="light"] .poster-dark { display:none }
+[data-theme="light"] .poster-light { display:block }
+.courtyard .terrain-view { opacity:0 }
+.courtyard-scroll[data-scene-ready] .terrain-view { opacity:1 }
+.cinematic-skip { position:absolute; bottom:2rem; right:5%; z-index:3; color:var(--ink); background:var(--bone); border:1px solid var(--line); padding:.65rem 1rem; cursor:pointer }
+.courtyard-scroll:not([data-state="playing"]):not([data-state="loading"]) .cinematic-skip { display:none }
+.cinematic-status { position:absolute; bottom:2rem; left:5%; color:var(--ink); background:var(--bone); padding:.5rem }
+.cinematic-status:empty { display:none }
+
+.cinematic-video video {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+.cinematic-video[data-state="playing"] video,.cinematic-video[data-state="loading"] video {opacity:1}
+.cinematic-video[data-state="loading"]:not([data-scene-ready]) video {opacity:0}
+.cinematic-video[data-state="complete"] .courtyard {background:#000}
+.cinematic-video[data-state="complete"] .courtyard-poster {visibility:hidden}

@@ -3,6 +3,7 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { courtyardSky } from './courtyardSky'
 import { paperMid } from './chromePaper'
+import { createPlayback, cinematicProgress } from './cinematicPlayback'
 
 const smooth = (a,b,x) => T.MathUtils.smoothstep(x,a,b)
 const gray = n => new T.Color().setRGB(n,n,n,T.SRGBColorSpace)
@@ -26,6 +27,9 @@ function grain(wood) {
 }
 
 export function mountCourt(canvas,host) {
+  const assets=new T.LoadingManager()
+  let courtReady=false
+  assets.onLoad=()=>{courtReady=true;preparePlayback()}
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'})
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -37,11 +41,11 @@ export function mountCourt(canvas,host) {
   const material=(tone,map,roughness=.8)=>new T.MeshStandardMaterial({color:gray(tone),map,bumpMap:map,bumpScale:.023,roughness,roughnessMap:map})
   const timber=material(.43,wood), rail=material(.30,wood), rock=material(.63,stone),tile=material(.40,stone,.54), plaster=material(.78,stone), recess=material(.19,wood)
   const surfaces=[]
-  const loader=new T.TextureLoader()
+  const loader=new T.TextureLoader(assets)
   // A graded CC0 Poly Haven sky in full HDR range. It lights the scene through
   // image-based lighting and is tone-compressed only for the visible dome.
   let exterior
-  new HDRLoader().load('/assets/environments/courtyard-sky.hdr',texture=>{
+  new HDRLoader(assets).load('/assets/environments/courtyard-sky.hdr',texture=>{
     if(disposed){texture.dispose();return}
     exterior=texture
     texture.mapping=T.EquirectangularReflectionMapping
@@ -135,7 +139,7 @@ export function mountCourt(canvas,host) {
     hallMaterials.forEach(material=>material.dispose())
     hallTextures.forEach(texture=>texture.dispose())
   }
-  const architecture=new GLTFLoader()
+  const architecture=new GLTFLoader(assets)
   function placeBuilding(url,placements){
     architecture.load(url,({scene:hall})=>{
     hall.traverse(object=>{
@@ -239,6 +243,57 @@ export function mountCourt(canvas,host) {
   scene.add(bounce)
   const motion=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal}
   let yaw=0,pitch=0,targetX=0,targetY=0,down=null,elapsed=0,last=0,frame=0,visible=true
+  const playback=createPlayback()
+  let actorReady=false, compiled=false, compiling=false, previousState=''
+  let captureSeconds=null
+  let departed=false
+  let intent=0, touchY=null, lastInput=0, readyTimeout=0, resetUntil=0
+  function publish(){
+    const state=playback.state
+    host.dataset.state=state
+    if(state!==previousState){previousState=state;host.dispatchEvent(new CustomEvent('cinematic-state',{detail:{state}}))}
+  }
+  function complete(jump=true){
+    departed=false;playback.finish();publish();document.documentElement.removeAttribute('data-impact')
+    if(jump)host.dispatchEvent(new CustomEvent('cinematic-complete'))
+    schedule()
+  }
+  function reset(){
+    playback.reset();resetUntil=performance.now()+450;elapsed=0;yaw=pitch=targetX=targetY=0;last=performance.now();intent=0
+    host.style.setProperty('--impact','0');host.style.setProperty('--surface','1')
+    publish();schedule()
+  }
+  async function preparePlayback(){
+    if(disposed||!courtReady||!actorReady||compiled||compiling)return
+    compiling=true
+    try{encounter.update(.04,camera,light);await renderer.compileAsync(scene,camera);encounter.update(0,camera,light);compiled=true}catch(error){console.warn('Cinematic shader preparation failed.',error)}
+    compiling=false
+    if(disposed)return
+    playback.ready();publish();last=performance.now();schedule()
+  }
+  function preload(){
+    if(requested||disposed||motion.matches)return
+    requested=true
+    import('./courtyardEncounter').then(({createEncounter})=>{
+      if(!disposed)encounter=createEncounter(scene,()=>{actorReady=true;preparePlayback();schedule()})
+    }).catch(error=>console.warn('Cinematic could not initialize.',error))
+  }
+  function trigger(){
+    if(motion.matches||playback.state!=='idle'||scrollY>host.offsetTop+8||performance.now()<resetUntil)return false
+    playback.request(compiled);publish();preload();last=performance.now();schedule()
+    clearTimeout(readyTimeout)
+    readyTimeout=setTimeout(()=>{if(playback.state==='loading')complete()},20000)
+    return true
+  }
+  function downward(amount,event){
+    if(playback.state==='playing'||playback.state==='loading'){event.preventDefault();return}
+    if(amount<=0||motion.matches||playback.state!=='idle'||scrollY>host.offsetTop+8)return
+    const now=performance.now();if(now-lastInput>250)intent=0;lastInput=now;intent+=amount
+    if(intent>=18&&performance.now()>=resetUntil){event.preventDefault();trigger()}
+  }
+  publish()
+  const preloadTimer=setTimeout(preload,200)
+  if(host.dataset.pendingTrigger==='true'){delete host.dataset.pendingTrigger;trigger()}
   let light=Number(document.documentElement.dataset.theme==='light'), resolution=1,slow=0
   
   function resize(){
@@ -249,17 +304,15 @@ export function mountCourt(canvas,host) {
   function schedule(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw)}
   function draw(now){
     frame=0
-    const dt=last?Math.min(.08,(now-last)/1000):0;last=now;elapsed+=dt
-    const scroll=motion.matches?0:T.MathUtils.clamp(-host.getBoundingClientRect().top/(host.offsetHeight-canvas.clientHeight||1),0,1)
-    const progress=T.MathUtils.clamp((scroll*2.65-.70)/1.95,0,1)
-    if(!motion.matches && !requested && (elapsed>2 || scroll>.02)){
-      requested=true
-      import('./courtyardEncounter').then(({createEncounter})=>{
-        if(!disposed)encounter=createEncounter(scene,schedule)
-      }).catch(()=>{})
-    }
-    if(scroll>.26)elapsed=Math.max(elapsed,7)
-    const t=motion.matches?8:elapsed
+    const clockDelta=last?Math.max(0,(now-last)/1000):0
+    const dt=captureSeconds===null?Math.min(.08,clockDelta):1/60;last=now;elapsed=playback.seconds
+    const before=playback.state
+    if(!document.hidden&&captureSeconds===null)playback.advance(clockDelta)
+    const seconds=captureSeconds??playback.seconds
+    const progress=cinematicProgress(seconds)
+    if(before==='playing'&&playback.state==='complete')complete()
+    host.dataset.progress=progress.toFixed(5)
+    const t=seconds
     const travel=smooth(1.05,5.6,t), swing=smooth(.58,3.2,t)
     doors.forEach((door,i)=>door.rotation.y=(i===0?1:-1)*swing*1.49)
     const damp=1-Math.exp(-dt*7)
@@ -309,21 +362,46 @@ export function mountCourt(canvas,host) {
     wireMat.opacity=Math.sin(dissolve*Math.PI)*.76
     lines.forEach(line=>line.visible=wireMat.opacity>.005)
     host.style.setProperty('--surface',1-smooth(.90,1,progress))
-    host.style.setProperty('--arrival',smooth(3.8,6.5,t)*(1-smooth(.0,.20,progress)))
+    host.style.setProperty('--arrival',1-smooth(0,.20,progress))
     renderer.render(scene,camera)
-    if(dt>.048 && ++slow>18 && resolution>.64){resolution*=.85;slow=0;resize()}
-    if(!motion.matches && (elapsed<7 || down || Math.abs(yaw)+Math.abs(pitch)>.001 || Math.abs(light-goal)>.002))schedule()
+    host.dataset.rendered='true'
+    if(captureSeconds!==null)host.dataset.captured=captureSeconds.toFixed(6)
+    if(compiled)host.dataset.captureReady='true'
+    if(compiled)host.dataset.sceneReady='true'
+    if(captureSeconds===null && dt>.048 && ++slow>18 && resolution>.64){resolution*=.85;slow=0;resize()}
+    if(captureSeconds===null && !motion.matches && (playback.state==='playing' || down || Math.abs(yaw)+Math.abs(pitch)>.001 || Math.abs(light-goal)>.002))schedule()
   }
-  canvas.addEventListener('pointerdown',e=>{if(!motion.matches && e.button===0){down=e.pointerId;canvas.setPointerCapture(down);last=performance.now();schedule()}},opts)
+  canvas.addEventListener('pointerdown',e=>{if(!motion.matches && playback.state==='idle' && e.button===0){down=e.pointerId;canvas.setPointerCapture(down);last=performance.now();schedule()}},opts)
   canvas.addEventListener('pointermove',e=>{if(down===e.pointerId){targetX=T.MathUtils.clamp(targetX-e.movementX*.002,-.32,.32);targetY=T.MathUtils.clamp(targetY-e.movementY*.0017,-.18,.18);schedule()}},opts)
   for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{down=null;schedule()},opts)
   const theme=new MutationObserver(()=>{last=performance.now();schedule()});theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
   const observer=new ResizeObserver(resize);observer.observe(canvas)
   const visibility=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible)document.documentElement.removeAttribute('data-impact');last=performance.now();schedule()});visibility.observe(canvas)
-  window.addEventListener('scroll',schedule,{...opts,passive:true})
-  document.addEventListener('visibilitychange',schedule,opts);motion.addEventListener('change',schedule,opts)
+  window.addEventListener('wheel',e=>downward(e.deltaY,e),{...opts,passive:false})
+  window.addEventListener('touchstart',e=>{touchY=e.touches[0]?.clientY??null},{...opts,passive:true})
+  window.addEventListener('touchmove',e=>{if(touchY!==null){const y=e.touches[0]?.clientY??touchY;downward(touchY-y,e);touchY=y}},{...opts,passive:false})
+  window.addEventListener('keydown',e=>{
+    if(e.target.closest('input,textarea,select,button,a,[contenteditable]'))return
+    if(['ArrowDown','PageDown',' '].includes(e.key))downward(24,e)
+    if(e.key==='Escape'&&['loading','playing'].includes(playback.state))complete()
+  },opts)
+  host.addEventListener('cinematic-skip',()=>complete(),opts)
+  document.addEventListener('click',e=>{
+    const anchor=e.target.closest('a[href^="#"]')
+    if(!anchor)return
+    if(anchor.hash==='#top'){reset();return}
+    if(['loading','playing'].includes(playback.state))complete(false)
+  },opts)
+  window.addEventListener('scroll',()=>{
+    if(['playing','loading'].includes(playback.state)&&scrollY>host.offsetTop+12){complete(false)}
+    if(playback.state==='complete'&&scrollY>host.offsetTop+innerHeight*.4)departed=true
+    if(playback.state==='complete'&&departed&&scrollY<=host.offsetTop+2)reset()
+    schedule()
+  },{...opts,passive:true})
+  document.addEventListener('visibilitychange',()=>{last=performance.now();schedule()},opts);motion.addEventListener('change',()=>{if(motion.matches&&['playing','loading'].includes(playback.state))complete();schedule()},opts)
+  if(import.meta.env.DEV)host.addEventListener('cinematic-capture',event=>{captureSeconds=event.detail.seconds;yaw=pitch=targetX=targetY=0;schedule()},opts)
   resize()
-  return ()=>{disposed=true;encounter?.dispose();document.documentElement.removeAttribute('data-impact');events.abort();cancelAnimationFrame(frame);theme.disconnect();observer.disconnect();visibility.disconnect()
+  return ()=>{clearTimeout(preloadTimer);clearTimeout(readyTimeout);disposed=true;encounter?.dispose();document.documentElement.removeAttribute('data-impact');events.abort();cancelAnimationFrame(frame);theme.disconnect();observer.disconnect();visibility.disconnect()
     scene.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose()})
     for(const m of [timber,rail,rock,tile,plaster,recess,wireMat])m.dispose()
     scene.environment=null;exterior?.dispose();disposeHall();bounce.dispose();sky.material.dispose();surfaces.forEach(texture=>texture.dispose());hardware.dispose();wood.dispose();stone.dispose();sun.shadow.dispose();renderer.dispose()}

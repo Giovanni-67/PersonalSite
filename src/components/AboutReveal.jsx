@@ -12,11 +12,8 @@ export default function AboutReveal({ children }) {
       frame = 0
       const top = root.getBoundingClientRect().top
       if (viewport) {
-        const travel = court.offsetHeight - viewport.clientHeight
-        const release = travel * (1 - (.7 + 1.95 * .90) / 2.65)
-        const fade = motion.matches || release <= 0 ? 1 : Math.max(0, Math.min(1, 1 - top / release))
-        root.style.setProperty('--handoff', fade * fade * (3 - 2 * fade))
-        root.toggleAttribute('data-emerging', fade > 0)
+        root.style.setProperty('--handoff', 1)
+        root.toggleAttribute('data-emerging', top < innerHeight)
       }
       const progress = motion.matches ? 1 : Math.max(0, Math.min(1, (innerHeight * .94 - top) / (innerHeight * .76)))
       root.style.setProperty('--opening', progress)

@@ -1,0 +1,39 @@
+# Cinematic playback validation
+
+The default hero uses a small scene poster, live ASCII name interaction and an HTML video. A downward wheel, touch or keyboard gesture starts the complete sequence. The cinematic has idle, loading, playing and complete states. Scroll cannot seek the video. Skip, Escape and navigation leave playback; returning to the top resets it for another intentional gesture. The previous 365vh track is one viewport tall.
+
+The Three.js scene and Blender pipeline are preserved. `?hero=webgl` opens the time-based real-time version. The development-only `cinematic-capture` event evaluates that scene at a requested second. `node tools/cinematic/render.cjs` captures 1,015 deterministic frames per variant from the running development server and encodes H264 with FFmpeg. Outputs include desktop 1280x768 and portrait 720x1280, both themes, 60fps, 16.917 seconds. No live capture frame pacing is baked into the final files. Captures retain the original scene, animation, staff morph and camera; name and navigation remain separate HTML/canvas layers.
+
+## Architecture decision
+
+A first real-time autoplay implementation passed interaction tests but did not solve cold preparation pauses. A fresh-cache local Chrome experiment measured cold long-task total 2,354ms (largest929ms), compared with 1,401ms (largest632ms) before. A poster alone was insufficient.
+
+A scene-only video prototype measured main-thread task time 0.017s over17s versus 3.737s over18s for live3D. Chrome process CPU time was0.340s versus6.065s. This is not a direct GPU utilization measurement; the video experiment used an isolated video element and excluded page scripts. It justified producing the final deterministic60fps variants rather than shipping the25fps browser recording.
+
+Final video sizes: dark desktop5.93MB, light desktop6.40MB, dark portrait5.36MB, light portrait5.76MB. Only the selected theme/framing is loaded. Switching theme preserves playback time while the replacement buffers. Video replaces scene model/texture/shader setup on the default path. Hardware decoding depends on the browser/device.
+
+## Local loading measurements
+
+Chrome on Windows/RTX5080,1280x768, fresh contexts for cold, same-context reload for cached. These are single-run development-server laboratory samples, not deployed benchmarks or real-user percentiles. Development modules are uncompressed. Runs were sequential but machine load varied.
+
+| Metric | Original scroll3D | Final hybrid |
+|---|---:|---:|
+| Cold FCP |548ms|532ms|
+| Cold long-task total |1,401ms|377ms|
+| Cold largest long task |632ms|286ms|
+| Cached FCP |212ms|124ms|
+| Cached long-task total |203ms|0ms|
+
+The final resource timing sum was6.98MB versus21.04MB originally over the10-second observation window, but resource timing does not account reliably for range-streamed media. Do not interpret that sum as complete page download size. The selected video adds5.36–6.40MB. The default hero requested no Wukong/pagoda GLB or HDR assets in the browser test.
+
+The original large scene downloads included pagoda3.03MB, Wukong2.42MB, HDR1.25MB and hall785KB. Initialization coincided with the largest long tasks. Exact model decode, upload and shader phase costs were not separately instrumented, so those phases are not assigned fabricated individual timings. The hybrid removes all those cinematic phases from the default route.
+
+## Validation and limitations
+
+Unit coverage checks readiness, timing, finish and reset. Browser coverage exercises automatic completion, opposing rapid wheel input, direct reset/replay, skip, navigation, direct hashes, mobile touch, reduced motion, interrupted/failed video and theme continuity. Rendered desktop character and light mobile screenshots were inspected. A throttled Chrome session at200KB/s and150ms latency verified that a waiting intro can be skipped to About. Full media playback at that connection can buffer; the visitor can skip without waiting for a complete download.
+
+No physical iOS/Android device, Safari or Firefox verification was performed. Mobile testing uses Chromium viewport/touch simulation. H264 playback and native decoder behavior require testing on those browsers before claiming universal compatibility. Browser decoding may still drop frames on weak devices; it does not alter the timeline speed. Final video is60fps at720p-class resolution, so very large displays can reveal compression/upscaling. Runtime courtyard camera drag is available in the preserved WebGL version; the default live name interaction remains intact. Other portfolio sections were not redesigned.
+
+Raw profiles, screenshots, the video cost experiment and rejected real-time profile remain locally under `.local/cinematic-performance/`.
+
+Final checks: production build passed (existing Three chunk size warning),11/11unit tests and5/5focused browser tests passed. Throttled development cold FCP was31.06seconds because the development JavaScript modules alone are several megabytes; it is not a production loading claim. Throttled skip reached About at top0 while video was still loading. Production deployment latency and a full unrelated portfolio browser regression run remain unverified.
