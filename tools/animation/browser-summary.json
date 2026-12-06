@@ -1,0 +1,44 @@
+{
+  "sampleStepFrames": 0.125,
+  "gripRadialMm": {
+    "Left": {
+      "max": 2.2239822855220983,
+      "mean": 0.5122131582009043,
+      "n": 417
+    },
+    "Right": {
+      "max": 2.3095492599653835,
+      "mean": 0.3957803606571127,
+      "n": 1746
+    }
+  },
+  "gripTargetMm": {
+    "Left": {
+      "max": 1.5356357181116786,
+      "mean": 0.8112564217036791,
+      "n": 417
+    },
+    "Right": {
+      "max": 2.2677421655622605,
+      "mean": 0.5311209392378956,
+      "n": 1746
+    }
+  },
+  "maxCorePenetrationMm": 0,
+  "quarterFrameRightTurnDeg": 1.982745636007112,
+  "limitations": [
+    "Head triangle clearance uses a conservative64-bin radial envelope of all evaluated staff triangles, including extension morph and ferrules. Negative values require inspection; positive values establish clearance for this envelope.",
+    "Body collision uses every evaluated non-hand body vertex against a finite 22mm shaft core. It does not prove absence of triangle crossings between vertices or collision with the wider ferrule. Staff morph vertices are evaluated for bounds."
+  ],
+  "candidate": ".local/animation-final/final.glb",
+  "authorPath": ".local/animation-final/feasible/toss-coherent.json",
+  "pageErrors": [],
+  "maxNormalizedRotationDegPerFrame": {
+    "LeftlocalTurnDeg": 26.81259272455077,
+    "LeftforearmTurnDeg": 25.04239013186615,
+    "LeftworldHandTurnDeg": 19.038576646981547,
+    "RightlocalTurnDeg": 15.861965088056897,
+    "RightforearmTurnDeg": 24.21442744675244,
+    "RightworldHandTurnDeg": 29.280238125498617
+  }
+}

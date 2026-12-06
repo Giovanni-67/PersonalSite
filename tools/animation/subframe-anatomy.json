@@ -1,0 +1,19 @@
+{
+  "Left": {
+    "wrist_violations": [],
+    "elbow_violations": [],
+    "knee_violations": [],
+    "wrist_twist_max": 13.522728285437324,
+    "wrist_flex_max": 41.87545128319739,
+    "wrist_deviation_max": 14.209460032274198
+  },
+  "Right": {
+    "wrist_violations": [],
+    "elbow_violations": [],
+    "knee_violations": [],
+    "wrist_twist_max": 47.00071980688473,
+    "wrist_flex_max": 58.293419141369185,
+    "wrist_deviation_max": 25.80974735780458
+  },
+  "samples": 1921
+}
