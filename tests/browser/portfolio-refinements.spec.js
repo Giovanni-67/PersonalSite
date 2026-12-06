@@ -22,7 +22,7 @@ test('project details advertise and navigate to the content below', async ({ pag
   expect(errors).toEqual([])
 })
 
-test('contact heading matches the section scale and coursework exposes sourced detail', async ({ page }) => {
+test('contact heading matches the section scale and coursework exposes descriptions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#contact')
   for (const width of [1440, 390]) {
@@ -40,11 +40,11 @@ test('contact heading matches the section scale and coursework exposes sourced d
   await expect(course).toHaveAttribute('aria-expanded', 'true')
   const detail = course.locator('..').locator('.coursework__summary')
   await expect(detail).toContainText('C++')
-  await expect(detail.getByRole('link', { name: 'Instructor syllabus' })).toHaveAttribute('href', /kmess/)
+  await expect(detail.getByRole('link')).toHaveCount(0)
   await page.screenshot({ path: '.local/cinematic-performance/coursework-detail-mobile.png' })
 })
 
-test('supplied instructor syllabuses appear as accurate course provenance without private document links', async ({ page }) => {
+test('course descriptions retain syllabus topics without source labels or links', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#education')
   for (const [code, topic, instructor, term] of [
@@ -58,8 +58,9 @@ test('supplied instructor syllabuses appear as accurate course provenance withou
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     const detail = button.locator('..').locator('.coursework__summary')
     await expect(detail).toContainText(topic)
-    await expect(detail).toContainText(instructor)
-    await expect(detail).toContainText(term)
+    await expect(detail).not.toContainText(instructor)
+    await expect(detail).not.toContainText(term)
+    await expect(detail.locator('small')).toHaveCount(0)
     await expect(detail.getByRole('link')).toHaveCount(0)
   }
   await page.screenshot({ path: '.local/coursework-syllabuses/coursework-updated.png' })
