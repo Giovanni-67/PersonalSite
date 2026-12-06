@@ -17,11 +17,10 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
       await section.getByRole('button', { name: 'List', exact: true }).click()
       await expect(section.locator('h3')).toHaveText([
         'Programming & web languages', 'Frameworks & technologies',
-        'Tools & environments', 'Areas of interest', 'Spoken languages',
+        'Tools & environments', 'Areas of interest',
       ])
       await expect(section).not.toContainText(/Concepts explored|Currently expanding|Binary trees|TCP sockets|Multithreading|race conditions/i)
-      await expect(section.locator('.spoken-language-list strong')).toHaveText(['English', 'Mandarin'])
-      await expect(section.locator('.spoken-language-list span')).toHaveText(['Native / bilingual proficiency', 'Native / bilingual proficiency'])
+      await expect(section.locator('.spoken-language-list')).toHaveCount(0)
 
       for (const group of await section.locator('.skill-inventory__row').all()) {
         await group.scrollIntoViewIfNeeded()

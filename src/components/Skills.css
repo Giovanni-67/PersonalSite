@@ -159,19 +159,15 @@
 .skill-detail__group button { min-height: 32px; text-decoration: underline; text-underline-offset: 3px; font-size: .88rem; text-align: left; }
 .skill-detail .skill-reset { margin-top: .9rem; min-height: 42px; font-size: .8rem; text-decoration: underline; }
 .skill-announcement { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-.skill-spoken, .skill-inventory__row {
+.skill-inventory__row {
   display: grid;
   grid-template-columns: minmax(170px, 1fr) 2.8fr;
   gap: clamp(1.5rem, 4vw, 5rem);
   padding-block: 1.3rem;
   border-top: 1px solid var(--skill-fine);
 }
-.skill-spoken h3, .skill-inventory__row h3 { font-size: .97rem; font-weight: 550; margin: .12rem 0 0; }
-.skill-spoken p, .skill-inventory__row p { color: var(--skill-soft); margin: 0; line-height: 1.58; }
-.spoken-language-list { display: flex; flex-wrap: wrap; gap: 1.5rem 4rem; list-style: none; padding: 0; margin: 0; }
-.spoken-language-list li { display: grid; gap: .35rem; line-height: 1.5; }
-.spoken-language-list strong { color: var(--ink); font-size: 1.15rem; font-weight: 550; }
-.spoken-language-list span { color: var(--ink); font-size: 1rem; }
+.skill-inventory__row h3 { font-size: .97rem; font-weight: 550; margin: .12rem 0 0; }
+.skill-inventory__row p { color: var(--skill-soft); margin: 0; line-height: 1.58; }
 .skill-section :is(button,select):focus-visible, .liquid-contact a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (max-width: 900px) {
   .skill-explorer { grid-template-columns: minmax(0,1fr); }
@@ -185,7 +181,7 @@
   .skill-filters label { display: grid; grid-template-columns: 4.2rem minmax(0,1fr); }
   .skill-map { height: max(360px, calc(var(--node-count) * 32px)); }
   .skill-section .skill-map__node { max-width: min(115px, 37vw); font-size: .8rem; }
-  .skill-spoken, .skill-inventory__row { grid-template-columns: 1fr; gap: .4rem; }
+  .skill-inventory__row { grid-template-columns: 1fr; gap: .4rem; }
 }
 @media (forced-colors: active) {
   .skill-map__dot, .skill-key i { background: CanvasText; }

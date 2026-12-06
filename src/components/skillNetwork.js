@@ -1,7 +1,6 @@
 import { projects, skills } from '../data/portfolio.js'
 
 export const skillCategories = skills.filter(group => group.label !== 'Spoken languages')
-export const spokenLanguages = skills.find(group => group.label === 'Spoken languages')
 const [languages, frameworks, tools, interests] = skillCategories
 const graphCategories = new Map(skillCategories.flatMap(group => group.items.map(name => [name, group.label])))
 const projectLabels = {

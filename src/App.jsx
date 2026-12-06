@@ -4,6 +4,7 @@ import LiquidHeading from './components/LiquidHeading'
 import Experience from './components/Experience'
 import Education from './components/Education'
 import Skills from './components/Skills'
+import SpokenLanguages from './components/SpokenLanguages'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Reveal from './components/Reveal'
@@ -49,6 +50,7 @@ export default function App() {
               <Reveal><p>I’m Giovanni Peila, a Computer Science student at Cal Poly San Luis Obispo with interests in software engineering, artificial intelligence and machine learning, and systems.</p></Reveal>
               <Reveal delay={0.08}><p>I started programming and building websites at a young age—the original version of this portfolio was one of those early projects. Since then, my work has grown from small programming exercises into full-stack applications and systems-focused projects.</p></Reveal>
               <Reveal delay={0.16}><p>I’m especially interested in building reliable software, understanding how systems communicate, and exploring technology across finance, privacy, and security.</p></Reveal>
+              <Reveal delay={0.24}><SpokenLanguages /></Reveal>
             </div></div>
           </div>
         </AboutReveal>

@@ -1,15 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { projects, skills } from '../data/portfolio'
+import { projects } from '../data/portfolio'
 import SkillGraph from './SkillGraph'
-import { categoryNames, graphNodes, graphView, neighbors, projectId, skillCategories, spokenLanguages } from './skillNetwork'
+import { categoryNames, graphNodes, graphView, neighbors, projectId, skillCategories } from './skillNetwork'
 import './Skills.css'
-
-function LanguageList() {
-  return <ul className="spoken-language-list">{spokenLanguages.items.map(item => {
-    const [language, proficiency] = item.replace(/\)$/, '').split(' (')
-    return <li key={language}><strong>{language}</strong><span>{proficiency === 'native/bilingual' ? 'Native / bilingual proficiency' : proficiency}</span></li>
-  })}</ul>
-}
 
 export default function Skills() {
   const [view, setView] = useState('Network')
@@ -61,8 +54,8 @@ export default function Skills() {
         <div className="skill-views" role="group" aria-label="Skills view">{['Network', 'List'].map(name =>
           <button type="button" key={name} aria-pressed={view === name} onClick={() => setView(name)}>{name}</button>)}</div>
       </div>
-      {view === 'List' ? <div className="skill-inventory">{skills.map(group => <div key={group.label} className="skill-inventory__row">
-        <h3>{group.label}</h3>{group.label === spokenLanguages.label ? <LanguageList /> : <p>{group.items.join(' · ')}</p>}
+      {view === 'List' ? <div className="skill-inventory">{skillCategories.map(group => <div key={group.label} className="skill-inventory__row">
+        <h3>{group.label}</h3><p>{group.items.join(' · ')}</p>
       </div>)}</div> : <>
         <div className="skill-filters">
           <label>Category<select value={category} onChange={event => { setCategory(event.target.value); setProject(''); setSelected('') }}>
@@ -91,7 +84,6 @@ export default function Skills() {
             <span className="skill-announcement" role="status">{node ? 'Showing connections for ' + (node.project?.title || node.label) : ''}</span>
           </aside>}
         </div>
-        <div className="skill-spoken"><h3>{spokenLanguages.label}</h3><LanguageList /></div>
       </>}
     </div>
   </section>
