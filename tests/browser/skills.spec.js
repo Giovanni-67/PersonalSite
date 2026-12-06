@@ -20,14 +20,15 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
         'Tools & environments', 'Areas of interest', 'Spoken languages',
       ])
       await expect(section).not.toContainText(/Concepts explored|Currently expanding|Binary trees|TCP sockets|Multithreading|race conditions/i)
-      await expect(section).toContainText('English (native/bilingual) · Mandarin (native/bilingual)')
+      await expect(section.locator('.spoken-language-list strong')).toHaveText(['English', 'Mandarin'])
+      await expect(section.locator('.spoken-language-list span')).toHaveText(['Native / bilingual proficiency', 'Native / bilingual proficiency'])
 
       for (const group of await section.locator('.skill-inventory__row').all()) {
         await group.scrollIntoViewIfNeeded()
         await expect(group).toHaveCSS('opacity', '1')
         await expect(group).toHaveCSS('transform', 'none')
         await expect(group.locator('h3')).toBeInViewport()
-        await expect(group.locator('p')).toBeInViewport()
+        await expect(group.locator('p, .spoken-language-list')).toBeInViewport()
         const box = await group.boundingBox()
         expect(box.x).toBeGreaterThanOrEqual(0)
         expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
