@@ -47,8 +47,8 @@ const SCALE = 20
 // on the braking step until he squarely faces the visitor.
 const STOP = new T.Vector3(.4, -.3, -44)
 const WALK_YAW = .52
-// Staff profile in metres along its axis (origin in the right palm): plain shaft
-// from the leading grip band to the ferrule, ornamented ferrule beyond.
+// Staff profile in metres along its axis from the staff origin: plain shaft from the
+// leading grip band to the ferrule, ornamented ferrule beyond.
 const SHAFT_START = .32, TIP_START = 1.42, TIP_END = 1.735
 
 export function createEncounter(scene, onReady) {
@@ -62,7 +62,7 @@ export function createEncounter(scene, onReady) {
   const key = new T.DirectionalLight(0xffffff, 2), rim = new T.DirectionalLight(0xdfe6ef, 3)
   pivot.visible = key.visible = rim.visible = false
   scene.add(pivot, key, key.target, rim, rim.target)
-  let mixer, staff, disposed = false
+  let mixer, staff, rightHand, disposed = false
   const rods = [], actions = []
 
   // Store the shaft extension as a relative morph once, in each primitive's
@@ -108,7 +108,7 @@ export function createEncounter(scene, onReady) {
     for (const o of rods) {
       prepareStaffMorph(o, inverse.clone().multiply(o.matrixWorld))
     }
-    animated.copy(staff.quaternion)
+    rightHand = model.getObjectByName('mixamorigRightHand')
     actor.add(model)
     mixer = new T.AnimationMixer(model)
     for (const clip of animations) {
@@ -126,26 +126,24 @@ export function createEncounter(scene, onReady) {
   }).catch(error => { if (!disposed) console.warn('Courtyard character could not load.', error) })
 
   const tip = new T.Vector3(), butt = new T.Vector3(), eye = new T.Vector3(), closest = new T.Vector3()
-  const grip = new T.Vector3(), axis = new T.Vector3(), want = new T.Vector3(), lift = new T.Vector3(.08,-.14,0)
-  const turn = new T.Quaternion(), parent = new T.Quaternion(), animated = new T.Quaternion(), segment = new T.Line3()
+  const origin = new T.Vector3(), axis = new T.Vector3(), onLine = new T.Vector3(), segment = new T.Line3()
   return {
     focus: new T.Vector3(),
+    // The camera adopts the strike line rather than the staff being turned toward the
+    // camera: the hands, arms and shaft stay exactly as authored in Blender.
+    cameraTarget: new T.Vector3(),
+    cameraAlign: 0,
     update(p, camera, light) {
       mist.update(p, light)
       pivot.visible = key.visible = rim.visible = Boolean(mixer && p > .025 && p < .92)
+      this.cameraAlign = 0
       if (!pivot.visible) return 0
-      // PropertyMixer skips writes when a track value is unchanged, so undo last
-      // frame's aim before sampling or the correction would compound while idle.
-      staff.quaternion.copy(animated)
       // LoopOnce pauses at the final pose. Scrubbing backward must sample again.
       for (const action of actions) action.paused = false
       mixer.setTime(clipFrame(p)/FPS)
-      animated.copy(staff.quaternion)
-      // Turn on the braking step, then square the shoulders to the visitor in the wind-up.
-      pivot.rotation.y = lerp(WALK_YAW, 0, step(.47, .63, p)) - .06*step(.70,.78,p)*(1-step(.80,.85,p))
-      // Aim first, then drive the tip down the line of sight. The camera locks onto the
-      // fist, so fist, tip and lens are collinear and the ferrule swells at frame centre.
-      const aim = step(.786, .806, p), extend = T.MathUtils.clamp((p - .808)/.038, 0, 1)
+      // He turns on the braking step and then squarely faces the visitor. The thrust was
+      // authored toward the strike camera for exactly this facing.
+      pivot.rotation.y = lerp(WALK_YAW, 0, step(.47, .63, p))
       key.position.copy(pivot.position).add(new T.Vector3(-34, 30, 46))
       key.target.position.copy(pivot.position).add(new T.Vector3(0, 22, 0))
       key.intensity = step(.03, .30, p) * (2.1 + .5*light)
@@ -153,33 +151,39 @@ export function createEncounter(scene, onReady) {
       rim.target.position.copy(key.target.position)
       rim.intensity = step(.03, .30, p) * (3.2 - 1.2*light)
       pivot.updateMatrixWorld(true)
-      // Aim the lengthening shaft at the visitor. The turn pivots inside the right
-      // fist; the left hand has already released, so no palm is pulled off the shaft.
-      let extension = 0
-      if (aim > 0) {
-        grip.setFromMatrixPosition(staff.matrixWorld)
-        axis.set(0,1,0).transformDirection(staff.matrixWorld)
-        want.copy(camera.position).add(lift).sub(grip).normalize()
-        turn.setFromUnitVectors(axis, axis.clone().lerp(want, aim).normalize())
-        staff.parent.getWorldQuaternion(parent)
-        staff.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent))
-        staff.updateMatrixWorld(true)
-        // Ruyi Jingu Bang changes size on command: it first draws in so the tip
-        // hangs well short of the visitor, then extends until it fills the lens.
-        // Apparent size grows as 1/gap, so a geometric approach reads as steady acceleration.
-        const gap = .5 * Math.pow(.008/.5, extend)
-        const unit = staff.matrixWorld.getMaxScaleOnAxis()
-        const fit = 1 + (grip.distanceTo(camera.position)/unit - gap*SCALE/unit - TIP_END)/(TIP_START - SHAFT_START)
-        extension = (T.MathUtils.clamp(fit, .12, 40) - 1) * step(.3, 1, aim)
-      }
+      origin.setFromMatrixPosition(staff.matrixWorld)
+      axis.set(0, 1, 0).transformDirection(staff.matrixWorld)
+      // Closest point of the strike line to the camera. Authoring aims the line through
+      // the strike camera, so this correction is a few centimetres, not a re-aim.
+      onLine.copy(camera.position).sub(origin)
+      const along = Math.max(0, onLine.dot(axis))
+      onLine.copy(origin).addScaledVector(axis, along)
+      this.cameraTarget.copy(onLine)
+      this.cameraAlign = step(.80, .834, p)
+      eye.copy(camera.position).lerp(onLine, this.cameraAlign)
+      // Ruyi Jingu Bang changes size on command: the plain shaft lengthens along its own
+      // axis until the ferrule fills the lens. Apparent size grows as 1/gap, so a
+      // geometric approach reads as steady acceleration.
+      const extend = T.MathUtils.clamp((p - .834)/.020, 0, 1)
+      const unit = staff.matrixWorld.getMaxScaleOnAxis()
+      const reach = eye.clone().sub(origin).dot(axis)
+      // The lens is closer than the staff's natural length during the thrust, so the
+      // shaft first draws in to keep the tip GAP (10 world units) clear of the lens, then
+      // grows onto it. Before the extension only shrinking is allowed; at extend = 0 both
+      // branches give the same length, so the hand-over is continuous.
+      const GAP = .5
+      const fitFor = gap => 1 + (reach/unit - gap*SCALE/unit - TIP_END)/(TIP_START - SHAFT_START)
+      const extension = extend > 0
+        ? T.MathUtils.clamp(fitFor(GAP * Math.pow(.008/GAP, extend)), .12, 40) - 1
+        : Math.min(0, T.MathUtils.clamp(fitFor(GAP), .12, 1) - 1) * step(.79, .80, p)
       for (const rod of rods) rod.morphTargetInfluences[0] = extension
       // Impact is measured against the real shaft: the blackout begins when the
-      // extending tip reaches the camera, not at a fixed scroll position.
-      tip.set(0, TIP_END + extension*(TIP_START-SHAFT_START), 0).applyMatrix4(staff.matrixWorld)
-      butt.set(0, -.9, 0).applyMatrix4(staff.matrixWorld)
-      // The camera reads this next frame to lock onto the fist driving the staff.
-      this.focus.setFromMatrixPosition(staff.matrixWorld)
-      segment.set(butt, tip).closestPointToPoint(eye.copy(camera.position), true, closest)
+      // extending tip reaches the lens, not at a fixed scroll position.
+      tip.copy(origin).addScaledVector(axis, (TIP_END + extension*(TIP_START-SHAFT_START))*unit)
+      butt.copy(origin).addScaledVector(axis, -.9*unit)
+      // The camera locks onto the fist driving the staff.
+      this.focus.setFromMatrixPosition(rightHand.matrixWorld)
+      segment.set(butt, tip).closestPointToPoint(eye, true, closest)
       return extend > .6 ? 1 - step(.22, .7, closest.distanceTo(eye)) : 0
     },
     dispose() {

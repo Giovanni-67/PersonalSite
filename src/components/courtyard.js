@@ -292,6 +292,8 @@ export function mountCourt(canvas,host) {
     const contact=encounter?.update(progress,camera,light) ?? 0
     // As the strike begins the camera instinctively turns to face the fist driving
     // the staff, so the extending tip arrives head-on through the centre of frame.
+    // The camera steps onto the authored strike line so the staff arrives head-on.
+    if(encounter?.cameraAlign>0)camera.position.lerp(encounter.cameraTarget,encounter.cameraAlign)
     const track=encounter?.focus ? smooth(.77,.83,progress) : 0
     if(track>0){
       lookTarget.copy(encounter.focus)
