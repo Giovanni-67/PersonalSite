@@ -96,3 +96,7 @@ html[data-cinematic-handoff]::after {opacity:1;transition:none}
 .site-header[data-revealed="true"] {transform:translateY(0);visibility:visible}
 .site-header[data-revealed="false"] .nav-shell {pointer-events:none}
 @media(prefers-reduced-motion:reduce){.site-header[data-revealed]{transition:none}}
+
+/* The opening uses the actual camera from its first frame, never a cropped poster. */
+.cinematic-video .terrain-view {opacity:1}
+.cinematic-video .courtyard {background:var(--hero-bg)}

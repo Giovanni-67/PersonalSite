@@ -1,3 +1,11 @@
+# Camera continuity correction
+
+The default hero no longer displays a fixed-aspect poster while preparing the live courtyard. The first visible scene is the actual responsive camera at its closed-door start, and that same camera opens the doors. This removes the object-fit crop/FOV discontinuity on wide screens. A short plain theme background can appear before WebGL's first frame rather than a different scene perspective.
+
+During the encounter, the camera settles before the overhead wind-up (progress0.64). Position, pitch, yaw and FOV then remain fixed through the thrust. Removed the late move onto the weapon ray, fist tracking, late FOV widening and pre-impact camera recoil. The character animation is unchanged; the staff extends toward the fixed spectator. Its approach is now oblique rather than requiring the camera to fly into a centered staff tip.
+
+`node tools/cinematic/render-encounter.cjs` regenerates the four standalone60fps encounter videos from the corrected live scene,625frames each. `--quick` captures inspection frames without encoding. Development camera diagnostics make the stationary wind-up/strike framing verifiable in desktop and portrait tests. The desktop render logged141samples from14.0–16.333seconds with one unique camera state: position[0.36,1.96,4.25], Euler rotation[0.596216,0,0], FOV45degrees. The opening regression uses a2400x1200viewport and delayed asset loading to verify its first live camera is[0,1.64,10.65] at70degrees without a poster layer.
+
 Correction validation: production build,11unit tests and2focused browser workflows passed. The workflows include autoplay without input, an extended resting interval with paused encounter, live drag, deliberate downward trigger, opposing scroll input, full impact transition, About, reverse return, light portrait selection and reduced motion.
 
 # Separate entrance and encounter correction

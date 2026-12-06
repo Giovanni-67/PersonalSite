@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test'
+
+test('live opening has no poster perspective swap',async({page})=>{
+ await page.setViewportSize({width:2400,height:1200})
+ await page.route('**/pagoda.glb',async route=>{await new Promise(resolve=>setTimeout(resolve,1800));await route.continue()})
+ await page.goto('/')
+ await expect(page.locator('.cinematic-video .courtyard-poster')).toHaveCount(0)
+ const canvas=page.locator('.cinematic-video .terrain-view')
+ await expect(canvas).toHaveCSS('opacity','1')
+ await expect(page.locator('#top')).toHaveAttribute('data-camera',/.+/)
+ const first=JSON.parse(await page.locator('#top').getAttribute('data-camera'))
+ expect(first.position).toEqual([0,1.64,10.65])
+ expect(first.fov).toBe(70)
+ await expect(page.locator('#top')).toHaveAttribute('data-state','resting',{timeout:30000})
+ await page.screenshot({path:'.local/camera-continuity/resting-final.png'})
+})
+
+test('camera remains fixed from wind-up through strike in both framings',async({page})=>{
+ for(const viewport of [{width:1280,height:768},{width:720,height:1280}]){
+  await page.setViewportSize(viewport)
+  await page.goto('/?hero=webgl')
+  await page.waitForFunction(()=>document.querySelector('#top')?.dataset.captureReady==='true',null,{timeout:30000})
+  const cameras=[]
+  for(const seconds of [14,15,16,16.3333333333]){
+   await page.evaluate(seconds=>document.querySelector('#top').dispatchEvent(new CustomEvent('cinematic-capture',{detail:{seconds}})),seconds)
+   await page.waitForFunction(seconds=>document.querySelector('#top').dataset.captured===seconds.toFixed(6),seconds)
+   cameras.push(JSON.parse(await page.locator('#top').getAttribute('data-camera')))
+  }
+  expect(cameras.slice(1)).toEqual([cameras[0],cameras[0],cameras[0]])
+ }
+})

@@ -159,7 +159,7 @@ export function createEncounter(scene, onReady) {
       const along = Math.max(0, onLine.dot(axis))
       onLine.copy(origin).addScaledVector(axis, along)
       this.cameraTarget.copy(onLine)
-      this.cameraAlign = step(.80, .834, p)
+      this.cameraAlign = 0
       eye.copy(camera.position).lerp(onLine, this.cameraAlign)
       // Ruyi Jingu Bang changes size on command: the plain shaft lengthens along its own
       // axis until the ferrule fills the lens. Apparent size grows as 1/gap, so a

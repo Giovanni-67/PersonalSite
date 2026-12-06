@@ -321,12 +321,14 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
     if(!down){targetX*=Math.exp(-dt*2.2);targetY*=Math.exp(-dt*2.2)}
     yaw+=(targetX-yaw)*damp;pitch+=(targetY-pitch)*damp
     camera.position.set(yaw*.65,1.64+.32*travel,10.65-6.4*travel)
-    camera.position.x+=smooth(.13,.52,progress)*.36-smooth(.62,.855,progress)*.4
-    camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=.025+smooth(3.2,6.6,t)*.34+pitch+smooth(.09,.48,progress)*.19+smooth(.48,.68,progress)*.046-smooth(.69,.85,progress)*.069
+    // Settle the encounter framing before the wind-up; never move toward the weapon.
+    const cameraProgress=Math.min(progress,.64)
+    camera.position.x+=smooth(.13,.52,cameraProgress)*.36
+    camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=.025+smooth(3.2,6.6,t)*.34+pitch+smooth(.09,.48,cameraProgress)*.19+smooth(.48,.68,cameraProgress)*.046
     // Keep the entrance wide, then tighten the lens as the figure clears the roof.
     // The delayed release keeps the approaching ferrule centred through contact.
     const portrait = camera.aspect < .8
-    const framing = smooth(.17,.64,progress) * (1-smooth(.86,.94,progress))
+    const framing = smooth(.17,.64,cameraProgress)
     const fov = (portrait ? 74 : 70) - framing * (portrait ? 14 : 25)
     if (camera.fov !== fov) {camera.fov=fov;camera.updateProjectionMatrix()}
     const goal=Number(document.documentElement.dataset.theme==='light')
@@ -342,21 +344,11 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
     sun.position.set(-8+approach*5,15+approach*16,8-approach*49)
     sun.shadow.camera.far=85;sun.shadow.camera.updateProjectionMatrix()
     const recoil=Math.sin((progress-.836)*165)*smooth(.833,.845,progress)*(1-smooth(.85,.892,progress))
-    camera.rotation.z=recoil*.012
-    camera.position.y+=recoil*.07
+    camera.rotation.z=0
     const contact=encounter?.update(progress,camera,light) ?? 0
-    // As the strike begins the camera instinctively turns to face the fist driving
-    // the staff, so the extending tip arrives head-on through the centre of frame.
-    // The camera steps onto the authored strike line so the staff arrives head-on.
-    if(encounter?.cameraAlign>0)camera.position.lerp(encounter.cameraTarget,encounter.cameraAlign)
-    const track=encounter?.focus ? smooth(.77,.83,progress) : 0
-    if(track>0){
-      lookTarget.copy(encounter.focus)
-      lookRig.position.copy(camera.position);lookRig.lookAt(lookTarget)
-      camera.quaternion.slerp(lookRig.quaternion,track)
-      camera.rotation.setFromQuaternion(camera.quaternion,'YXZ')
-      camera.rotation.z+=recoil*.012
-    }
+    if(import.meta.env.DEV)host.dataset.camera=JSON.stringify({position:camera.position.toArray(),rotation:camera.rotation.toArray().slice(0,3),fov:camera.fov})
+    // The spectator stays grounded through the thrust. Character motion and
+    // shaft extension provide the impact rather than translating/aiming the camera.
     host.style.setProperty('--name-x',yaw*canvas.clientWidth*.36+'px')
     host.style.setProperty('--name-y',pitch*canvas.clientHeight*.4+'px')
     host.style.setProperty('--impact',Math.max(contact,smooth(.855,.86,progress)))

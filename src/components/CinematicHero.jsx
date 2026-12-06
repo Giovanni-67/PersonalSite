@@ -17,7 +17,7 @@ export default function CinematicHero() {
     function setState(next) { state = next; root.dataset.state = next; root.dispatchEvent(new CustomEvent('cinematic-state',{detail:{state:next}})) }
     function selectSource() {
       const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
-      const next = `/assets/environments/encounter-${theme}-${portrait.matches ? 'portrait' : 'desktop'}.mp4`
+      const next = `/assets/environments/encounter-${theme}-${portrait.matches ? 'portrait' : 'desktop'}.mp4?v=grounded-camera-1`
       if (source === next) return
       switching = active(); resumeTime = switching ? film.currentTime : 0
       source = next; film.src = next; film.load()
@@ -136,7 +136,6 @@ export default function CinematicHero() {
   }, [])
   return <section ref={host} id="top" className="courtyard-scroll cinematic-video" data-state="intro" aria-labelledby="landscape-name">
     <div className="landscape courtyard" ref={surface}>
-      <div className="courtyard-poster" aria-hidden="true"><picture className="poster-dark"><source media="(max-aspect-ratio: 4/5)" srcSet="/assets/environments/courtyard-dark-portrait-poster.webp" /><img src="/assets/environments/courtyard-dark-poster.webp" alt="" fetchPriority="high" /></picture><picture className="poster-light"><source media="(max-aspect-ratio: 4/5)" srcSet="/assets/environments/courtyard-light-portrait-poster.webp" /><img src="/assets/environments/courtyard-light-poster.webp" alt="" /></picture></div>
       <canvas className="terrain-view" aria-hidden="true" />
       <video ref={video} muted playsInline preload="auto" aria-hidden="true" />
       <h1 id="landscape-name"><span className="sr-only">Giovanni Peila</span><canvas ref={name} aria-hidden="true" /></h1>
