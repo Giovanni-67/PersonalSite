@@ -108,3 +108,17 @@ html[data-cinematic-handoff]::after {opacity:1;transition:none}
 .architecture {scroll-margin-top:5rem}
 @keyframes study-scroll-down {0%,100%{transform:translateY(-3px)}50%{transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){.study-scroll-cue span{animation:none}}
+
+.architecture-view-controls {display:flex;gap:.5rem;margin-top:1.25rem}
+.architecture-view-controls button {min-height:44px;padding:.65rem 1rem;border:1px solid var(--line);background:var(--bone);color:var(--ink);font:inherit;cursor:pointer}
+.architecture-view-controls button[aria-pressed="true"] {border-color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+.architecture-stage[data-view="read"] {height:auto;display:grid;gap:1rem;perspective:none;touch-action:pan-y}
+.architecture-stage[data-view="read"] .architecture-plate {position:relative;inset:auto;width:100%;height:auto;min-height:135px;padding:1.2rem;text-align:left;transform:none;box-shadow:none;cursor:pointer;background:var(--bone);color:var(--ink)}
+.architecture-stage[data-view="read"] .plate-name {font:500 1rem/1.4 var(--sans)}
+.architecture-stage[data-view="read"] .plate-content {padding:1rem 0 0}
+.architecture-stage[data-view="read"] .plate-caption {font-size:.85rem;line-height:1.5;color:var(--muted)}
+.architecture-stage[data-view="read"] .plate-value {font-size:clamp(1rem,1.3vw,1.2rem);line-height:1.5;overflow-wrap:anywhere;white-space:normal}
+.architecture-stage .architecture-plate[data-focused="true"] {border-color:var(--ink);outline:1px solid var(--ink)}
+.architecture-plate:focus-visible {outline:2px solid var(--ink);outline-offset:4px}
+.plate-inspect {display:block;font:.75rem/1.5 var(--sans);color:var(--muted)}
+.architecture-view-help {line-height:1.5;margin:1rem 0}

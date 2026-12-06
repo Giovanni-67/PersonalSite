@@ -4,10 +4,14 @@ import './ProjectArchitecture.css'
 
 // Keep diagram poses independent of the explanation, including when a visitor
 // changes their mind halfway through a spring or uses reduced motion.
-function usePlateMotion(stage, focus, spread, rotation) {
+function usePlateMotion(stage, focus, spread, rotation, view) {
   const poses = useRef(null)
   useEffect(() => {
     const elements = [...stage.current.querySelectorAll('.architecture-plate')]
+    if (view === 'read') {
+      elements.forEach(element => { element.style.transform = 'none' })
+      return
+    }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     const goals = elements.map((_, i) => {
       if (focus === i) return [0,0,38,0,0,1]
@@ -41,16 +45,17 @@ function usePlateMotion(stage, focus, spread, rotation) {
     }
     tick(last)
     return () => cancelAnimationFrame(frame)
-  },[stage,focus,spread,rotation])
+  },[stage,focus,spread,rotation,view])
 }
 
 function Architecture({ study, project }) {
   const [spread,setSpread]=useState(84), [focus,setFocus]=useState(null)
+  const [view,setView]=useState('read')
   const [rotation,setRotation]=useState({x:0,y:0})
   const [sample,setSample]=useState(0), [step,setStep]=useState(-1), [run,setRun]=useState(0)
   const stage=useRef(null), gesture=useRef(null), skipClick=useRef(false)
   const example=study.examples[sample]
-  usePlateMotion(stage,focus,spread,rotation)
+  usePlateMotion(stage,focus,spread,rotation,view)
   useEffect(()=>{
     if (!run) return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {setStep(2);return}
@@ -59,6 +64,7 @@ function Architecture({ study, project }) {
     return ()=>timers.forEach(clearTimeout)
   },[run])
   const pointDown=e=>{
+    if (view !== '3d') return
     if (!e.isPrimary || e.button!==0) return
     skipClick.current=false
     gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,rotation,spread,layer:Boolean(e.target.closest('.architecture-plate'))}
@@ -80,26 +86,32 @@ function Architecture({ study, project }) {
   }
   const select=i=>{ setFocus(current=>current===i?null:i) }
   return <section className="architecture" aria-labelledby="architecture-heading">
-    <div className="architecture-intro"><h3 id="architecture-heading">Inside the project</h3><p>Rotate the diagram or select a layer to inspect it.</p></div>
+    <div className="architecture-intro"><h3 id="architecture-heading">Inside the project</h3><p>Read each layer below. Select a layer to highlight its explanation, or switch to 3D view to explore the stack.</p>
+      <div className="architecture-view-controls" role="group" aria-label="Layer display">
+        <button type="button" aria-pressed={view==='read'} onClick={()=>setView('read')}>Read layers</button>
+        <button type="button" aria-pressed={view==='3d'} onClick={()=>setView('3d')}>3D view</button>
+      </div>
+    </div>
     <div className="architecture-layout">
       <div className="architecture-assembly">
-        <div className="architecture-stage" ref={stage} data-focused={focus!==null} aria-label="Exploded architecture diagram"
+        <div className="architecture-stage" ref={stage} data-view={view} data-focused={focus!==null} aria-label={view==='read'?'Project layers':'Exploded architecture diagram'}
           onPointerDown={pointDown} onPointerMove={pointMove} onPointerUp={pointEnd} onPointerCancel={pointEnd} onLostPointerCapture={pointEnd}>
           {study.layers.map(([name],i)=><button key={name} type="button" className="architecture-plate"
             style={{zIndex:focus===i?8:3-i}} data-focused={focus===i} data-lit={step===i}
             aria-label={'Inspect '+name} aria-pressed={focus===i}
             onClick={e=>{if(e.detail===0 || !skipClick.current) select(i)}}>
             <span className="plate-name">{name}</span>
+            {view==='3d' && <span className="plate-inspect">Click to inspect</span>}
             <span className="plate-content">
               <span className="plate-caption">{example.steps[i][0]}</span>
               <strong className={'plate-value plate-value--'+project.variant}>{example.steps[i][1]}</strong>
             </span>
           </button>)}
         </div>
-        <div className="architecture-controls">
+        {view==='3d' && <><p className="architecture-view-help">Drag to rotate. Click a card or a named layer to bring it forward.</p><div className="architecture-controls">
           <label>Separation<input aria-label="Layer separation" type="range" min="0" max="100" value={spread} onChange={e=>{setFocus(null);setSpread(Number(e.target.value))}}/></label>
           <button type="button" onClick={()=>{setFocus(null);setSpread(84);setRotation({x:0,y:0})}}>Reset view</button>
-        </div>
+        </div></>}
       </div>
       <div className="architecture-notes">
         <ol className="layer-list">{study.layers.map(([name,meaning],i)=><li key={name} data-focused={focus===i} data-lit={step===i}>
