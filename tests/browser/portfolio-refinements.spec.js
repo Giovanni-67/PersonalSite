@@ -43,3 +43,24 @@ test('contact heading matches the section scale and coursework exposes sourced d
   await expect(detail.getByRole('link', { name: 'Instructor syllabus' })).toHaveAttribute('href', /kmess/)
   await page.screenshot({ path: '.local/cinematic-performance/coursework-detail-mobile.png' })
 })
+
+test('supplied instructor syllabuses appear as accurate course provenance without private document links', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#education')
+  for (const [code, topic, instructor, term] of [
+    ['CIT 230', 'polymorphism', 'Lina Shoshani', 'Spring 2026'],
+    ['CIT 130', 'GUI components', 'Lina Shoshani', 'Fall 2025'],
+    ['CIT 260', 'Jira', 'Karen Coombs', 'Fall 2025'],
+    ['CIT 129', 'Python', 'James Pristas', 'Spring 2025']
+  ]) {
+    const button = page.getByRole('button', { name: new RegExp('^' + code + ' ') })
+    await button.focus()
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    const detail = button.locator('..').locator('.coursework__summary')
+    await expect(detail).toContainText(topic)
+    await expect(detail).toContainText(instructor)
+    await expect(detail).toContainText(term)
+    await expect(detail.getByRole('link')).toHaveCount(0)
+  }
+  await page.screenshot({ path: '.local/coursework-syllabuses/coursework-updated.png' })
+})
