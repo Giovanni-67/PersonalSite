@@ -164,7 +164,6 @@ export default function ProjectArchitecture({ project }) {
         </div>
         <div className="case-item"><h4>{project.variant==='rewind'?'Project scope':project.variant==='minecraft'?'Contributions':'Project work'}</h4><ul>{project.details.map(d=><li key={d}>{d}</li>)}</ul></div>
         <div className="case-item"><h4>Implementation decision</h4><p>{study.decision}</p></div>
-        <div className="case-item"><h4>Scope and limitations</h4><p>{study.limit}</p></div>
         {(project.url || study.source) && <div className="study-links">
           {project.url && <a className="work-link" href={project.url} target="_blank" rel="noreferrer">Try Newton ↗</a>}
           {study.source && <a className="work-link" href={study.source} target="_blank" rel="noreferrer">Source code ↗</a>}
