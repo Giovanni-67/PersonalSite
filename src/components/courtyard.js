@@ -360,6 +360,7 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
     renderer.render(scene,camera)
     host.dataset.rendered='true'
     if(captureSeconds!==null)host.dataset.captured=captureSeconds.toFixed(6)
+    if(compiled)host.dataset.courtReady='true'
     if(compiled)host.dataset.captureReady='true'
     if(compiled)host.dataset.sceneReady='true'
     if(introductionOnly&&introSeconds>=7&&!introFinished){introFinished=true;host.dispatchEvent(new Event('introduction-complete'))}

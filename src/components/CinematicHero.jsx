@@ -67,6 +67,7 @@ export default function CinematicHero() {
       return true
     }
     function downward(amount, event) {
+      if (matchMedia('(max-width: 899px)').matches && scrollY >= root.offsetTop + root.offsetHeight - 8) return
       if (state === 'intro') { if (event.cancelable) event.preventDefault(); return }
       if (active()) { if (event.cancelable) event.preventDefault(); return }
       if (amount <= 0 || state !== 'resting' || motion.matches || scrollY > root.offsetTop + 8) return

@@ -10,5 +10,5 @@ export default function ThemeSwitch() {
     try { localStorage.setItem('portfolio-theme-choice', next) } catch { /* Theme selection still works without storage. */ }
     setTheme(next)
   }
-  return <button className="theme-switch" type="button" aria-label={`Change theme to ${next}`} title={`Theme: ${theme}. Switch to ${next}`} onClick={changeTheme}><span className="theme-swatch" aria-hidden="true" /><span className="theme-name">Chrome {theme}</span></button>
+  return <button className="theme-switch" type="button" aria-label={`Change theme to ${next}`} title={`Theme: ${theme}. Switch to ${next}`} onClick={changeTheme}><span className="theme-mobile-label">{theme === 'dark' ? 'Light' : 'Dark'}</span><span className="theme-swatch" aria-hidden="true" /><span className="theme-name">Chrome {theme}</span></button>
 }

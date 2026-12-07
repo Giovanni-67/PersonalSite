@@ -23,7 +23,7 @@ export default function LiquidHeading() {
       else if(!target)el.style.filter=''
     }
     function move(e){
-      if(motion.matches)return
+      if(motion.matches || matchMedia('(max-width: 899px)').matches)return
       const r=el.getBoundingClientRect()
       tx=e.clientX-r.left;ty=e.clientY-r.top
       if(!target){x=tx;y=ty}

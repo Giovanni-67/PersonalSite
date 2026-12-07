@@ -95,7 +95,7 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
         <a className="work-link" href={'#project/'+project.variant} onClick={e=>{
           if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
           e.preventDefault();open(e.currentTarget)
-        }}>Click to see more <span aria-hidden="true">↗</span></a>
+        }}>Click to see more <span className="work-link-text-arrow" aria-hidden="true">↗</span><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" className="work-link-arrow"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></a>
       </div>
     </div>
     <span className="sr-only" role="status">{project.title}</span>

@@ -10,6 +10,7 @@ export default function ContourBackground({ detail = false }) {
     const surface = canvas.parentElement
     const hero = detail ? null : surface.querySelector('.landscape')
     const about = detail ? null : surface.querySelector('#about')
+    const mobile = matchMedia('(max-width: 899px)')
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const wake = new Float32Array(wakeCount * 4)
     const pointer = new Float32Array(4)
@@ -51,7 +52,7 @@ export default function ContourBackground({ detail = false }) {
     }
 
     function disturb(event) {
-      if (reduced.matches || !event.isPrimary || !surface.contains(event.target)) return
+      if (mobile.matches || reduced.matches || !event.isPrimary || !surface.contains(event.target)) return
       if (detail !== Boolean(event.target.closest('.project-dialog'))) return
       if (hero?.contains(event.target)) return
       if (event.type === 'pointerdown' && event.button !== 0) return

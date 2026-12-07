@@ -22,3 +22,5 @@ import './coordinated-themes.css'
 import './fullscreen-project-views.css'
 
 import './landscape.css'
+
+import './mobile-refinements.css'

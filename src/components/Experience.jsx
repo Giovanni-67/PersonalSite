@@ -56,6 +56,21 @@ export default function Experience() {
   const stage = useRef(null), canvas = useRef(null), track = useRef(null)
   const eventRefs = useRef([]), gesture = useRef(null), suppressClick = useRef(false)
   const item = experience[selected]
+  const scrollTimer = useRef(0)
+  useLayoutEffect(() => () => clearTimeout(scrollTimer.current), [])
+  function syncTouchScroll() {
+    if (!matchMedia('(max-width: 899px)').matches || gesture.current) return
+    clearTimeout(scrollTimer.current)
+    scrollTimer.current = setTimeout(() => {
+      const row = track.current
+      if (row) {
+        const next = clamp(Math.round(row.scrollLeft / row.clientWidth), 0, experience.length - 1)
+        setSelected(next)
+        // Finish at a complete entry even if the browser interrupts its snap.
+        row.scrollTo({left:eventRefs.current[next].offsetLeft, behavior:'instant'})
+      }
+    }, 120)
+  }
 
   function select(index, focus = false) {
     const next = clamp(index, 0, experience.length - 1)
@@ -63,7 +78,7 @@ export default function Experience() {
     const row = track.current, tab = eventRefs.current[next]
     if (row && tab) {
       const left = clamp(tab.offsetLeft - (row.clientWidth-tab.offsetWidth)/2, 0, row.scrollWidth-row.clientWidth)
-      row.scrollTo({left, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+      row.scrollTo({left, behavior:matchMedia('(max-width: 899px), (prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
       if (focus) tab.focus({preventScroll:true})
     }
   }
@@ -86,7 +101,7 @@ export default function Experience() {
   },[])
 
   function start(event) {
-    if(!event.isPrimary||event.button!==0)return
+    if(!event.isPrimary||event.button!==0 || (event.pointerType==='touch' && matchMedia('(max-width: 899px)').matches))return
     suppressClick.current=false
     gesture.current={id:event.pointerId,x:event.clientX,y:event.clientY,left:track.current.scrollLeft,index:selected,dragged:false}
   }
@@ -129,7 +144,7 @@ export default function Experience() {
       <div className="career__stage" ref={stage}>
         <canvas ref={canvas} className="career__mesh" aria-hidden="true"/>
         <div className="career__scroller" ref={track} role="tablist" aria-label="Experience timeline"
-          onPointerDown={start} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
+          onScroll={syncTouchScroll} onPointerDown={start} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
           onClickCapture={event=>{if(suppressClick.current&&event.detail!==0){event.preventDefault();event.stopPropagation();suppressClick.current=false}}}>
           {experience.map((entry,index)=><button key={entry.organization} ref={node=>{eventRefs.current[index]=node}} type="button" role="tab"
             id={`career-tab-${index}`} aria-controls="career-detail" aria-selected={selected===index} tabIndex={selected===index?0:-1}
@@ -142,6 +157,7 @@ export default function Experience() {
             <span className="career__organization">{entry.organization}</span>
           </button>)}
         </div>
+        <p className="career__position" aria-live="polite">{selected + 1} / {experience.length} · Swipe or use the arrows</p>
         <div id="career-detail" className="career__detail" role="tabpanel" aria-labelledby={`career-tab-${selected}`} tabIndex="0">
           <div><h3>{item.role}</h3><p className="career__organization">{item.organization}{item.location&&` · ${item.location}`}</p></div>
           <p className="career__description">{item.description}</p>

@@ -52,7 +52,7 @@ export function mountName(canvas, scene) {
         const wave=.5+.5*Math.sin(x*.012+y*.066+(motion.matches?0:now*.00052))
         const level=Math.min(10,Math.floor(4+wave*4+intensity*(3+2*Math.sin(x*.13+now*.021))))
         ctx.globalAlpha=.85+.10*wave+.05*intensity
-        ctx.drawImage(atlas,level*32,0,32,48,x,y,cellWidth*1.46,cellHeight*1.31)
+        ctx.drawImage(atlas,level*32,0,32,48,x,y,cellWidth*(innerWidth<900?1:1.46),cellHeight*(innerWidth<900?1:1.31))
       }
       ctx.globalAlpha=1;ctx.globalCompositeOperation='source-in'
       ctx.fillStyle='rgb('+Array(3).fill(Math.round(shade)).join(',')+')'
