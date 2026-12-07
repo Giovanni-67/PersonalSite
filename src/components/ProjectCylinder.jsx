@@ -63,7 +63,7 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
   }
   return <section id="work" className="project-gallery cylinder-gallery" tabIndex={-1} aria-labelledby="work-title">
     <div className="work-header work-width">
-      <h2 id="work-title">Projects</h2>
+      <h2 id="work-title">{project.category === 'Entrepreneurial experience' ? 'Entrepreneurial experience' : project.category === 'Professional experience' ? 'Professional experience' : 'Projects'}</h2>
       <div className="work-tools">
         <label className="project-chooser"><span className="sr-only">Select a project</span>
           <select value={active} onChange={e=>controller.current.choose(Number(e.target.value))}>
@@ -88,7 +88,6 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
     <div className="work-caption work-width">
       <div className="work-selected" key={project.variant}>
         <h3>{project.title}</h3>
-        <p className="work-category">{project.category}</p>
         <p className="work-stack">{project.stack.join(' / ')}{project.status && <span>{project.status}</span>}</p>
       </div>
       <div className="work-summary">
