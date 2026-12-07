@@ -33,10 +33,21 @@
 #about .about-copy{animation:none;clip-path:inset(0 calc(85% - 85% * var(--opening,1)) 0 0)}
 .career .academic-width{width:89%;max-width:none}
 .career__scroller{scrollbar-width:none}
-.career__stage{--expanded-width:min(51vw,780px)}
-.career__events{padding-inline:calc((100cqi - var(--expanded-width)) / 2);min-height:clamp(390px,49vh,570px)}
-.career__event--active .career__role{font:500 clamp(2.8rem,5.5vw,7rem)/.96 var(--sans);letter-spacing:-.07em}
-.career__event:not(.career__event--active){color:var(--muted)}
+.career--settled{min-height:0;padding-block:clamp(4rem,7vw,8rem)}
+.career--settled .career__stage{margin-top:clamp(2rem,3vw,3.5rem);padding-top:90px}
+.career--settled .career__scroller{display:flex;scroll-snap-type:x mandatory;scrollbar-width:thin;scroll-padding:0;gap:0}
+.career--settled .career__scroller[data-scrubbing]{scroll-snap-type:none}
+.career__tab{position:relative;flex:0 0 20%;min-width:0;padding:1.3rem 1.2rem 1.6rem 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--muted);text-align:left;font:inherit;scroll-snap-align:start;cursor:pointer}
+.career__tab[aria-selected="true"]{color:var(--ink);border-top:3px solid var(--ink);padding-top:calc(1.3rem - 2px)}
+.career__tab:hover{color:var(--ink)}
+.career--settled .career__role{font-size:clamp(1.15rem,1.6vw,1.8rem);line-height:1.15;letter-spacing:-.045em}
+.career--settled .career__date{margin-bottom:1rem}
+.career--settled .career__organization{font-size:clamp(.9rem,1vw,1.1rem)}
+.career__detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(2rem,5vw,6rem);min-height:200px;border-top:1px solid var(--line);padding-top:clamp(1.8rem,3vw,3rem);align-items:start}
+.career__detail h3{margin:0;font-size:clamp(2rem,3.2vw,3.6rem);font-weight:500;line-height:1.08;letter-spacing:-.055em}
+.career__description{margin:0;max-width:65ch;font-size:clamp(1.05rem,1.4vw,1.4rem);line-height:1.65}
+@media(max-width:1000px){.career__tab{flex-basis:36%}.career__detail{min-height:230px}}
+@media(max-width:600px){.career__tab{flex-basis:82%;padding-right:1.5rem}.career--settled .career__role{font-size:1.65rem}.career__detail{grid-template-columns:1fr;gap:1rem;min-height:290px}.career--settled .career__stage{padding-top:75px}.career--settled .career__mesh{height:75px}}
 .skill-section__inner{width:92%;max-width:none}
 .skill-explorer{grid-template-columns:minmax(0,1fr)}
 .skill-map{height:clamp(530px,70vh,850px)}

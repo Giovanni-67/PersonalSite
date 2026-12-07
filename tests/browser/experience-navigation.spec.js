@@ -1,0 +1,59 @@
+import {test,expect} from '@playwright/test'
+
+for(const width of [2500,1440,800,390])test(`Experience remains selectable at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:1000})
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.goto('/#experience')
+ const row=page.getByRole('tablist',{name:'Experience timeline'}),tabs=row.getByRole('tab')
+ await expect(tabs).toHaveCount(5)
+ const sizes=await tabs.evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().width))
+ if(width>=1100)expect(await row.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(3)
+ // Every entry, including those in the middle, has a direct click target.
+ for(const index of [2,1,3,4,0]){
+  await tabs.nth(index).click()
+  await expect(tabs.nth(index)).toHaveAttribute('aria-selected','true')
+  await expect(page.getByRole('tabpanel')).toContainText(await tabs.nth(index).locator('.career__organization').innerText())
+  const nextSizes=await tabs.evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().width))
+  expect(nextSizes).toEqual(sizes)
+ }
+ await tabs.first().focus()
+ await page.keyboard.press('ArrowRight')
+ await expect(tabs.nth(1)).toBeFocused()
+ await expect(tabs.nth(1)).toHaveAttribute('aria-selected','true')
+ await page.keyboard.press('End')
+ await expect(tabs.nth(4)).toBeFocused()
+ await page.keyboard.press('Home')
+ await expect(tabs.first()).toBeFocused()
+ const bounds=await row.boundingBox()
+ const x=bounds.x+Math.min(bounds.width*.75,270),y=bounds.y+50
+ await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-130,y,{steps:12});await page.mouse.up()
+ await expect(tabs.nth(1)).toHaveAttribute('aria-selected','true')
+ await expect(row).not.toHaveAttribute('data-scrubbing')
+ await page.screenshot({path:`.local/experience-refinement-${width}.png`})
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+})
+
+test('normal-motion drags settle on middle entries and rapid arrows stay in sync',async({page})=>{
+ await page.setViewportSize({width:800,height:950})
+ await page.addInitScript(()=>localStorage.setItem('portfolio-theme-choice','light'))
+ await page.goto('/#experience')
+ const row=page.getByRole('tablist',{name:'Experience timeline'}),tabs=row.getByRole('tab')
+ for(const index of [1,2,3]){
+  const bounds=await row.boundingBox(),x=bounds.x+bounds.width*.7,y=bounds.y+60
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-150,y,{steps:8});await page.mouse.up()
+  await expect(tabs.nth(index)).toHaveAttribute('aria-selected','true')
+  await expect(tabs.nth(index)).toBeFocused()
+  await page.waitForTimeout(500)
+  const left=await row.evaluate(el=>el.scrollLeft)
+  await page.waitForTimeout(200)
+  expect(Math.abs(await row.evaluate(el=>el.scrollLeft)-left)).toBeLessThan(1)
+ }
+ await page.getByRole('button',{name:'Previous experience'}).click({clickCount:2})
+ await expect(tabs.nth(1)).toHaveAttribute('aria-selected','true')
+ await expect(page.getByRole('tabpanel')).toContainText('theCoderSchool')
+ await page.waitForTimeout(600)
+ const activeBounds=await tabs.nth(1).boundingBox(),rowBounds=await row.boundingBox()
+ expect(activeBounds.x).toBeGreaterThanOrEqual(rowBounds.x-1)
+ expect(activeBounds.x+activeBounds.width).toBeLessThanOrEqual(rowBounds.x+rowBounds.width+1)
+ await page.screenshot({path:'.local/experience-refinement-light.png'})
+})
