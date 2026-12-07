@@ -27,3 +27,7 @@ Frame labels in metadata and diagnostics use the original 24-fps frame units. De
 `encounter_lib.py` contains the shared rig frames, geometry distances, angular decompositions and anatomy measurements. The author entry performs a complete bake without reading temporary candidate scripts. Actual exported geometry, including interpolation between samples and runtime staff extension, must be verified separately before adopting a new output.
 
 The frozen source scene and metadata are versioned beside this script. Use a local ignored output directory. Compress the GLB with glTF Transform 4.5.1 Meshopt, then repeat browser geometry validation before adopting another output.
+
+## Planted-camera strike update
+
+See [STRIKE_REFINEMENT.md](STRIKE_REFINEMENT.md) for the final lens alignment, animation precision and video rebuild steps.

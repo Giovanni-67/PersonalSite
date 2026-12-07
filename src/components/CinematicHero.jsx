@@ -17,7 +17,7 @@ export default function CinematicHero() {
     function setState(next) { state = next; root.dataset.state = next; root.dispatchEvent(new CustomEvent('cinematic-state',{detail:{state:next}})) }
     function selectSource() {
       const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
-      const next = `/assets/environments/encounter-${theme}-${portrait.matches ? 'portrait' : 'desktop'}.mp4?v=grounded-camera-1`
+      const next = `/assets/environments/encounter-${theme}-${portrait.matches ? 'portrait' : 'desktop'}.mp4?v=planted-lens-2`
       if (source === next) return
       switching = active(); resumeTime = switching ? film.currentTime : 0
       source = next; film.src = next; film.load()
@@ -28,7 +28,7 @@ export default function CinematicHero() {
       const progress = cinematicProgress(6.5 + film.currentTime)
       root.dataset.progress = progress.toFixed(5)
       root.style.setProperty('--arrival', 1 - Math.min(1, progress / .20))
-      root.style.setProperty('--impact-flash', Math.max(0, Math.min(1, (progress - .835) / .02)))
+      root.style.setProperty('--impact-flash', Math.max(0, Math.min(1, (progress - .852) / .004)))
       frame = requestAnimationFrame(paint)
     }
     function finish(jump = true) {
