@@ -129,3 +129,6 @@ html[data-cinematic-handoff]::after {opacity:1;transition:none}
 .plate-inspect {display:block;font:.75rem/1.5 var(--sans);color:var(--muted)}
 .architecture-view-help {line-height:1.5;margin:1rem 0}
 .skill-section + .section--contact::before { content:none }
+.cylinder-gallery .work-header{min-height:clamp(5.5rem,9vw,8.5rem)}
+.cylinder-gallery .work-header h2{font-size:clamp(2.4rem,4.2vw,5.25rem);line-height:1;white-space:nowrap;letter-spacing:-.065em;flex:none}
+@media(max-width:720px){.cylinder-gallery .work-header h2{font-size:clamp(1.45rem,5.45vw,2.45rem)}}
