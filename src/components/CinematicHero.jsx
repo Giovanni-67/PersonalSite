@@ -11,7 +11,7 @@ export default function CinematicHero() {
     const portrait = matchMedia('(max-aspect-ratio: 4/5)')
     const events = new AbortController(), options = { signal: events.signal }
     const stopName = mountName(name.current, surface.current)
-    let state = 'intro', frame = 0, timeout = 0, departed = false, resetUntil = 0
+    let state = 'intro', frame = 0, timeout = 0, departed = false, resetUntil = 0, press = null
     let intent = 0, lastIntent = 0, touchY = null, source = '', switching = false, resumeTime = 0
     const active = () => state === 'playing' || state === 'loading'
     function setState(next) { state = next; root.dataset.state = next; root.dispatchEvent(new CustomEvent('cinematic-state',{detail:{state:next}})) }
@@ -103,6 +103,15 @@ export default function CinematicHero() {
       if (link.hash === '#top') reset()
       else if (active()) finish(false)
     }, options)
+    const canvas = surface.current.querySelector('.terrain-view')
+    canvas.addEventListener('pointerdown', e => {
+      if (e.button === 0 && state === 'resting') press = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    }, options)
+    canvas.addEventListener('pointerup', e => {
+      if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8) trigger()
+      press = null
+    }, options)
+    canvas.addEventListener('pointercancel', () => { press = null }, options)
     window.addEventListener('hashchange', () => {
       const target = document.getElementById(location.hash.slice(1))
       if (!target) return
@@ -137,6 +146,7 @@ export default function CinematicHero() {
   return <section ref={host} id="top" className="courtyard-scroll cinematic-video" data-state="intro" aria-labelledby="landscape-name">
     <div className="landscape courtyard" ref={surface}>
       <canvas className="terrain-view" aria-hidden="true" />
+      <div className="courtyard-loading" aria-live="polite"><span>GP</span></div>
       <video ref={video} muted playsInline preload="auto" aria-hidden="true" />
       <h1 id="landscape-name"><span className="sr-only">Giovanni Peila</span><canvas ref={name} aria-hidden="true" /></h1>
     </div>
