@@ -123,3 +123,4 @@ html[data-cinematic-handoff]::after {opacity:1;transition:none}
 .plate-inspect {display:block;font:.75rem/1.5 var(--sans);color:var(--muted)}
 .architecture-view-help {line-height:1.5;margin:1rem 0}
 .skill-section + .section--contact::before { content:none }
+.work-category{color:var(--ink);font-size:.9rem;font-weight:600;letter-spacing:.02em;margin:.4rem 0 1rem}.work-selected .work-category{color:var(--ink)}

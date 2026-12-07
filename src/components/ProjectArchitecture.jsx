@@ -141,6 +141,7 @@ export default function ProjectArchitecture({ project }) {
     <div className="study-hero">
       <div className="study-title">
         <h2 id="detail-title">{project.title}</h2>
+        <p className="work-category">{project.category}</p>
         <p className="work-stack">{project.stack.join(' / ')}</p>
         <p className="study-description">{project.description}</p>
         {project.context && <p className="study-context">{project.context}</p>}

@@ -4,8 +4,8 @@ import { skills } from '../src/data/portfolio.js'
 
 test('skills use topic groups rather than implied proficiency tiers', () => {
   assert.deepEqual(skills.map(group => group.label), [
-    'Programming & web languages', 'Frameworks & technologies',
-    'Tools & environments', 'Areas of interest', 'Spoken languages',
+    'Programming & web languages', 'Frameworks & data',
+    'Tools & platforms', 'Areas of interest', 'Spoken languages',
   ])
   assert.doesNotMatch(JSON.stringify(skills), /concepts explored|currently expanding|binary trees|TCP sockets|multithreading|race conditions/i)
   const interests = skills.find(group => group.label === 'Areas of interest').items

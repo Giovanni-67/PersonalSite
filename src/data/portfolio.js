@@ -2,6 +2,7 @@ export const projects = [
   {
     title: 'Newton — AI Study Companion',
     variant: 'newton',
+    category: 'Entrepreneurial experience',
     context: 'Team Twofold · Cal Poly AI Hackathon · November 2026',
     stack: ['TypeScript', 'Next.js', 'Supabase'],
     description: 'An AI study companion that reads handwritten algebra and gives students hints grounded in their own work.',
@@ -16,6 +17,7 @@ export const projects = [
   {
     title: 'Exam Registration System',
     variant: 'exam',
+    category: 'Technical project',
     stack: ['Python', 'Flask', 'MySQL'],
     context: 'CIT 260: Systems Analysis and Design · Aug–Dec 2025',
     description: 'A full-stack application with student and instructor/admin portals for managing exams and registration.',
@@ -29,6 +31,7 @@ export const projects = [
   {
     title: 'Minecraft Server Development',
     variant: 'minecraft',
+    category: 'Professional experience',
     context: 'Developer · WindPvP · Aug 2026–present',
     stack: ['Java', 'Velocity', 'Maven', 'Git/GitHub'],
     description: 'An unpaid contributor working with the founder on a two-person team, learning an existing Java codebase through focused pull requests and Maven build checks.',
@@ -43,6 +46,7 @@ export const projects = [
   {
     title: 'SLO Opportunities',
     variant: 'slo',
+    category: 'Independent project',
     status: 'Currently Building',
     stack: ['JavaScript', 'HTML', 'CSS'],
     description: 'An independent discovery tool helping Cal Poly students find clubs, research, competitions, and hands-on opportunities by major or interest.',
@@ -51,6 +55,7 @@ export const projects = [
   {
     title: 'Rewind',
     variant: 'rewind',
+    category: 'Independent project',
     status: 'Currently Building',
     stack: ['JavaScript SDK', 'Gemini', 'Playwright'],
     description: 'An AI-powered, privacy-first debugging platform in development that aims to turn website bug reports into reproducible tests.',
@@ -60,7 +65,7 @@ export const projects = [
       'The planned dashboard shows the timeline, suspected cause, generated test, and reproduction result.',
     ],
   },
-  { title: 'Redis-like Network Service', variant: 'redis', status: 'Currently Building', stack: ['Python', 'TCP sockets', 'Threading', 'JSON'], description: 'A learning-oriented TCP client/server service inspired by Redis, built to explore networking, concurrency, and race conditions.', details: ['Implemented PING, SET, GET, and DEL commands', 'JSON-based data persistence', 'Multithreaded support for multiple clients'] },
+  { title: 'Redis-like Network Service', variant: 'redis', category: 'Technical project', status: 'Currently Building', stack: ['Python', 'TCP sockets', 'Threading', 'JSON'], description: 'A learning-oriented TCP client/server service inspired by Redis, built to explore networking, concurrency, and race conditions.', details: ['Implemented PING, SET, GET, and DEL commands', 'JSON-based data persistence', 'Multithreaded support for multiple clients'] },
 ]
 
 export const experience = [
@@ -93,8 +98,8 @@ export const courses = [
 
 export const skills = [
   { label: 'Programming & web languages', items: ['Java', 'Python', 'C++', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS'] },
-  { label: 'Frameworks & technologies', items: ['React', 'Next.js', 'Node.js', 'Flask', 'Supabase', 'PostgreSQL', 'MySQL', 'Google OAuth', 'GSAP', 'Vite'] },
-  { label: 'Tools & environments', items: ['Git', 'GitHub', 'Maven', 'Vercel', 'Groq', 'Qwen', 'Deepgram', 'VLM integration', 'Vitest', 'Playwright'] },
+  { label: 'Frameworks & data', items: ['React', 'Next.js', 'Node.js', 'Flask', 'PostgreSQL', 'MySQL', 'Google OAuth', 'GSAP', 'Vite'] },
+  { label: 'Tools & platforms', items: ['Git', 'GitHub', 'Maven', 'Supabase', 'Vercel', 'Groq', 'Qwen', 'Deepgram', 'VLM integration', 'Vitest', 'Playwright'] },
   { label: 'Areas of interest', items: ['Frontend development', 'UI design and interaction', 'Backend development', 'Artificial intelligence and machine learning', 'System design'] },
   { label: 'Spoken languages', items: ['English (native/bilingual)', 'Mandarin (native/bilingual)'] },
 ]

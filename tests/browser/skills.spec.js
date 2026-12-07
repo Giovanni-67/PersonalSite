@@ -19,8 +19,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
       await expect(section).not.toContainText('Systems and networking')
       expect(await page.locator('#contact').evaluate(element => getComputedStyle(element, '::before').content)).toBe('none')
       await expect(section.locator('h3')).toHaveText([
-        'Programming & web languages', 'Frameworks & technologies',
-        'Tools & environments', 'Areas of interest',
+        'Programming & web languages', 'Frameworks & data',
+        'Tools & platforms', 'Areas of interest',
       ])
       await expect(section).not.toContainText(/Concepts explored|Currently expanding|Binary trees|TCP sockets|Multithreading|race conditions/i)
       await expect(section.locator('.spoken-language-list')).toHaveCount(0)
