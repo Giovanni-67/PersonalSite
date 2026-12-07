@@ -146,7 +146,11 @@ export default function CinematicHero() {
   return <section ref={host} id="top" className="courtyard-scroll cinematic-video" data-state="intro" aria-labelledby="landscape-name">
     <div className="landscape courtyard" ref={surface}>
       <canvas className="terrain-view" aria-hidden="true" />
-      <div className="courtyard-loading" aria-live="polite"><span>GP</span></div>
+      <div className="site-loader courtyard-loading" aria-live="polite">
+        <div className="site-loader__mark">GP</div>
+        <div className="site-loader__line"><span /></div>
+        <p>Loading portfolio</p>
+      </div>
       <video ref={video} muted playsInline preload="auto" aria-hidden="true" />
       <h1 id="landscape-name"><span className="sr-only">Giovanni Peila</span><canvas ref={name} aria-hidden="true" /></h1>
     </div>
