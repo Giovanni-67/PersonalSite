@@ -157,12 +157,14 @@ export default function ProjectArchitecture({ project }) {
     </div>
     <Architecture study={study} project={project}/>
     <section className="case-notes" aria-labelledby="case-title">
-      <h3 id="case-title">Case study</h3>
+      <h3 id="case-title">{project.variant==='newton'?'Case study':project.variant==='minecraft'?'Professional experience':'Project details'}</h3>
       <div className="case-content">
-        <h4>Problem</h4><p>{study.problem}</p>
-        <h4>{project.variant==='rewind'?'Project scope':'Project work'}</h4><ul>{project.details.map(d=><li key={d}>{d}</li>)}</ul>
-        <h4>Implementation decision</h4><p>{study.decision}</p>
-        <h4>Scope and limitations</h4><p>{study.limit}</p>
+        <div className="case-item"><h4>{project.variant==='minecraft'?'Context':'Problem'}</h4><p>{study.problem}</p>
+          {project.variant==='newton' && <p>Y Combinator’s <a href="https://www.ycombinator.com/rfs/" target="_blank" rel="noreferrer">“The Primer” request for startups ↗</a> identifies personalized AI tutoring as a broader opportunity. Newton explores a narrower part of it: helping students understand mistakes in their own handwritten algebra. This is independent work, not a Y Combinator project.</p>}
+        </div>
+        <div className="case-item"><h4>{project.variant==='rewind'?'Project scope':project.variant==='minecraft'?'Contributions':'Project work'}</h4><ul>{project.details.map(d=><li key={d}>{d}</li>)}</ul></div>
+        <div className="case-item"><h4>Implementation decision</h4><p>{study.decision}</p></div>
+        <div className="case-item"><h4>Scope and limitations</h4><p>{study.limit}</p></div>
         {(project.url || study.source) && <div className="study-links">
           {project.url && <a className="work-link" href={project.url} target="_blank" rel="noreferrer">Try Newton ↗</a>}
           {study.source && <a className="work-link" href={study.source} target="_blank" rel="noreferrer">Source code ↗</a>}
