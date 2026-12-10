@@ -1,5 +1,5 @@
 import { GlassCard } from './liquid-glass/glass-card'
-import { GlassTabs } from './liquid-glass/glass-tabs'
+import GlassNavigationTabs from './GlassNavigationTabs'
 import { GlassSelect } from './liquid-glass/glass-select'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useActiveSection } from '../hooks/useActiveSection'
@@ -69,11 +69,11 @@ export default function Navbar() {
   }, [])
 
   return <header inert={!revealed} aria-hidden={!revealed} data-revealed={revealed} ref={headerRef} data-tone={tone} className={`site-header${isScrolled ? ' site-header--scrolled' : ''}`}>
-    <GlassCard className="nav-shell nav-shell--glass rounded-full">
+    <GlassCard live tint={.12} blur={1} optics={{bendMode:'bezel',rimShine:.5}} className="nav-shell nav-shell--glass rounded-full">
       <a className="brand" href="#top" aria-label="Giovanni Peila, back to top">Giovanni Peila</a>
       <ThemeSwitch />
       <nav className={desktop ? 'glass-desktop-navigation' : 'glass-compact-navigation'} aria-label="Primary navigation">
-        {desktop ? <GlassTabs aria-label="Page sections" size="lg" value={selection} onValueChange={navigate}
+        {desktop ? <GlassNavigationTabs value={selection} onValueChange={navigate}
           options={navItems.map(([value,label]) => ({value,label}))} />
           : <GlassSelect tempo="quick" label={<span className="sr-only">Navigate to section</span>} placeholder="Menu"
               value={selection} onValueChange={navigate} className="compact-navigation"

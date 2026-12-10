@@ -29,3 +29,5 @@ import './mobile-refinements.css'
 import './glass-integration.css'
 
 import './contact-details.css'
+
+import './readability.css'

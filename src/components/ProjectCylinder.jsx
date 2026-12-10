@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { photoUrl, studyFor } from '../data/projectStudies'
+import { GlassSelect } from './liquid-glass/glass-select'
 import { GlassButton } from './liquid-glass/glass-button'
 import { mountCylinder } from './projectCylinder'
 
@@ -66,11 +67,9 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
     <div className="work-header work-width">
       <h2 id="work-title">{project.category === 'Entrepreneurial experience' ? 'Entrepreneurial Experience' : project.category === 'Professional experience' ? 'Professional Experience' : 'Projects'}</h2>
       <div className="work-tools">
-        <label className="project-chooser"><span className="sr-only">Select a project</span>
-          <select value={active} onChange={e=>controller.current.choose(Number(e.target.value))}>
-            {projects.map((p,i)=><option value={i} key={p.variant}>{p.title}</option>)}
-          </select>
-        </label>
+        <GlassSelect className="project-glass-chooser" tempo="quick" label={<span className="sr-only">Select a project</span>}
+          value={String(active)} onValueChange={value=>value!==null&&controller.current.choose(Number(value))}
+          options={projects.map((project,index)=>({value:String(index),label:project.title}))}/>
         <div className="work-arrows">
           <GlassButton className="glass-arrow" tint={0} pull={false} size="lg" type="button" aria-label="Previous project" onClick={()=>controller.current.advance(-1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></GlassButton>
           <GlassButton className="glass-arrow" tint={0} pull={false} size="lg" type="button" aria-label="Next project" onClick={()=>controller.current.advance(1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></GlassButton>

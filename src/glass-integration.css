@@ -22,3 +22,16 @@
 
 @media(max-width:599px){.work-tools{width:100%;gap:12px}.project-chooser{min-width:0;flex:1}.work-tools .project-chooser select{width:100%;max-width:100%}.work-arrows{flex:none}}
 @media(max-width:420px){.career__header{flex-wrap:wrap}.career__controls{margin-left:auto}}
+
+.persistent-glass-tabs{align-items:center;gap:4px;padding:4px;border-radius:999px;background:transparent}
+.persistent-glass-tab{align-items:center;justify-content:center;isolation:isolate;height:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:500 1rem var(--sans);white-space:nowrap;cursor:pointer}
+.persistent-glass-tab[aria-checked=true],.persistent-glass-tab:hover{color:var(--ink)}
+.persistent-glass-highlight{position:absolute;inset:0;border-radius:inherit;background:color-mix(in srgb,var(--bone) 6%,transparent);pointer-events:none}
+[data-glass-moving] .persistent-glass-highlight{opacity:0}
+.resting-tab-glass{position:absolute!important;inset:0;--glass-tint:var(--bone)}
+.tab-label{position:relative;z-index:2}
+.project-glass-chooser{width:280px;min-width:0;gap:0}
+.project-glass-chooser>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.work-tools .project-glass-chooser button{--glass-tint:var(--bone);height:48px;padding:0 16px;font:500 1rem var(--sans);background:transparent;border-radius:999px;gap:8px}
+.project-glass-chooser button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media(max-width:599px){.project-glass-chooser{flex:1;width:auto}.work-tools .project-glass-chooser button{font-size:.95rem}}

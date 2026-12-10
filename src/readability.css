@@ -1,0 +1,11 @@
+/* Raise small metadata and supporting copy without enlarging section titles. */
+.academic__date,.academic__gpa,.academic .coursework__code,.career__date,.career__position{font-size:.9rem!important;line-height:1.5}
+.academic .coursework__summary>p,.academic .coursework p,.academic__details p{font-size:1.05rem;line-height:1.65}
+.site-header .theme-switch.glass-theme-control,.compact-navigation button{font-size:.95rem!important}
+.work-stack,.study-context,.skill-group p{font-size:1.05rem}
+[data-glass-popup] [role=option]{font-size:1rem;min-height:44px}
+@media(max-width:599px){.site-header .theme-switch.glass-theme-control,.compact-navigation button{font-size:.875rem!important}}
+
+body{font-size:17px}
+.academic .coursework button span:first-child{font-size:.9rem;line-height:1.5}
+.academic .coursework__summary>p{font-size:1.05rem;line-height:1.65}
