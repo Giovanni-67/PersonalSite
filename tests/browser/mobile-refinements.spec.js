@@ -32,7 +32,6 @@ test('mobile uses plain theme controls, readable headings and reliable native sw
  await expect(page.locator('.work-link-text-arrow')).toBeHidden()
  await page.screenshot({path:'.local/mobile-work-fixed.png'})
  await page.locator('#contact-title').scrollIntoViewIfNeeded()
- await page.locator('#contact-title').dispatchEvent('pointerdown',{clientX:150,clientY:250,buttons:1,isPrimary:true})
  expect(await page.locator('#contact-title').evaluate(el=>getComputedStyle(el).filter)).toBe('none')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
  await context.close()

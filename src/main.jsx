@@ -27,3 +27,5 @@ import './landscape.css'
 import './mobile-refinements.css'
 
 import './glass-integration.css'
+
+import './contact-details.css'
