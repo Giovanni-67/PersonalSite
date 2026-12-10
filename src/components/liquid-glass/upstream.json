@@ -2,7 +2,9 @@
   "source": "https://github.com/bilalgursen/liquid-glass",
   "registries": [
     "https://liquidglass.onemorethink.dev/r/button.json",
-    "https://liquidglass.onemorethink.dev/r/card.json"
+    "https://liquidglass.onemorethink.dev/r/card.json",
+    "https://liquidglass.onemorethink.dev/r/tabs.json",
+    "https://liquidglass.onemorethink.dev/r/select.json"
   ],
   "retrieved": "2026-12-09",
   "files": [
@@ -25,6 +27,22 @@
     {
       "path": "src/components/liquid-glass/glass-card.tsx",
       "sha256": "83cd1eb12d5e887bcd04331e3adc87a2d1ad0526c87276af31f4fa17269a3259"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-lens.tsx",
+      "sha256": "3eea7db919cba35a28b29cf6c2847f2568988e9935b814220dcc0ee84f44d0d9"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-tabs.tsx",
+      "sha256": "0f891be29507b71eca623f0801c62496c867de42ec7b0fb34f330655a97b714a"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-popup.tsx",
+      "sha256": "1db04df9b4b2496684cdf486b44541f04ecc0d7ef4f736709ddff2642d692e14"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-select.tsx",
+      "sha256": "c8980ad251e0508c926aeef0f64af637309c491575e7dfa01da1f5a48f27a81f"
     }
   ]
 }

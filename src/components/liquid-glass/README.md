@@ -4,10 +4,12 @@ Upstream: https://github.com/bilalgursen/liquid-glass
 Documentation: https://liquidglass.onemorethink.dev/docs
 License: MIT; see LICENSE.
 
-The five TypeScript component and rendering files are copied verbatim from the button and card registries on 2026-12-09. `upstream.json` records their SHA-256 hashes and registry URLs. Update from those sources rather than editing the renderer or shaders.
+The nine TypeScript files are copied verbatim from the button, card, tabs and select registries on 2026-12-09. `upstream.json` records SHA-256 hashes and registry URLs. Update from those sources rather than editing the renderer or shaders.
 
-The portfolio uses GlassCard for the navigation shell and GlassButton for navigation links, the theme/menu controls, and project/Experience arrows. Styling is in `src/glass-integration.css`. Tailwind v4 supplies only the upstream utilities, without Preflight; the existing site CSS remains responsible for layout and typography. UI SDK is pinned to the upstream registry version.
+Desktop navigation uses the documented GlassTabs traveling lens. Phones and tablets below 1200px use GlassSelect with its documented quick tempo and six section destinations. GlassCard draws the header. GlassButton draws the plain Light/Dark toggle and carousel arrows with zero tint, as in the button demo. The site supplies layout and its Chrome palette through `src/glass-integration.css` and the documented `--glass-tint` variable.
 
-The page fades its theme background. Navbar requests the documented `glass-measure` event after that transition so idle glass samples the completed theme. Native links, accessible names, keyboard controls, disabled arrows and the CSS fallback are exercised in `tests/browser/liquid-glass-controls.spec.js`. The mobile swipe/loader regressions remain in `mobile-refinements.spec.js`.
+Tailwind v4 supplies the upstream utilities without resetting the portfolio. Only the native popover border/background is reset around Select. Pinned UI SDK packages provide keyboard, focus, selection and popup behavior. Section navigation records history and scrolls without transferring keyboard focus away from the desktop tabs.
 
-A local Chromium check found one shared glass WebGL2 context and zero glass draw calls over one second after settling on About. This is a laboratory check, not an iPhone performance measurement. The production JS gzip size grew from approximately 132 kB to 180 kB for the main bundle; CSS gzip grew from 16 kB to 19 kB.
+The header and button tint explicitly follows the Chrome palette. Old inverse-colour hover rules must not override arrow colours. Tests in `liquid-glass-controls.spec.js` cover repeated theme painting, desktop dragging, keyboard navigation, the WebGL fallback, mobile/tablet dropdowns, arrow visibility and narrow layouts. Existing swipe and cinematic loading checks remain in `mobile-refinements.spec.js`.
+
+Actual iPhone Safari hardware performance remains unverified. The photo tunnel is not part of this integration.

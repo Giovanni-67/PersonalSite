@@ -72,8 +72,8 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
           </select>
         </label>
         <div className="work-arrows">
-          <GlassButton className="glass-control" pull={false} size="lg" type="button" aria-label="Previous project" onClick={()=>controller.current.advance(-1)}>←</GlassButton>
-          <GlassButton className="glass-control" pull={false} size="lg" type="button" aria-label="Next project" onClick={()=>controller.current.advance(1)}>→</GlassButton>
+          <GlassButton className="glass-arrow" tint={0} pull={false} size="lg" type="button" aria-label="Previous project" onClick={()=>controller.current.advance(-1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></GlassButton>
+          <GlassButton className="glass-arrow" tint={0} pull={false} size="lg" type="button" aria-label="Next project" onClick={()=>controller.current.advance(1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></GlassButton>
         </div>
       </div>
     </div>
