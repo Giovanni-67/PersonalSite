@@ -17,7 +17,7 @@ export default function ContourBackground({ detail = false }) {
     const listeners = new AbortController()
     const options = { passive: true, signal: listeners.signal }
     const start = performance.now()
-    let renderer, frame = 0, nextWake = 0, lastWake = -1, lastMove = -Infinity
+    let renderer, frame = 0, nextWake = 0, lastWake = -Infinity, lastMove = -Infinity
     let previousX = 0, previousY = 0, lastDraw = -Infinity
 
     function schedule() {
@@ -26,15 +26,17 @@ export default function ContourBackground({ detail = false }) {
 
     function draw(now) {
       frame = 0
+      if (document.hidden) return
       const releasing = !reduced.matches && about?.hasAttribute('data-emerging')
       const edge = hero && !releasing ? Math.max(0, hero.getBoundingClientRect().bottom) : 0
       canvas.style.setProperty('--contour-inset', edge + 'px')
-      if (edge >= innerHeight) return
+      if (edge >= innerHeight || (detail && surface.hasAttribute('data-crumpling'))) return
       if (!detail && document.querySelector('.project-dialog[open]')) {
         // The project sheet owns the visible surface while modal.
-        schedule()
         return
       }
+      // Keep the final scroll/resize update even if it arrives between frames.
+      if (!reduced.matches && now - lastDraw < 30) { schedule(); return }
       if (reduced.matches || now - lastDraw >= 30) {
         lastDraw = now
         const width = canvas.clientWidth
@@ -46,7 +48,7 @@ export default function ContourBackground({ detail = false }) {
         renderer.draw(width, height, scale, reduced.matches ? 0 : time,
           document.documentElement.dataset.theme === 'light', origin, wake)
       }
-      if (!reduced.matches) schedule()
+      if (!reduced.matches && (now - start) / 1000 - lastWake < 2.8) schedule()
     }
 
     function disturb(event) {
@@ -74,6 +76,7 @@ export default function ContourBackground({ detail = false }) {
         wake.set([x, y, time, strength], nextWake * 4)
         nextWake = (nextWake + 1) % wakeCount
         lastWake = time
+        schedule()
       }
     }
 
@@ -115,12 +118,15 @@ export default function ContourBackground({ detail = false }) {
     canvas.addEventListener('webglcontextrestored', initialize, options)
     const theme = new MutationObserver(schedule)
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    const overlays = new MutationObserver(schedule)
+    overlays.observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:['open','data-crumpling']})
     if (about) theme.observe(about, { attributes: true, attributeFilter: ['data-emerging'] })
     initialize()
 
     return () => {
       listeners.abort()
       theme.disconnect()
+      overlays.disconnect()
       dispose()
     }
   }, [detail])

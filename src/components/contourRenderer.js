@@ -52,8 +52,11 @@ void main() {
     displacement += radial * sin(front * .045) * envelope * wake.w * 48.0;
   }
 
+  // Bound overlapping wakes so rapid movement cannot fold the coordinate
+  // field into high-frequency stripes or amplify small raster errors.
+  displacement /= sqrt(1.0 + dot(displacement, displacement) / (32.0 * 32.0));
   vec2 p = (page - displacement) / 510.0;
-  float t = uTime * .021;
+  float t = 0.0;
   vec2 warp = vec2(noise(p * .9 + vec2(t, 7.1)),
                    noise(p * .86 + vec2(14.7, -t))) - .5;
   vec2 q = p + warp * 1.85;

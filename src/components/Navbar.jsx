@@ -14,7 +14,7 @@ export default function Navbar() {
   const [desktop, setDesktop] = useState(() => matchMedia('(min-width: 1200px)').matches)
   const [selection, setSelection] = useState(activeSection || 'about')
   const [isScrolled, setIsScrolled] = useState(false)
-  const [tone, setTone] = useState('dark')
+  const [occluded, setOccluded] = useState(false)
   const headerRef = useRef(null)
   const navigate = id => {
     if (!sectionIds.includes(id)) return
@@ -33,14 +33,7 @@ export default function Navbar() {
       const about = sections.find(section => section.id === 'about')
       const arrived = about && about.getBoundingClientRect().top <= innerHeight * .15
       setRevealed(Boolean(arrived && !document.documentElement.hasAttribute('data-cinematic-handoff')))
-      const shell = headerRef.current.querySelector('.nav-shell').getBoundingClientRect()
-      const line = shell.top + shell.height / 2
-      const section = sections.find(element => {
-        const bounds = element.getBoundingClientRect()
-        return bounds.top <= line && bounds.bottom > line
-      })
-      // Follow the surface behind the header, independently of the clicked destination.
-      setTone(section ? (['top', 'contact'].includes(section.id) ? 'dark' : 'light') : (window.scrollY < 2 || line > sections.at(-1).getBoundingClientRect().bottom ? 'dark' : 'light'))
+
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
     update()
@@ -68,8 +61,16 @@ export default function Navbar() {
     return () => query.removeEventListener('change', update)
   }, [])
 
-  return <header inert={!revealed} aria-hidden={!revealed} data-revealed={revealed} ref={headerRef} data-tone={tone} className={`site-header${isScrolled ? ' site-header--scrolled' : ''}`}>
-    <GlassCard live tint={.12} blur={1} optics={{bendMode:'bezel',rimShine:.5}} className="nav-shell nav-shell--glass rounded-full">
+  useEffect(() => {
+    const update = () => setOccluded(Boolean(document.querySelector('.project-dialog[open]')))
+    const observer = new MutationObserver(update)
+    observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']})
+    update()
+    return () => observer.disconnect()
+  }, [])
+
+  return <header inert={!revealed || occluded} aria-hidden={!revealed || occluded} data-revealed={revealed} ref={headerRef} className={`site-header${isScrolled ? ' site-header--scrolled' : ''}`}>
+    {revealed && !occluded && <GlassCard tint={.12} blur={1} optics={{bendMode:'bezel',rimShine:.5}} className="nav-shell nav-shell--glass rounded-full">
       <a className="brand" href="#top" aria-label="Giovanni Peila, back to top">Giovanni Peila</a>
       <ThemeSwitch />
       <nav className={desktop ? 'glass-desktop-navigation' : 'glass-compact-navigation'} aria-label="Primary navigation">
@@ -79,6 +80,6 @@ export default function Navbar() {
               value={selection} onValueChange={navigate} className="compact-navigation"
               options={navItems.map(([value,label]) => ({value,label}))} />}
       </nav>
-    </GlassCard>
+    </GlassCard>}
   </header>
 }

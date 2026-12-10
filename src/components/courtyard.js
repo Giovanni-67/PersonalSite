@@ -305,6 +305,7 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
   function schedule(){if(introductionOnly&&!['intro','resting'].includes(host.dataset.state))return;if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw)}
   function draw(now){
     frame=0
+    if (!visible || document.hidden) return
     const clockDelta=last?Math.max(0,(now-last)/1000):0
     const dt=captureSeconds===null?Math.min(.08,clockDelta):1/60;last=now;elapsed=playback.seconds
     const before=playback.state
@@ -372,7 +373,7 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
   for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{down=null;schedule()},opts)
   const theme=new MutationObserver(()=>{last=performance.now();schedule()});theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
   const observer=new ResizeObserver(resize);observer.observe(canvas)
-  const visibility=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible)document.documentElement.removeAttribute('data-impact');last=performance.now();schedule()});visibility.observe(canvas)
+  const visibility=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible)document.documentElement.removeAttribute('data-impact');last=performance.now();schedule()});visibility.observe(host)
   window.addEventListener('wheel',e=>downward(e.deltaY,e),{...opts,passive:false})
   window.addEventListener('touchstart',e=>{touchY=e.touches[0]?.clientY??null},{...opts,passive:true})
   window.addEventListener('touchmove',e=>{if(touchY!==null){const y=e.touches[0]?.clientY??touchY;downward(touchY-y,e);touchY=y}},{...opts,passive:false})

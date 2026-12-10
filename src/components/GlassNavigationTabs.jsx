@@ -8,7 +8,7 @@ export default function GlassNavigationTabs({value,onValueChange,options}) {
     <GlassLens value={value}/>
     {options.map(option=><SegmentedControlItem key={option.value} value={option.value} className="persistent-glass-tab relative inline-flex">
       {value===option.value&&<span data-glass-highlight="" aria-hidden="true" className="persistent-glass-highlight">
-        <GlassCard live tint={.12} blur={.5} className="resting-tab-glass rounded-full"/>
+        <GlassCard tint={.12} blur={.5} className="resting-tab-glass rounded-full"/>
       </span>}
       <span className="tab-label">{option.label}</span>
     </SegmentedControlItem>)}
