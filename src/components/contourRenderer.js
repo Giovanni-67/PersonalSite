@@ -1,5 +1,5 @@
 import { paper } from './chromePaper'
-export const wakeCount = 10
+export const wakeCount = 24
 
 const vertex = `#version 300 es
 void main() {
@@ -14,8 +14,6 @@ uniform vec2 uOrigin;
 uniform float uScale;
 uniform float uTime;
 uniform float uLight;
-uniform float uInfluence;
-uniform vec4 uPointer;
 uniform vec4 uWake[${wakeCount}];
 out vec4 color;
 
@@ -36,23 +34,22 @@ float noise(vec2 p) {
 void main() {
   vec2 local = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y) / uScale;
   vec2 page = local + uOrigin;
-  vec2 offset = page - uPointer.xy;
-  float proximity = exp(-dot(offset, offset) / 20500.0) * uInfluence;
-  vec2 displacement = (uPointer.zw * 38.0 + offset * .16) * proximity;
-
+  vec2 displacement = vec2(0.0);
+  // Each input sample launches a damped traveling wave packet, rather than
+  // tethering the surface to the pointer. Its finite-width front moves outward.
   for (int i = 0; i < ${wakeCount}; ++i) {
     vec4 wake = uWake[i];
     float age = uTime - wake.z;
-    if (wake.w <= 0.0 || age < 0.0 || age > 2.5) continue;
+    if (wake.w <= 0.0 || age < 0.0 || age > 2.8) continue;
     vec2 delta = page - wake.xy;
     float distanceToWake = length(delta);
-    float front = distanceToWake - age * 184.0;
-    float spread = 38.0 + age * 30.0;
-    float pulse = exp(-pow(front / spread, 2.0) - age * 1.85);
-    vec2 radial = delta / max(distanceToWake, 18.0);
-    vec2 tangent = vec2(-radial.y, radial.x);
-    displacement += (radial * cos(front * .057) + tangent * .32)
-                    * (pulse * wake.w * 49.0);
+    float radius = age * 220.0;
+    float front = distanceToWake - radius;
+    float spread = 45.0 + age * 18.0;
+    float envelope = exp(-pow(front / spread, 2.0) - age * 1.65)
+                   / sqrt(1.0 + radius / 120.0);
+    vec2 radial = delta / max(distanceToWake, 20.0);
+    displacement += radial * sin(front * .045) * envelope * wake.w * 48.0;
   }
 
   vec2 p = (page - displacement) / 510.0;
@@ -103,12 +100,12 @@ export function createContourRenderer(canvas) {
   }
 
   const uniforms = Object.fromEntries(
-    ['uSize', 'uOrigin', 'uScale', 'uTime', 'uLight', 'uInfluence', 'uPointer', 'uWake[0]']
+    ['uSize', 'uOrigin', 'uScale', 'uTime', 'uLight', 'uWake[0]']
       .map(name => [name, gl.getUniformLocation(program, name)]),
   )
 
   return {
-    draw(width, height, scale, time, light, origin, pointer, influence, wake) {
+    draw(width, height, scale, time, light, origin, wake) {
       const w = Math.max(1, Math.round(width * scale))
       const h = Math.max(1, Math.round(height * scale))
       if (canvas.width !== w) canvas.width = w
@@ -120,8 +117,6 @@ export function createContourRenderer(canvas) {
       gl.uniform1f(uniforms.uScale, scale)
       gl.uniform1f(uniforms.uTime, time)
       gl.uniform1f(uniforms.uLight, Number(light))
-      gl.uniform1f(uniforms.uInfluence, influence)
-      gl.uniform4fv(uniforms.uPointer, pointer)
       gl.uniform4fv(uniforms['uWake[0]'], wake)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },

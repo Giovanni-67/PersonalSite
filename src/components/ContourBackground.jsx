@@ -13,7 +13,6 @@ export default function ContourBackground({ detail = false }) {
     const mobile = matchMedia('(max-width: 899px)')
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const wake = new Float32Array(wakeCount * 4)
-    const pointer = new Float32Array(4)
     const origin = new Float32Array(2)
     const listeners = new AbortController()
     const options = { passive: true, signal: listeners.signal }
@@ -44,9 +43,8 @@ export default function ContourBackground({ detail = false }) {
         const scale = Math.min(.85, 1500 / width, 1000 / height)
         origin[1] = detail ? surface.scrollTop : window.scrollY
         const time = (now - start) / 1000
-        const influence = reduced.matches ? 0 : Math.exp(-Math.max(0, time - lastMove - .075) * 5)
         renderer.draw(width, height, scale, reduced.matches ? 0 : time,
-          document.documentElement.dataset.theme === 'light', origin, pointer, influence, wake)
+          document.documentElement.dataset.theme === 'light', origin, wake)
       }
       if (!reduced.matches) schedule()
     }
@@ -63,14 +61,17 @@ export default function ContourBackground({ detail = false }) {
       const moving = event.type === 'pointermove' && elapsed > 0 && elapsed < .12
       const vx = moving ? (x - previousX) / elapsed : 0
       const vy = moving ? (y - previousY) / elapsed : 0
-      const limit = value => Math.max(-1, Math.min(1, value / 850))
-      pointer.set([x, y, limit(vx), limit(vy)])
+      const distance = Math.hypot(x - previousX, y - previousY)
+      const speed = Math.hypot(vx, vy)
+      const pressed = event.type === 'pointerdown'
       previousX = x
       previousY = y
       lastMove = time
-      const pressed = event.type === 'pointerdown'
-      if (pressed || (event.buttons & 1 && time - lastWake > .09 && Math.hypot(vx, vy) > 100)) {
-        wake.set([x, y, time, pressed ? 1 : .44], nextWake * 4)
+      // A still cursor adds no force. Hovering and dragging both leave wakes,
+      // sampled by time and travel so dense pointer events cannot flood the shader.
+      if (pressed || (moving && speed > 35 && distance > 2 && time - lastWake > .08)) {
+        const strength = pressed ? 1 : Math.min(.8, .2 + speed / 1200) * (event.buttons & 1 ? 1 : .7)
+        wake.set([x, y, time, strength], nextWake * 4)
         nextWake = (nextWake + 1) % wakeCount
         lastWake = time
       }
