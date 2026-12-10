@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { photoUrl, studyFor } from '../data/projectStudies'
+import { GlassButton } from './liquid-glass/glass-button'
 import { mountCylinder } from './projectCylinder'
 
 export default function ProjectCylinder({ projects, onOpen, controller, active, setActive }) {
@@ -71,8 +72,8 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
           </select>
         </label>
         <div className="work-arrows">
-          <button type="button" aria-label="Previous project" onClick={()=>controller.current.advance(-1)}>←</button>
-          <button type="button" aria-label="Next project" onClick={()=>controller.current.advance(1)}>→</button>
+          <GlassButton className="glass-control" pull={false} size="lg" type="button" aria-label="Previous project" onClick={()=>controller.current.advance(-1)}>←</GlassButton>
+          <GlassButton className="glass-control" pull={false} size="lg" type="button" aria-label="Next project" onClick={()=>controller.current.advance(1)}>→</GlassButton>
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { GlassButton } from './liquid-glass/glass-button'
 import { experience } from '../data/portfolio'
 import './Experience.css'
 
@@ -136,9 +137,9 @@ export default function Experience() {
       <header className="career__header">
         <h2 id="experience-heading" className="academic-heading">Experience <span>/ Leadership</span></h2>
         <div className="career__controls">
-          {[-1,1].map(direction=><button type="button" key={direction} aria-label={direction<0?'Previous experience':'Next experience'} disabled={selected+direction<0||selected+direction>=experience.length} onClick={()=>select(selected+direction)}>
+          {[-1,1].map(direction=><GlassButton className="glass-control" pull={false} size="lg" type="button" key={direction} aria-label={direction<0?'Previous experience':'Next experience'} disabled={selected+direction<0||selected+direction>=experience.length} onClick={()=>select(selected+direction)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" style={{transform:direction<0?'rotate(180deg)':undefined}}><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>
-          </button>)}
+          </GlassButton>)}
         </div>
       </header>
       <div className="career__stage" ref={stage}>

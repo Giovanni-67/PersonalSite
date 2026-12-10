@@ -1,0 +1,6 @@
+/* Only the upstream controls use these utilities. No reset of the portfolio. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./components/liquid-glass";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import './glass-utilities.css'
 import './styles.css'
 import './liquid-preview.css'
 import './experimental.css'
@@ -24,3 +25,5 @@ import './fullscreen-project-views.css'
 import './landscape.css'
 
 import './mobile-refinements.css'
+
+import './glass-integration.css'
