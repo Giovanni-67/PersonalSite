@@ -58,3 +58,19 @@ test('native glass tabs work with keyboard and without the WebGL engine',async({
  await expect(group.getByRole('radio',{name:'Work',exact:true})).toBeFocused()
  await expect(page.locator('.nav-shell--glass')).not.toHaveAttribute('data-glass-ready')
 })
+
+test('glass receives the finished light backdrop instead of a cleared black frame',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.addInitScript(()=>localStorage.setItem('portfolio-theme-choice','light'))
+ await page.goto('/#work')
+ const button=page.getByRole('button',{name:'Next project'})
+ await button.scrollIntoViewIfNeeded();await button.hover()
+ await expect(button).toHaveAttribute('data-glass-ready','')
+ await expect.poll(()=>button.evaluate(el=>{
+  const canvas=el.querySelector('canvas'),rect=canvas.getBoundingClientRect(),host=el.getBoundingClientRect()
+  const x=Math.floor((host.x+host.width/2-rect.x)*canvas.width/rect.width)
+  const y=Math.floor((host.y+host.height/2-rect.y)*canvas.height/rect.height)
+  const pixel=canvas.getContext('2d').getImageData(x,y,1,1).data
+  return (pixel[0]+pixel[1]+pixel[2])/3
+ })).toBeGreaterThan(150)
+})

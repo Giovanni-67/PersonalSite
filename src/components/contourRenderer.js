@@ -79,7 +79,7 @@ void main() {
 
 export function createContourRenderer(canvas) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false,
-    preserveDrawingBuffer: canvas.parentElement.matches('dialog') })
+    preserveDrawingBuffer: true }) // Glass snapshots read the frame between WebGL draws.
   if (!gl) throw new Error('WebGL 2 unavailable')
 
   const program = gl.createProgram()

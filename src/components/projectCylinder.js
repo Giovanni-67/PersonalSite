@@ -42,7 +42,7 @@ void main() {
 }`
 
 function createWall(canvas, count) {
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: true, depth: false, powerPreference: 'low-power' })
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: true, depth: false, preserveDrawingBuffer: true, powerPreference: 'low-power' })
   if (!gl) return null
   const program = gl.createProgram()
   const shaders = [vertex, fragment].map((source, i) => {

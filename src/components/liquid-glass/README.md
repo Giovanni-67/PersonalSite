@@ -12,4 +12,6 @@ Tailwind v4 supplies the upstream utilities without resetting the portfolio. Onl
 
 The header and button tint explicitly follows the Chrome palette. Old inverse-colour hover rules must not override arrow colours. Tests in `liquid-glass-controls.spec.js` cover repeated theme painting, desktop dragging, keyboard navigation, the WebGL fallback, mobile/tablet dropdowns, arrow visibility and narrow layouts. Existing swipe and cinematic loading checks remain in `mobile-refinements.spec.js`.
 
+The contour and project canvases preserve their finished WebGL drawing buffers so asynchronous DOM snapshots see actual rendered pixels, rather than intermittently cleared black frames. This trades buffer retention for stable refraction without changing the glass engine. A painted-pixel regression covers the light backdrop.
+
 Actual iPhone Safari hardware performance remains unverified. The photo tunnel is not part of this integration.
