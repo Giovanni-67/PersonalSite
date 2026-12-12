@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test'
 
-test('3D layers face forward and exposed rear cards remain selectable', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+for (const width of [1440, 390]) for (const reducedMotion of ['reduce', 'no-preference'])
+test(`rear layers stay selectable after selection ${width} ${reducedMotion}`, async ({ page }) => {
+  await page.setViewportSize({width, height: 900})
+  await page.emulateMedia({ reducedMotion })
   await page.goto('/#project/newton')
   await page.getByRole('button', { name: '3D view', exact: true }).click()
   const plates = page.locator('.architecture-plate')
@@ -12,14 +14,27 @@ test('3D layers face forward and exposed rear cards remain selectable', async ({
     })
     expect(facing).toEqual([0, 0, 0, 0, 0, 0])
   }
-  for (const index of [2, 1, 0]) {
-    await page.getByRole('button', { name: 'Reset view', exact: true }).click()
+  for (const index of [2, 1, 0, 1, 2, 0]) {
     const plate = plates.nth(index)
     await plate.scrollIntoViewIfNeeded()
-    const box = await plate.boundingBox()
-    // The lower left edge remains exposed behind the cards in front.
-    await page.mouse.click(box.x + 12, box.y + box.height - 12)
+    // Find an actually exposed part of the card, without forced clicks or reset.
+    let point
+    await expect.poll(async () => {
+      point = await plate.evaluate(element => {
+        const r = element.getBoundingClientRect()
+        for (let y = r.top + 8; y < r.bottom - 8; y += 12)
+          for (let x = r.left + 8; x < r.right - 8; x += 12)
+            if (element.contains(document.elementFromPoint(x, y))) return {x, y}
+        return null
+      })
+      return Boolean(point)
+    }).toBe(true)
+    await page.mouse.click(point.x, point.y)
     await expect(plate).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(() => plate.evaluate(element => {
+      const m = new DOMMatrix(getComputedStyle(element).transform)
+      return Math.abs(m.m43 - 38)
+    })).toBeLessThan(.1)
   }
   await page.getByRole('button', { name: 'Reset view', exact: true }).click()
   await expect(page.locator('.architecture-plate[data-focused="true"]')).toHaveCount(0)

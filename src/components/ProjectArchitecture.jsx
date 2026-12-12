@@ -13,8 +13,15 @@ function usePlateMotion(stage, focus, spread, rotation, view) {
       return
     }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    const rearLayers = elements.map((_, i) => i).filter(i => i !== focus)
     const goals = elements.map((_, i) => {
       if (focus === i) return [0,0,38,0,0,1]
+      if (focus !== null) {
+        // Give both remaining cards an exposed edge, including the middle card.
+        const side = rearLayers.indexOf(i) === 0 ? -1 : 1
+        const offset = Math.max(82, stage.current.clientHeight * .27)
+        return [side * -26, side * offset, -16, rotation.y, rotation.x, .8]
+      }
       const level = 1-i
       const scale = spread/100
       return [
