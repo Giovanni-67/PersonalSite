@@ -130,18 +130,25 @@ export default function Education() {
     const element = sheet.current
     const reduce = matchMedia('(prefers-reduced-motion: reduce)')
     if (reduce.matches || !element.animate) return
+    // Keep the finished layout from flashing before the entrance is prepared.
+    element.dataset.revealPending = 'true'
+    element.style.visibility = 'hidden'
     let cancel = null, started = false
     function finish() {
       started = true
       cancel?.()
       cancel = null
+      delete element.dataset.revealPending
+      element.style.removeProperty('visibility')
     }
     const viewport = new IntersectionObserver(([entry]) => {
       if (started || !entry.isIntersecting) return
       if (reduce.matches) { finish(); return }
       started = true
       cancel = buildEducation(element, finish)
-    }, { rootMargin: '0px 0px -15% 0px' })
+      delete element.dataset.revealPending
+      element.style.removeProperty('visibility')
+    }, { rootMargin: '0px' })
     viewport.observe(element)
     function preferences() { if (reduce.matches) finish() }
     function visibility() { if (document.hidden && cancel) finish() }
