@@ -5,7 +5,7 @@ test(`rear layers stay selectable after selection ${width} ${reducedMotion}`, as
   await page.setViewportSize({width, height: 900})
   await page.emulateMedia({ reducedMotion })
   await page.goto('/#project/newton')
-  await page.getByRole('button', { name: '3D view', exact: true }).click()
+  await expect(page.getByRole('button', { name: '3D view', exact: true })).toHaveAttribute('aria-pressed', 'true')
   const plates = page.locator('.architecture-plate')
   for (const plate of await plates.all()) {
     const facing = await plate.evaluate(element => {

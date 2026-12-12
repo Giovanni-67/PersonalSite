@@ -57,7 +57,7 @@ function usePlateMotion(stage, focus, spread, rotation, view) {
 
 function Architecture({ study, project }) {
   const [spread,setSpread]=useState(84), [focus,setFocus]=useState(null)
-  const [view,setView]=useState('read')
+  const [view,setView]=useState('3d')
   const [rotation,setRotation]=useState({x:0,y:0})
   const [sample,setSample]=useState(0), [step,setStep]=useState(-1), [run,setRun]=useState(0)
   const stage=useRef(null), gesture=useRef(null), skipClick=useRef(false)
@@ -93,7 +93,7 @@ function Architecture({ study, project }) {
   }
   const select=i=>{ setFocus(current=>current===i?null:i) }
   return <section className="architecture" aria-labelledby="architecture-heading">
-    <div className="architecture-intro"><h3 id="architecture-heading">Inside the project</h3><p>Read each layer below. Select a layer to highlight its explanation, or switch to 3D view to explore the stack.</p>
+    <div className="architecture-intro"><h3 id="architecture-heading">Inside the project</h3><p>Select a layer to bring it forward and highlight its explanation, or switch to Read layers to see the full list.</p>
       <div className="architecture-view-controls" role="group" aria-label="Layer display">
         <button type="button" aria-pressed={view==='read'} onClick={()=>setView('read')}>Read layers</button>
         <button type="button" aria-pressed={view==='3d'} onClick={()=>setView('3d')}>3D view</button>
