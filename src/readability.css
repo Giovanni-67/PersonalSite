@@ -9,3 +9,14 @@
 body{font-size:17px}
 .academic .coursework button span:first-child{font-size:.9rem;line-height:1.5}
 .academic .coursework__summary>p{font-size:1.05rem;line-height:1.65}
+
+.about-languages h3{font-size:1.15rem;line-height:1.5}
+.spoken-language-list strong{font-size:1.25rem}
+.spoken-language-list span{font-size:1.1rem;line-height:1.6}
+.architecture-stage[data-view="3d"]{height:440px}
+.architecture-stage[data-view="3d"] .plate-name{font-size:1rem;line-height:1.4}
+.architecture-stage[data-view="3d"] .plate-caption{font-size:.95rem;line-height:1.45}
+.architecture-stage[data-view="3d"] .plate-inspect{font-size:.9rem;line-height:1.5}
+.architecture-stage[data-view="3d"] .plate-value{font-size:1.1rem;line-height:1.45;overflow-wrap:anywhere}
+.architecture-stage[data-view="3d"] .plate-content{padding:.65rem 0 0}
+@media(max-width:720px){.architecture-stage[data-view="3d"] .architecture-plate{width:85%}}
