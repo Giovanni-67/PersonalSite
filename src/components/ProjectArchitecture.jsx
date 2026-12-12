@@ -19,7 +19,7 @@ function usePlateMotion(stage, focus, spread, rotation, view) {
       const scale = spread/100
       return [
         level*scale*55, level*-scale*81, level*(16+scale*24),
-        44+rotation.y, -20+rotation.x, focus===null ? 1 : .8,
+        rotation.y, rotation.x, focus===null ? 1 : .8,
       ]
     })
     if (!poses.current) poses.current = goals.map(values=>({values:[...values],velocity:values.map(()=>0)}))
