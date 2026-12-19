@@ -7,13 +7,13 @@ const records = {
     limit: 'Independent verification covers distributive-property expansions. Voice tutoring runs in local development. Signed-in learning history stores derived observations.',
     layers: [
       ['Whiteboard', 'Excalidraw supplies the handwritten input. A worksheet can sit alongside as a reference.'],
-      ['Recognition & review', 'Groq-hosted Qwen transcribes the handwriting. The student compares and confirms the draft, including any mistakes.'],
-      ['Exact verification', 'The checker expands both sides of the confirmed equation and identifies a missed multiplication before offering a targeted hint.'],
+      ['Recognition & Review', 'Groq-hosted Qwen transcribes the handwriting. The student compares and confirms the draft, including any mistakes.'],
+      ['Exact Verification', 'The checker expands both sides of the confirmed equation and identifies a missed multiplication before offering a targeted hint.'],
     ],
-    question: 'Choose a handwriting sample', action: 'Trace handwriting',
+    question: 'Choose A Handwriting Sample', action: 'Trace Handwriting',
     examples: [
-      { name: 'Missed distribution', steps: [['Handwritten work', '7(6k + 2) = 42k + 2'], ['Confirmed transcription', '7(6k + 2) = 42k + 2'], ['Contextual hint', 'What happens when you multiply 7 by the second term, 2?']] },
-      { name: 'Correct expansion', steps: [['Handwritten work', '7(6k + 2) = 42k + 14'], ['Confirmed transcription', '7(6k + 2) = 42k + 14'], ['Exact comparison', 'Both sides expand to 42k + 14.']] },
+      { name: 'Missed distribution', steps: [['Handwritten Work', '7(6k + 2) = 42k + 2'], ['Confirmed Transcription', '7(6k + 2) = 42k + 2'], ['Contextual Hint', 'What happens when you multiply 7 by the second term, 2?']] },
+      { name: 'Correct expansion', steps: [['Handwritten Work', '7(6k + 2) = 42k + 14'], ['Confirmed Transcription', '7(6k + 2) = 42k + 14'], ['Exact Comparison', 'Both sides expand to 42k + 14.']] },
     ],
   },
   exam: {
@@ -22,15 +22,15 @@ const records = {
     decision: 'The registration route checks the student’s existing reservation and rechecks capacity under a database lock before inserting a new registration.',
     limit: 'The example uses one fictional session and a local seat count. The full application requires sign-in and a configured database.',
     layers: [
-      ['Student portal', 'A signed-in student chooses an exam session from the available appointments.'],
-      ['Flask registration', 'The route checks for an existing booking, then checks session capacity before creating a new booking.'],
-      ['MySQL records', 'A registration joins a student to an exam session. Instructors and administrators manage the sessions made available.'],
+      ['Student Portal', 'A signed-in student chooses an exam session from the available appointments.'],
+      ['Flask Registration', 'The route checks for an existing booking, then checks session capacity before creating a new booking.'],
+      ['MySQL Records', 'A registration joins a student to an exam session. Instructors and administrators manage the sessions made available.'],
     ],
-    question: 'Choose a booking request', action: 'Submit sample request',
+    question: 'Choose A Booking Request', action: 'Submit Sample Request',
     examples: [
-      { name: 'One seat available', steps: [['Student request', 'Book the afternoon exam'], ['Capacity check', '11 of 12 seats booked'], ['Registration record', 'Booking confirmed · 12 of 12 seats']] },
-      { name: 'Session full', steps: [['Student request', 'Book the afternoon exam'], ['Capacity check', '12 of 12 seats booked'], ['Registration record', 'Session full · no new booking']] },
-      { name: 'Already registered', steps: [['Student request', 'Book the afternoon exam'], ['Existing booking', 'Active registration found'], ['Registration record', 'Existing booking retained']] },
+      { name: 'One seat available', steps: [['Student Request', 'Book the afternoon exam'], ['Capacity Check', '11 of 12 seats booked'], ['Registration Record', 'Booking confirmed · 12 of 12 seats']] },
+      { name: 'Session full', steps: [['Student Request', 'Book the afternoon exam'], ['Capacity Check', '12 of 12 seats booked'], ['Registration Record', 'Session full · no new booking']] },
+      { name: 'Already registered', steps: [['Student Request', 'Book the afternoon exam'], ['Existing Booking', 'Active registration found'], ['Registration Record', 'Existing booking retained']] },
     ],
   },
   minecraft: {
@@ -39,13 +39,13 @@ const records = {
     decision: 'The Archer change scales hit damage with distance. This example isolates that contribution from the server’s other mechanics.',
     limit: 'This local range comparison covers the documented Archer distance bands. It omits the rest of the multiplayer combat system.',
     layers: [
-      ['Player action', 'An Archer lands a ranged hit at a given distance.'],
-      ['Archer rules', 'The contribution assigns different hit outcomes to the documented distance bands.'],
-      ['Hit outcome', 'Damage increases through the first three bands. The 35+ block band has a headshot outcome.'],
+      ['Player Action', 'An Archer lands a ranged hit at a given distance.'],
+      ['Archer Rules', 'The contribution assigns different hit outcomes to the documented distance bands.'],
+      ['Hit Outcome', 'Damage increases through the first three bands. The 35+ block band has a headshot outcome.'],
     ],
-    question: 'Choose shot distance', action: 'Resolve hit',
+    question: 'Choose Shot Distance', action: 'Resolve Hit',
     examples: [[22, '20–25 blocks', '4 hearts'], [27, '25–30 blocks', '6 hearts'], [32, '30–35 blocks', '8 hearts'], [38, '35+ blocks', 'Headshot']].map(([range, band, outcome]) => ({
-      name: range + ' blocks', steps: [['Archer hit', range + ' blocks from target'], ['Distance band', band], ['Hit outcome', outcome]],
+      name: range + ' blocks', steps: [['Archer Hit', range + ' blocks from target'], ['Distance Band', band], ['Hit Outcome', outcome]],
     })),
   },
   slo: {
@@ -54,13 +54,13 @@ const records = {
     decision: 'Associate catalog entries with types, interests, majors, and official sources so a match can be explained and checked.',
     limit: 'This example filters three catalog records. Schedules, openings, and participation details depend on the official source.',
     layers: [
-      ['Source catalog', 'Records contain an opportunity name, type, topic tags, and a link to a campus source.'],
-      ['Interest filter', 'The example matches the selected interest against tags on three actual catalog entries.'],
+      ['Source Catalog', 'Records contain an opportunity name, type, topic tags, and a link to a campus source.'],
+      ['Interest Filter', 'The example matches the selected interest against tags on three actual catalog entries.'],
       ['Matches', 'Matching records retain their names and source context for a student to explore.'],
     ],
-    question: 'Filter the sample catalog', action: 'Apply interest',
+    question: 'Filter The Sample Catalog', action: 'Apply Interest',
     examples: [['Hardware', 'Cal Poly Robotics Club · Engineering Summer Research'], ['Cybersecurity', 'CP Security Education Club'], ['Research', 'Engineering Summer Research']].map(([tag, matches]) => ({
-      name: tag, steps: [['Sample catalog', 'Robotics Club · Engineering Summer Research · Security Education Club'], ['Interest tag', tag], ['Matching records', matches]],
+      name: tag, steps: [['Sample Catalog', 'Robotics Club · Engineering Summer Research · Security Education Club'], ['Interest Tag', tag], ['Matching Records', matches]],
     })),
   },
   rewind: {
@@ -69,14 +69,14 @@ const records = {
     decision: 'The proposed SDK redacts sensitive input before a timeline is stored or sent for analysis. The planned analysis and reproduction steps consume that sanitized timeline.',
     limit: 'Rewind is in development. This example uses fictional events and a prewritten test illustration. It captures no visitor activity and calls no external model.',
     layers: [
-      ['Browser events', 'The planned SDK captures interactions and errors leading up to a failure.'],
-      ['Privacy filter', 'Sensitive input is removed before downstream storage or transmission.'],
-      ['Test draft', 'The design uses Gemini to draft a Playwright reproduction from a sanitized timeline for a controlled environment.'],
+      ['Browser Events', 'The planned SDK captures interactions and errors leading up to a failure.'],
+      ['Privacy Filter', 'Sensitive input is removed before downstream storage or transmission.'],
+      ['Test Draft', 'The design uses Gemini to draft a Playwright reproduction from a sanitized timeline for a controlled environment.'],
     ],
-    question: 'Choose a sample failure', action: 'Trace sample failure',
+    question: 'Choose A Sample Failure', action: 'Trace Sample Failure',
     examples: [
-      { name: 'Form submission', steps: [['Fixture events', 'Fill email field → submit → form error'], ['Sanitized timeline', 'Email value [redacted] → submit → form error'], ['Illustrative test', 'fill(email, fixture) → click(Submit) → check error']] },
-      { name: 'Settings save', steps: [['Fixture events', 'Edit profile name → save → error'], ['Sanitized timeline', 'Profile value [redacted] → save → error'], ['Illustrative test', 'fill(name, fixture) → click(Save) → check error']] },
+      { name: 'Form submission', steps: [['Fixture Events', 'Fill email field → submit → form error'], ['Sanitized Timeline', 'Email value [redacted] → submit → form error'], ['Illustrative Test', 'fill(email, fixture) → click(Submit) → check error']] },
+      { name: 'Settings save', steps: [['Fixture Events', 'Edit profile name → save → error'], ['Sanitized Timeline', 'Profile value [redacted] → save → error'], ['Illustrative Test', 'fill(name, fixture) → click(Save) → check error']] },
     ],
   },
   redis: {
@@ -85,14 +85,14 @@ const records = {
     decision: 'A threaded TCP service accepts commands from multiple clients and persists data in JSON. This example varies the order of SET and GET on an initially empty key.',
     limit: 'The examples illustrate two possible orders. They use local state and make no guarantee about lock behavior or production throughput.',
     layers: [
-      ['TCP clients', 'Two clients submit commands that refer to the same key.'],
-      ['Command service', 'The server supports PING, SET, GET, and DEL. Multiple clients can connect through threads.'],
-      ['Shared data', 'The current value depends on request order. The project also supports JSON-based persistence.'],
+      ['TCP Clients', 'Two clients submit commands that refer to the same key.'],
+      ['Command Service', 'The server supports PING, SET, GET, and DEL. Multiple clients can connect through threads.'],
+      ['Shared Data', 'The current value depends on request order. The project also supports JSON-based persistence.'],
     ],
-    question: 'Choose request order', action: 'Run requests',
+    question: 'Choose Request Order', action: 'Run Requests',
     examples: [
-      { name: 'SET then GET', steps: [['Clients A and B', 'A: SET score 7 · B: GET score'], ['Service order', 'SET score 7 → GET score'], ['Client B reads', '7']] },
-      { name: 'GET then SET', steps: [['Clients A and B', 'A: SET score 7 · B: GET score'], ['Service order', 'GET score → SET score 7'], ['Client B reads', 'No value · the write follows the read']] },
+      { name: 'SET then GET', steps: [['Clients A And B', 'A: SET score 7 · B: GET score'], ['Service Order', 'SET score 7 → GET score'], ['Client B Reads', '7']] },
+      { name: 'GET then SET', steps: [['Clients A And B', 'A: SET score 7 · B: GET score'], ['Service Order', 'GET score → SET score 7'], ['Client B Reads', 'No value · the write follows the read']] },
     ],
   },
 }
