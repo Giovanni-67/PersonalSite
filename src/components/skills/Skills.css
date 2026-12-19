@@ -1,0 +1,156 @@
+.skill-section {
+  --skill-fine: color-mix(in srgb, var(--ink) 23%, var(--bone));
+  --skill-soft: color-mix(in srgb, var(--ink) 75%, var(--bone));
+  background: var(--bone);
+  color: var(--ink);
+  padding: clamp(6.5rem, 11vw, 11rem) 0 clamp(4.5rem, 8vw, 8rem);
+}
+.skill-section__inner,
+.liquid-contact__inner {
+  width: min(88%, 1360px);
+  margin-inline: auto;
+}
+.skill-section__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(2.1rem, 4.3vw, 4.2rem);
+}
+.skill-section__header h2 {
+  margin: 0;
+  font: 500 clamp(3.7rem, 7.5vw, 7.6rem) / 0.94 var(--sans, sans-serif);
+  letter-spacing: -0.073em;
+}
+.skill-views {
+  display: flex;
+  gap: 1.35rem;
+}
+.skill-section button,
+.skill-section select {
+  font: inherit;
+  color: inherit;
+}
+.skill-views > button,
+.skill-detail button {
+  background: transparent;
+  border: 0;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+.skill-views > button {
+  min-height: 44px;
+  border-bottom: 2px solid transparent;
+  color: var(--skill-soft);
+}
+.skill-views > button[aria-pressed='true'] {
+  border-bottom-color: currentColor;
+  color: var(--ink);
+}
+.skill-inventory__row {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) 2.8fr;
+  gap: clamp(1.5rem, 4vw, 5rem);
+  padding-block: 1.3rem;
+  border-top: 1px solid var(--skill-fine);
+}
+.skill-inventory__row h3 {
+  font-size: 0.97rem;
+  font-weight: 550;
+  margin: 0.12rem 0 0;
+}
+.skill-inventory__row p {
+  color: var(--skill-soft);
+  margin: 0;
+  line-height: 1.58;
+}
+.skill-section :is(button, select):focus-visible,
+.liquid-contact a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.skill-section__header,
+.skill-views,
+.mark-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.skill-views {
+  gap: 0.5rem 1rem;
+}
+.skill-views .skill-chooser {
+  width: 20rem;
+  max-width: 100%;
+}
+.gravity-stage {
+  display: grid;
+  position: relative;
+  min-width: 0;
+}
+.skill-inventory {
+  min-width: 0;
+}
+.mark-list {
+  gap: 0.65rem 1.35rem;
+}
+.mark-list button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.mark-list img {
+  width: 2rem;
+  height: 2rem;
+  background: #fafafa;
+  border-radius: 24%;
+  padding: 4px;
+}
+.skill-section output {
+  display: block;
+  text-align: center;
+  min-height: 1.6em;
+  margin: 1rem 0 0;
+}
+.cord-window,
+.departures {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.departures {
+  z-index: 2;
+}
+[data-phase='hang'] .cord-window {
+  pointer-events: auto;
+}
+@media (max-width: 720px) {
+  .skill-section__inner,
+  .liquid-contact__inner {
+    width: calc(100% - 2.5rem);
+  }
+  .skill-views,
+  .skill-views .skill-chooser {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+  .skill-inventory__row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+    padding-block: 1rem;
+  }
+  .mark-list {
+    gap: 0.25rem 0.65rem;
+    font-size: 0.94rem;
+  }
+  .mark-list img {
+    width: 1.65rem;
+    height: 1.65rem;
+  }
+}

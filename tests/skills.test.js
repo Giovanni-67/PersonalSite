@@ -4,11 +4,11 @@ import { skills } from '../src/data/portfolio.js'
 
 test('skills use topic groups rather than implied proficiency tiers', () => {
   assert.deepEqual(skills.map(group => group.label), [
-    'Programming & web languages', 'Frameworks & data',
-    'Tools & platforms', 'Areas of interest', 'Spoken languages',
+    'Programming & Web Languages', 'Frameworks & Data',
+    'Tools & Platforms', 'Areas Of Interest', 'Spoken languages',
   ])
   assert.doesNotMatch(JSON.stringify(skills), /concepts explored|currently expanding|binary trees|TCP sockets|multithreading|race conditions/i)
-  const interests = skills.find(group => group.label === 'Areas of interest').items
+  const interests = skills.find(group => group.label === 'Areas Of Interest').items
   for (const area of ['Frontend development', 'UI design and interaction', 'Backend development']) {
     assert.ok(interests.includes(area), area)
   }
@@ -16,7 +16,7 @@ test('skills use topic groups rather than implied proficiency tiers', () => {
 
 test('bilingual fluency is separate from programming languages', () => {
   assert.deepEqual(skills.find(group => group.label === 'Spoken languages').items, ['English (native/bilingual)', 'Mandarin (native/bilingual)'])
-  assert.deepEqual(skills.find(group => group.label === 'Programming & web languages').items, ['Java', 'Python', 'C++', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS'])
+  assert.deepEqual(skills.find(group => group.label === 'Programming & Web Languages').items, ['Java', 'Python', 'C++', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS'])
 })
 
 test('skill groups have unique labels and nonempty, unique items', () => {
