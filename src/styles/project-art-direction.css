@@ -1,0 +1,10 @@
+
+.gallery-grid{gap:clamp(48px,6vw,110px) 2.5vw}
+.gallery-media{aspect-ratio:1.5;overflow:hidden;border-radius:12px;background:var(--bone-deep)}
+.gallery-media>img,.bending-image{border-radius:0}
+.gallery-open{right:20px;bottom:20px;border-radius:50%;width:58px;height:58px;padding:0;display:grid;place-items:center;background:var(--bone);color:var(--ink);font-size:0;transition:transform .3s,background .3s}
+.gallery-open::after{content:'↗';font-size:28px;font-family:Arial,sans-serif}
+.gallery-media:is(:hover,:focus-visible) .gallery-open{transform:rotate(45deg);background:var(--jade-light)}
+.gallery-stack{margin-top:14px}
+@media(max-width:560px){.gallery-media{aspect-ratio:1.22}.gallery-open{width:48px;height:48px;right:14px;bottom:14px}}
+@media(prefers-reduced-motion:reduce){.gallery-open{transition:none}}

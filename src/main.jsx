@@ -1,10 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
-import './glass-utilities.css'
-import './styles.css'
-import './liquid-preview.css'
-import './experimental.css'
+import './styles/glass-utilities.css'
+import './styles/styles.css'
+import './styles/liquid-preview.css'
+import './styles/experimental.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -12,22 +12,23 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
-import './visual-foundation.css'
+import './styles/visual-foundation.css'
 
-import './project-art-direction.css'
+import './styles/project-art-direction.css'
 
-import './hero-interaction.css'
+import './styles/hero-interaction.css'
 
-import './coordinated-themes.css'
+import './styles/coordinated-themes.css'
 
-import './fullscreen-project-views.css'
+import './styles/fullscreen-project-views.css'
 
-import './landscape.css'
+import './styles/landscape.css'
 
-import './mobile-refinements.css'
+import './styles/mobile-refinements.css'
 
-import './glass-integration.css'
+import './styles/glass-integration.css'
 
-import './contact-details.css'
+import './styles/contact-details.css'
 
-import './readability.css'
+import './styles/readability.css'
+import './styles/ink.css'

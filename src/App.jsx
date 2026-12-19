@@ -1,14 +1,14 @@
-import ContourBackground from './components/ContourBackground'
-import AboutReveal from './components/AboutReveal'
-import ContactLinks from './components/ContactLinks'
-import Experience from './components/Experience'
-import Education from './components/Education'
-import Skills from './components/Skills'
-import SpokenLanguages from './components/SpokenLanguages'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import Reveal from './components/Reveal'
-import ProjectRail from './components/ProjectRail'
+import { Lake, InkWash } from './components/effects/InkScenes'
+import AboutReveal from './components/about/AboutReveal'
+import ContactLinks from './components/contact/ContactLinks'
+import Experience from './components/experience/Experience'
+import Education from './components/education/Education'
+import Skills from './components/skills/Skills'
+import SpokenLanguages from './components/about/SpokenLanguages'
+import Navbar from './components/navigation/Navbar'
+import Hero from './components/hero/Hero'
+import Reveal from './components/effects/Reveal'
+import ProjectRail from './components/projects/ProjectRail'
 import { projects } from './data/portfolio'
 import { useLayoutEffect } from 'react'
 
@@ -22,7 +22,7 @@ function SectionHeading({ id }) {
 export default function App() {
 
   useLayoutEffect(() => {
-    const target = document.getElementById(window.location.hash.slice(1))
+    const target = document.getElementById(location.hash.startsWith('#project/') ? 'work' : location.hash.slice(1))
     if (!target) return
     const align = () => target.scrollIntoView({ behavior: 'instant' })
     align()
@@ -40,11 +40,27 @@ export default function App() {
   return <>
     <a className="skip-link" href="#work">Skip to selected work</a>
     <Navbar />
+    {/* Balance the amber paper in the river painting while retaining local pigment. */}
+    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+      <filter id="paper-balance" colorInterpolationFilters="sRGB">
+        <feComponentTransfer>
+          <feFuncR type="linear" slope="1.04" />
+          <feFuncG type="linear" slope="1.15" />
+          <feFuncB type="linear" slope="1.34" />
+        </feComponentTransfer>
+      </filter>
+      <filter id="river-pigment" colorInterpolationFilters="sRGB">
+        <feColorMatrix values="1.38 -.55 0 0 .015
+                               -.08 1.08 0 0 .015
+                               0 -.19 1.45 0 .025
+                               0 0 0 1 0" />
+      </filter>
+    </svg>
     <main>
-      <ContourBackground />
       <div className="cinematic-intro">
         <Hero />
         <AboutReveal>
+          <InkWash />
           <div className="container about-layout">
             <div><SectionHeading id="about" /><div className="about-copy" id="about-title">
               <Reveal><p>I’m Giovanni Peila, a Computer Science student at Cal Poly San Luis Obispo with interests in software engineering, artificial intelligence and machine learning, and system design.</p></Reveal>
@@ -58,8 +74,18 @@ export default function App() {
       <ProjectRail projects={projects} />
       <Experience />
       <Education />
-      <Skills />
-      <section id="contact" className="section section--contact" aria-labelledby="contact-title"><div className="container"><Reveal className="contact-surface"><h2 id="contact-title">Let’s connect</h2><ContactLinks /></Reveal></div></section>
+      <div className="lake-world">
+        <Skills />
+        <section id="contact" className="section section--contact" aria-labelledby="contact-title">
+          <Lake />
+          <div className="container">
+            <Reveal className="contact-surface">
+              <h2 id="contact-title">Let’s Connect</h2>
+              <ContactLinks />
+            </Reveal>
+          </div>
+        </section>
+      </div>
     </main>
   </>
 }
