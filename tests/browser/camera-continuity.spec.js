@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test'
 
 test('live opening has no poster perspective swap',async({page})=>{
  await page.setViewportSize({width:2400,height:1200})
- await page.route('**/pagoda.glb',async route=>{await new Promise(resolve=>setTimeout(resolve,1800));await route.continue()})
+ await page.route('**/courtyard-sky.hdr',async route=>{await new Promise(resolve=>setTimeout(resolve,1800));await route.continue()})
  await page.goto('/')
  await expect(page.locator('.cinematic-video .courtyard-poster')).toHaveCount(0)
  const canvas=page.locator('.cinematic-video .terrain-view')
@@ -21,7 +21,8 @@ test('camera remains fixed from wind-up through strike in both framings',async({
   await page.goto('/?hero=webgl')
   await page.waitForFunction(()=>document.querySelector('#top')?.dataset.captureReady==='true',null,{timeout:30000})
   const cameras=[]
-  for(const seconds of [14,15,16,16.3333333333]){
+  // The extended walk shifts the fixed-camera portion two seconds later.
+  for(const seconds of [16,17,18,18.3333333333]){
    await page.evaluate(seconds=>document.querySelector('#top').dispatchEvent(new CustomEvent('cinematic-capture',{detail:{seconds}})),seconds)
    await page.waitForFunction(seconds=>document.querySelector('#top').dataset.captured===seconds.toFixed(6),seconds)
    cameras.push(JSON.parse(await page.locator('#top').getAttribute('data-camera')))
