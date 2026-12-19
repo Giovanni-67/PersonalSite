@@ -1,3 +1,4 @@
+import { navigate } from './controls'
 import { test, expect } from '@playwright/test'
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650 }, { width: 375, height: 812 }]) {
@@ -5,12 +6,11 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650
     await page.setViewportSize(viewport)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
-    await page.goto('/')
+    await page.goto('/#about')
     await page.evaluate(() => document.fonts.ready)
     for (const id of ['about', 'experience', 'education', 'skills']) {
       const section = page.locator(`#${id}`)
-      if (viewport.width < 900) await page.getByRole('button', { name: 'Open navigation' }).click()
-      await page.getByRole('link', { name: id[0].toUpperCase() + id.slice(1), exact: true }).click()
+      await navigate(page, id[0].toUpperCase() + id.slice(1))
       await expect(page).toHaveURL(new RegExp(`#${id}$`))
       await expect.poll(() => section.evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
       const sectionBox = await section.boundingBox()
@@ -34,19 +34,29 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650
       const sectionBottom = document.getElementById('education').getBoundingClientRect().bottom
       return sectionBottom - element.getBoundingClientRect().bottom
     })).toBeGreaterThan(0)
-    expect(await page.locator('#contact').evaluate(element => getComputedStyle(element).minHeight)).toBe('0px')
+    const contact = page.locator('#contact')
+    await navigate(page, 'Contact')
+    await expect(contact).toBeInViewport()
+    expect((await contact.boundingBox()).height).toBeGreaterThanOrEqual(viewport.height * 0.96 - 1)
+    const contentBounds = await contact.locator('h2, a, button').evaluateAll(elements =>
+      elements.map(el => el.getBoundingClientRect()).map(({left, right}) => ({ left, right })))
+    expect(contentBounds.length).toBeGreaterThan(1)
+    for (const { left, right } of contentBounds) {
+      expect(left).toBeGreaterThanOrEqual(0)
+      expect(right).toBeLessThanOrEqual(viewport.width)
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     expect(errors).toEqual([])
   })
 }
 
-test('the courtyard pins during exploration and releases after About', async ({ page }) => {
+test('the courtyard holds the intro and releases its renderer on navigation', async ({ page }) => {
   await page.goto('/')
-  const courtyard = page.locator('.landscape.courtyard')
+  await expect(page.locator('.terrain-view')).toBeVisible()
   await page.mouse.wheel(0, 240)
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200)
-  await expect.poll(() => courtyard.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(1)
-  await page.locator('#work').evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-  await expect(courtyard).not.toBeInViewport()
-  await expect(page.getByRole('heading', {name: 'Projects', exact: true})).toBeInViewport()
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await page.getByRole('link',{name:'Skip to selected work'}).press('Enter')
+  await expect(page.locator('.terrain-view')).toHaveCount(0)
+  await expect(page.locator('#work-title')).toBeInViewport()
 })

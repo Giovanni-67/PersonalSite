@@ -1,3 +1,4 @@
+import { chooseProject } from './controls'
 import { test, expect } from '@playwright/test'
 
 test('courtyard loads without rendering errors and all projects expand and return focus', async ({ page }) => {
@@ -7,19 +8,18 @@ test('courtyard loads without rendering errors and all projects expand and retur
   await page.goto('/')
   await expect(page.locator('.site-loader')).toBeHidden()
   await expect(page.locator('.terrain-view')).toBeVisible()
-  await page.getByRole('link', {name:'Work', exact:true}).click()
-  const wall = page.getByRole('group', {name:'Project photographs'})
+  await page.getByRole('link', {name:'Skip to selected work'}).press('Enter')
+  const wall = page.getByRole('group', {name:'Project scrolls'})
   await expect(wall).toBeInViewport()
-  const chooser = page.getByLabel('Select a project')
-  for (const title of await chooser.locator('option').allTextContents()) {
-    await chooser.selectOption({label:title})
+  for (let index = 0; index < 6; index++) {
+    const title = await chooseProject(page, index)
     await expect(page.locator('#work h3')).toHaveText(title)
-    const button = page.getByRole('link', {name:'Explore project'})
+    const button = page.getByRole('link', {name:'Click To See More'})
     await button.click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
     await expect(dialog.locator('li').first()).toBeVisible()
-    await expect(dialog.getByRole('button', { name: 'Back to projects' })).toBeFocused()
+    await expect(dialog.getByRole('button', { name: 'Back To Projects' })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
     await expect(button).toBeFocused()
@@ -34,14 +34,14 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 900, height: 700 }
     await page.goto('/')
     await expect(page.locator('.site-loader')).toBeHidden()
     await expect(page.getByText('The tools I work with, the directions that interest me, and the languages I speak.')).toHaveCount(0)
-    const button = page.getByRole('group', {name:'Project photographs'})
+    const button = page.getByRole('group', {name:'Project scrolls'})
     for (const key of ['Home', 'End']) {
       await button.press(key)
       await button.scrollIntoViewIfNeeded(); await button.focus(); await button.press('Enter')
       const dialog = page.getByRole('dialog')
       await expect(dialog).toBeVisible()
       expect(await dialog.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-      await dialog.getByRole('button', { name: 'Back to projects' }).click()
+      await dialog.getByRole('button', { name: 'Back To Projects' }).click()
       await expect(dialog).toHaveCount(0)
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)

@@ -5,7 +5,7 @@ test(`rear layers stay selectable after selection ${width} ${reducedMotion}`, as
   await page.setViewportSize({width, height: 900})
   await page.emulateMedia({ reducedMotion })
   await page.goto('/#project/newton')
-  await expect(page.getByRole('button', { name: '3D view', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: '3D View', exact: true })).toHaveAttribute('aria-pressed', 'true')
   const plates = page.locator('.architecture-plate')
   for (const plate of await plates.all()) {
     const facing = await plate.evaluate(element => {
@@ -36,7 +36,7 @@ test(`rear layers stay selectable after selection ${width} ${reducedMotion}`, as
       return Math.abs(m.m43 - 38)
     })).toBeLessThan(.1)
   }
-  await page.getByRole('button', { name: 'Reset view', exact: true }).click()
+  await page.getByRole('button', { name: 'Reset View', exact: true }).click()
   await expect(page.locator('.architecture-plate[data-focused="true"]')).toHaveCount(0)
   await page.getByRole('slider', { name: 'Layer separation' }).fill('50')
   await expect(page.getByRole('slider', { name: 'Layer separation' })).toHaveValue('50')

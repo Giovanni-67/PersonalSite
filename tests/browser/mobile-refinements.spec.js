@@ -40,15 +40,17 @@ test('mobile uses plain theme controls, readable headings and reliable native sw
 test('mobile loader covers video readiness until courtyard textures are ready',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  const page=await context.newPage()
- let release
+ let release, intercepted = false
  const hold=new Promise(resolve=>release=resolve)
- await page.route('**/courtyard-sky.hdr',async route=>{await hold;await route.continue()})
+ await page.route('**/courtyard-sky.hdr',async route=>{intercepted=true;await hold;await route.continue()})
  await page.goto('/')
  const hero=page.locator('.cinematic-video'),loader=page.locator('.courtyard-loading')
- await expect(hero).toHaveAttribute('data-scene-ready','true',{timeout:30000})
+ await expect.poll(()=>intercepted,{timeout:30000}).toBe(true)
+ await expect(hero).not.toHaveAttribute('data-scene-ready','true')
  await expect(loader).toBeVisible()
  await expect(hero).not.toHaveAttribute('data-court-ready')
  release()
+ await expect(hero).toHaveAttribute('data-scene-ready','true',{timeout:30000})
  await expect(hero).toHaveAttribute('data-court-ready','true',{timeout:30000})
  await expect(loader).toBeHidden()
  await expect(hero).toHaveAttribute('data-state','resting',{timeout:30000})
