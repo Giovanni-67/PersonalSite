@@ -893,7 +893,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           const aged = now - page.at > 120
           const carried = rides && page.scrolled
           page.scrolled = false
-          const again = !!page.ctx && (page.stale || (key !== page.key && !rides) || (!moving && aged && !carried))
+          // A stationary trigger can still have a new page behind it after a theme switch.
+          const again = !!page.ctx && (recoloured || page.stale || (key !== page.key && !rides) || (!moving && aged && !carried))
           clearTimeout(page.timer)
           page.timer = 0
           if (carried && aged && !again && !moving) {
@@ -998,6 +999,15 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     cover = TINT
     cardCover = light ? CARD.tint : CARD.darkTint
     cardTint = light ? [1, 1, 1] : CARD.dark
+    // Keep the trigger clear and frost the open surface for legibility.
+    const customTint = getComputedStyle(host).getPropertyValue('--glass-tint').trim()
+    if (customTint) {
+      const [r, g, b] = engine.resolveColor(customTint)
+      tint = cardTint = [r, g, b]
+      cover = 0.06
+      light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5
+      cardCover = light ? 0.38 : 0.64
+    }
     if ('glassFill' in host.dataset) {
       // A control painted in its own CSS background (`data-glass-fill`, as a tinted
       // GlassButtonGroup is): the glass takes that colour whole, and the surface follows it.
