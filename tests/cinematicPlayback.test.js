@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createPlayback, cinematicProgress, CINEMATIC_SECONDS } from '../src/components/cinematicPlayback.js'
+import { createPlayback, cinematicProgress, performanceProgress, CINEMATIC_SECONDS } from '../src/components/hero/cinematicPlayback.js'
 
 test('cinematic waits for readiness, advances only while playing, and resets for replay', () => {
   const playback = createPlayback()
@@ -36,5 +36,16 @@ test('cinematic progress preserves door lead-in and advances the authored ten-se
     assert.ok(progress >= previous)
     assert.ok(progress >= 0 && progress <= 1)
     previous = progress
+  }
+})
+
+test('longer render keeps the door lead-in and full ending', () => {
+  assert.equal(performanceProgress(6.5), 0)
+  assert.ok(performanceProgress(16.5) < .855)
+  assert.equal(performanceProgress(18.5), .855)
+  assert.equal(performanceProgress(CINEMATIC_SECONDS), 1)
+  for (let frame = 1; frame <= 744; frame++) {
+    const t = 6.5 + frame / 60
+    assert.ok(performanceProgress(t) > performanceProgress(t - 1 / 60))
   }
 })

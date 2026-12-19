@@ -10,14 +10,14 @@ fs.mkdirSync(root, {recursive:true})
   for (const theme of quick ? ['dark'] : ['dark','light']) for (const format of quick ? ['desktop'] : ['desktop','portrait']) {
    const label = `${theme}-${format}`, dir = path.join(root,label)
    fs.mkdirSync(dir,{recursive:true})
-   const context = await browser.newContext({viewport:format==='desktop'?{width:1280,height:768}:{width:720,height:1280},deviceScaleFactor:1})
+   const context = await browser.newContext({viewport:format==='desktop'?{width:2560,height:1536}:{width:1080,height:1920},deviceScaleFactor:1})
    await context.addInitScript(theme=>localStorage.setItem('portfolio-theme-choice',theme),theme)
    const page = await context.newPage()
    await page.goto('http://127.0.0.1:4180/?hero=webgl')
    await page.waitForFunction(()=>document.querySelector('#top')?.dataset.captureReady==='true',null,{timeout:90000})
    await page.addStyleTag({content:'*{visibility:hidden!important}.terrain-view{visibility:visible!important;opacity:1!important}.courtyard{opacity:1!important}'})
    const cameras=[]
-   for(const i of quick ? [0,390,450,510,550,570,590] : Array.from({length:625},(_,i)=>i)) {
+   for(const i of quick ? [0,450,540,610,660,690,710] : Array.from({length:745},(_,i)=>i)) {
     const seconds=6.5+i/60
     await page.evaluate(seconds=>document.querySelector('#top').dispatchEvent(new CustomEvent('cinematic-capture',{detail:{seconds}})),seconds)
     await page.waitForFunction(seconds=>document.querySelector('#top').dataset.captured===seconds.toFixed(6),seconds)
@@ -29,7 +29,7 @@ fs.mkdirSync(root, {recursive:true})
    await context.close()
    if(!quick){
     const output=path.resolve(`public/assets/environments/encounter-${label}.mp4`)
-    const result=spawnSync('ffmpeg',['-y','-loglevel','error','-framerate','60','-i',path.join(dir,'%05d.png'),'-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',output],{encoding:'utf8'})
+    const result=spawnSync('ffmpeg',['-y','-loglevel','error','-framerate','60','-i',path.join(dir,'%05d.png'),'-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',output],{encoding:'utf8'})
     if(result.status!==0)throw Error(result.stderr)
     console.log(label,'encoded',fs.statSync(output).size)
    }
