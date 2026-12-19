@@ -1,3 +1,4 @@
+import { mountContours } from './contour-fixture'
 import { test, expect } from '@playwright/test'
 
 test('offscreen scenes and settled contours stop drawing, then wake on input', async ({ page }) => {
@@ -24,13 +25,14 @@ test('offscreen scenes and settled contours stop drawing, then wake on input', a
     }
   })
   await page.goto('/#education')
+  await mountContours(page)
   await expect(page.locator('.site-loader')).toBeHidden()
   await page.locator('#education').scrollIntoViewIfNeeded()
   await page.waitForTimeout(3300)
   await page.evaluate(() => { window.sceneDraws = {} })
   await page.waitForTimeout(600)
   const idle = await page.evaluate(() => window.sceneDraws)
-  for (const name of ['background', 'hero', 'projects']) expect(idle[name] || 0).toBe(0)
+  for (const name of ['background', 'hero', 'projects']) expect(idle[name] || 0, name).toBe(0)
 
   await page.mouse.click(1100, 700)
   await expect.poll(() => page.evaluate(() => window.sceneDraws.background || 0)).toBeGreaterThan(0)
@@ -42,6 +44,7 @@ test('offscreen scenes and settled contours stop drawing, then wake on input', a
   await page.evaluate(() => { location.hash = '#project/newton' })
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
+  await mountContours(page, true)
   await expect(page.locator('.nav-shell--glass')).toHaveCount(0)
   await page.waitForTimeout(400)
   await page.evaluate(() => { window.sceneDraws = {} })
@@ -49,7 +52,7 @@ test('offscreen scenes and settled contours stop drawing, then wake on input', a
   await expect.poll(() => page.evaluate(() => window.sceneDraws.detail || 0)).toBeGreaterThan(0)
   expect(await page.evaluate(() => window.sceneDraws.background || 0)).toBe(0)
   // Exercise the real closing animation and remount of the resting header.
-  await dialog.getByRole('button', { name: 'Back to projects' }).click()
+  await dialog.getByRole('button', { name: 'Back To Projects' }).click()
   await expect(dialog).toHaveCount(0, { timeout: 15000 })
   await expect(page.locator('.nav-shell--glass')).toHaveAttribute('data-glass-ready', '')
   await page.mouse.click(1100, 700)

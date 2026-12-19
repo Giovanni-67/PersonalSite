@@ -1,11 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-async function openNavLink(page, name) {
-  if (await page.getByRole('button', { name: 'Open navigation' }).isVisible()) {
-    await page.getByRole('button', { name: 'Open navigation' }).click()
-  }
-  await page.getByRole('navigation').getByRole('link', { name, exact: true }).click()
-}
+import { navigate as openNavLink } from './controls'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -23,8 +18,7 @@ for (const viewport of [
   test.use({ viewport: { width: viewport.width, height: viewport.height }, reducedMotion: viewport.reducedMotion || 'no-preference' })
   test(`Work lands flush from above and below without reversing at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     for (const origin of ['top', 'about', 'skills', 'contact']) {
-      if (origin === 'top') await page.getByRole('link', { name: 'Giovanni Peila, back to top' }).click()
-      else await openNavLink(page, origin[0].toUpperCase() + origin.slice(1))
+      if (origin !== 'top') await openNavLink(page, origin[0].toUpperCase() + origin.slice(1))
       const source = page.locator(`#${origin}`)
       // Contact can be shorter or taller than the viewport; anchors clamp at the page end.
       await expect.poll(() => source.evaluate(element => {
@@ -33,19 +27,21 @@ for (const viewport of [
       })).toBeLessThan(1)
       const target = await page.locator('#work').evaluate(element => {
         const anchor = element.parentElement.classList.contains('pin-spacer') ? element.parentElement : element
-        return anchor.getBoundingClientRect().top + scrollY
+        return anchor.getBoundingClientRect().top - document.querySelector("#about").getBoundingClientRect().top
       })
-      const before = await page.evaluate(() => scrollY)
+      const before = await page.evaluate(() => -document.querySelector("#about").getBoundingClientRect().top)
       await page.evaluate(() => {
         window.navigationPositions = []
         window.recordNavigation = true
         const sample = () => {
-          window.navigationPositions.push(scrollY)
+          // Measure from About because the intro is removed during the skip.
+          window.navigationPositions.push(-document.querySelector('#about').getBoundingClientRect().top)
           if (window.recordNavigation) requestAnimationFrame(sample)
         }
         requestAnimationFrame(sample)
       })
-      await openNavLink(page, 'Work')
+      if (origin === 'top') await page.getByRole('link',{name:'Skip to selected work'}).press('Enter')
+      else await openNavLink(page, 'Work')
       await expect(page).toHaveURL(/#work$/)
       await expect.poll(() => page.locator('#work').evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
       await expect.poll(() => page.evaluate(target => Math.abs(scrollY - target), target)).toBeLessThan(1)
@@ -56,7 +52,7 @@ for (const viewport of [
       const reversals = samples.slice(1).filter((position, index) => (position - samples[index]) * direction < -2)
       expect(reversals, `No scroll reversals from ${origin}`).toEqual([])
       expect(await page.locator('#work').evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
-      const first = page.getByRole('group', { name: 'Project photographs' })
+      const first = page.getByRole('group', { name: 'Project scrolls' })
       await expect(first).toBeInViewport()
       expect((await first.boundingBox()).x).toBeGreaterThanOrEqual(-1)
     }
@@ -64,32 +60,24 @@ for (const viewport of [
   })
 }
 
-test('hero has no active glass item after returning from About', async ({ page }) => {
+test('the intro starts without a selection and returning to About keeps one selection', async ({ page }) => {
   const nav = page.getByRole('navigation')
-  const about = nav.getByRole('link', { name: 'About', exact: true })
-  await page.mouse.move(800, 400)
-  await expect(nav.locator('.is-active')).toHaveCount(0)
+  const about = nav.getByRole('radio', { name: 'About', exact: true })
+  await expect(nav).toBeHidden()
+  await page.getByRole('link', { name: 'Skip to selected work' }).press('Enter')
   for (const method of ['brand', 'wheel']) {
-    await about.click()
-    await expect(about).toHaveClass('is-active')
-    await expect.poll(() => page.locator('#about').evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
-    await page.mouse.move(800, 400)
+    const work = nav.getByRole('radio', { name: 'Work', exact: true })
+    await work.click()
+    await expect(work).toBeChecked()
     if (method === 'brand') await page.getByRole('link', { name: 'Giovanni Peila, back to top' }).click()
-    else await page.mouse.wheel(0, -await page.evaluate(() => scrollY))
+    else await page.mouse.wheel(0, -50000)
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
-    await expect(nav.locator('.is-active')).toHaveCount(0)
-    await expect(nav.locator('.nav-item--highlighted')).toHaveCount(0)
+    await expect(about).toBeChecked()
+    await work.hover()
+    await work.focus()
+    await expect(about).toBeChecked()
+    await expect(nav.locator('[data-glass-highlight]')).toHaveCount(1)
   }
-  // Intentional hover is still allowed on the hero, without marking a section active.
-  await about.hover()
-  await expect(about.locator('..')).toHaveClass(/nav-item--highlighted/)
-  await expect(about).not.toHaveClass('is-active')
-  await page.mouse.move(800, 400)
-  await expect(nav.locator('.nav-item--highlighted')).toHaveCount(0)
-  await about.focus()
-  await expect(about.locator('..')).toHaveClass(/nav-item--highlighted/)
-  await page.getByRole('link', { name: 'Giovanni Peila, back to top' }).focus()
-  await expect(nav.locator('.nav-item--highlighted')).toHaveCount(0)
 })
 
 test('keyboard skip link and repeated Work navigation return to the gallery', async ({page}) => {
@@ -99,6 +87,6 @@ test('keyboard skip link and repeated Work navigation return to the gallery', as
   await skip.press('Enter')
   await expect(work).toBeFocused()
   await page.locator('#contact').scrollIntoViewIfNeeded()
-  await page.getByRole('link',{name:'Work',exact:true}).press('Enter')
+  await page.getByRole('radio',{name:'Work',exact:true}).press('Space')
   await expect.poll(()=>work.evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThan(1)
 })

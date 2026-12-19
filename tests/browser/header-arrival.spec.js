@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-test('header waits for About, drops in, and hides again at the hero',async({page})=>{
+test('header waits for About, drops in, and stays available after the intro',async({page})=>{
  await page.goto('/')
  const header=page.locator('.site-header')
  await expect(header).toHaveAttribute('data-revealed','false')
@@ -11,14 +11,15 @@ test('header waits for About, drops in, and hides again at the hero',async({page
  await expect(header).not.toHaveAttribute('inert','')
  await page.screenshot({path:'.local/cinematic-performance/header-about.png'})
  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}))
- await expect(header).toHaveAttribute('data-revealed','false')
- await expect(header).toHaveCSS('visibility','hidden')
+ await expect(page.locator('.terrain-view')).toHaveCount(0)
+ await expect(page.locator('#about')).toBeInViewport()
+ await expect(header).toHaveAttribute('data-revealed','true')
 })
 test('direct mobile About opens with navigation available',async({page})=>{
  await page.setViewportSize({width:390,height:640})
  await page.emulateMedia({reducedMotion:'reduce'})
  await page.goto('/#about')
  await expect(page.locator('.site-header')).toHaveAttribute('data-revealed','true')
- await page.getByRole('button',{name:'Open navigation'}).click()
- await expect(page.getByRole('navigation')).toBeVisible()
+ await page.getByRole('combobox',{name:'Navigate to section'}).click()
+ await expect(page.getByRole('listbox')).toBeVisible()
 })

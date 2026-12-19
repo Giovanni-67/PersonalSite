@@ -41,7 +41,7 @@ for(const width of [1440,1024,390,320])for(const theme of ['light','dark'])test(
  await next.scrollIntoViewIfNeeded();await next.hover()
  const icon=next.locator('svg')
  await expect(icon).toBeVisible()
- expect(await icon.evaluate(el=>({color:getComputedStyle(el).color,opacity:getComputedStyle(el).opacity}))).toEqual({color:opposite==='dark'?'rgb(239, 239, 236)':'rgb(25, 25, 27)',opacity:'1'})
+ expect(await icon.evaluate(el=>({color:getComputedStyle(el).color,opacity:getComputedStyle(el).opacity}))).toEqual({color:opposite==='dark'?'rgb(234, 232, 227)':'rgb(36, 43, 44)',opacity:'1'})
  await page.screenshot({path:`.local/glass-corrected-tested-${width}-${theme}.png`})
  await next.click();await expect(page.locator('.work-selected h3')).toHaveText('Exam Registration System')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)

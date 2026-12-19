@@ -118,7 +118,17 @@ export default function ContourBackground({ detail = false }) {
     canvas.addEventListener('webglcontextrestored', initialize, options)
     const theme = new MutationObserver(schedule)
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-    const overlays = new MutationObserver(schedule)
+    // Unrelated DOM updates should not wake an idle renderer.
+    const isCovered = () => detail
+      ? surface.hasAttribute('data-crumpling')
+      : Boolean(document.querySelector('.project-dialog[open]'))
+    let covered = isCovered()
+    const overlays = new MutationObserver(() => {
+      const next = isCovered()
+      if (next === covered) return
+      covered = next
+      schedule()
+    })
     overlays.observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:['open','data-crumpling']})
     if (about) theme.observe(about, { attributes: true, attributeFilter: ['data-emerging'] })
     initialize()

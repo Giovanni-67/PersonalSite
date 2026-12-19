@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { environmentUrl } from './environmentUrl'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import CinematicHero from './CinematicHero'
@@ -68,8 +69,18 @@ export default function Hero() {
       const top = about.getBoundingClientRect().top
       if (top <= 0) finish(-top)
     }
+    const skip = document.querySelector('.skip-link[href="#work"]')
+    function skipIntro(event) {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+      // Let the native anchor position and focus Work in its final layout.
+      flushSync(() => setComplete(true))
+    }
+    skip?.addEventListener('click', skipIntro)
     window.addEventListener('scroll', checkPosition, { passive: true })
-    return () => window.removeEventListener('scroll', checkPosition)
+    return () => {
+      skip?.removeEventListener('click', skipIntro)
+      window.removeEventListener('scroll', checkPosition)
+    }
   }, [complete])
 
   // Retire the entire renderer, preserving the page heading and the top anchor.
