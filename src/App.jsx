@@ -13,6 +13,31 @@ import { projects } from './data/portfolio'
 import { useLayoutEffect } from 'react'
 
 
+// Keep anchors and layout available even while distant paintings are deferred.
+function useSectionArt() {
+  useLayoutEffect(() => {
+    const sections = document.querySelectorAll('#work, #experience, #education, #skills')
+    if (!window.IntersectionObserver) {
+      sections.forEach(section => section.setAttribute('data-art-ready', ''))
+      return
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.setAttribute('data-art-ready', '')
+        observer.unobserve(entry.target)
+      }
+    }, { rootMargin: '560px 0px' })
+    for (const section of sections) {
+      observer.observe(section)
+    }
+    return () => {
+      observer.disconnect()
+      sections.forEach(section => section.removeAttribute('data-art-ready'))
+    }
+  }, [])
+}
+
 const headers = { about: 'About', experience: 'Experience / Leadership', education: 'Education', skills: 'Skills' }
 
 function SectionHeading({ id }) {
@@ -20,6 +45,7 @@ function SectionHeading({ id }) {
 }
 
 export default function App() {
+  useSectionArt()
 
   useLayoutEffect(() => {
     const target = document.getElementById(location.hash.startsWith('#project/') ? 'work' : location.hash.slice(1))

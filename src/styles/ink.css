@@ -892,3 +892,12 @@
     min-width: calc(var(--count) * 106px);
   }
 }
+
+/* Suppress only the offscreen paintings, including the inline scroll fallback. */
+#work:not([data-art-ready])::before,
+#work:not([data-art-ready]) .work-poster,
+#experience:not([data-art-ready]) .river::before,
+#education:not([data-art-ready])::before,
+#skills:not([data-art-ready])::before {
+  background-image: none !important;
+}
