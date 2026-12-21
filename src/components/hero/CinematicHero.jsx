@@ -3,13 +3,16 @@ import { useEffect, useRef } from 'react'
 import { mountName } from './courtyardName'
 import { performanceProgress } from './cinematicPlayback'
 
-// The live opening hands off to a 60 fps recording of the encounter.
+// The live opening hands off to a recording of the encounter.
 export default function CinematicHero({ onComplete }) {
   const host = useRef(null), surface = useRef(null), name = useRef(null), video = useRef(null)
   useEffect(() => {
     const root = host.current, film = video.current
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const portrait = matchMedia('(max-aspect-ratio: 4/5)')
+    // Keep the same framing and timing on constrained connections.
+    const connection = navigator.connection
+    const limited = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
     const events = new AbortController(), options = { signal: events.signal }
     const stopName = mountName(name.current, surface.current)
     let state = 'intro', frame = 0, timeout = 0, restedAt = Infinity
@@ -28,7 +31,7 @@ export default function CinematicHero({ onComplete }) {
     }
     function selectSource() {
       const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
-      const next = environmentUrl(`encounter-${theme}-${portrait.matches ? 'portrait' : 'desktop'}.mp4?v=ink-court-16`)
+      const next = environmentUrl(`encounter-${theme}-${portrait.matches ? 'portrait' : 'desktop'}${limited ? '-lite' : ''}.mp4?v=ink-court-16`)
       if (source === next) return
       switching = active(); resumeTime = switching ? film.currentTime : 0
       source = next; film.src = next; film.load()
@@ -67,16 +70,16 @@ export default function CinematicHero({ onComplete }) {
         if (switching) { film.currentTime = resumeTime; switching = false }
         await film.play()
         if (!active()) { film.pause(); return }
-        clearTimeout(timeout); setState('playing'); cancelAnimationFrame(frame); paint()
-      } catch { if (active()) finish() }
+      } catch { if (active() && !switching) finish() }
     }
     function trigger() {
+      film.preload = 'auto'
       selectSource()
       // A failed preload will not emit a second error when the visitor scrolls.
       if (film.error) { finish(); return }
       setState('loading')
       timeout = setTimeout(() => { if (active()) finish() }, 20000)
-      if (film.readyState >= 3) play()
+      play()
     }
 
     function ownsInput(event) {
@@ -87,10 +90,14 @@ export default function CinematicHero({ onComplete }) {
       if (event.cancelable) event.preventDefault()
       return state === 'resting' && event.timeStamp >= restedAt
     }
-    // Video preload can finish before the live courtyard compiles.
-    // Only the courtyard can dismiss its loading cover.
+    // Resume after buffering or replacing the film mid-playback.
     film.addEventListener('canplay', () => {
-      if (active()) play()
+      if (active() && switching) play()
+    }, options)
+    film.addEventListener('playing', () => {
+      if (state === 'loading') {
+        clearTimeout(timeout); setState('playing'); cancelAnimationFrame(frame); paint()
+      }
     }, options)
     film.addEventListener('waiting', () => {
       if (state === 'playing') { setState('loading'); timeout = setTimeout(() => finish(), 20000) }
@@ -155,14 +162,29 @@ export default function CinematicHero({ onComplete }) {
     window.addEventListener('scroll', () => {
       if (active() && scrollY > root.offsetTop + 12) finish(false)
     }, { ...options, passive: true })
-    motion.addEventListener('change', () => { if (motion.matches && active()) finish() }, options)
-    portrait.addEventListener('change', selectSource, options)
-    const theme = new MutationObserver(selectSource)
+    // The live camera owns the opening. Only warm the film once it rests.
+    function prepareFilm() {
+      if (motion.matches) {
+        if (active()) finish()
+        if (source) {
+          source = ''
+          film.removeAttribute('src')
+          film.load()
+        }
+        return
+      }
+      if (active() || (state === 'resting' && !limited)) selectSource()
+    }
+    motion.addEventListener('change', prepareFilm, options)
+    portrait.addEventListener('change', prepareFilm, options)
+    const theme = new MutationObserver(prepareFilm)
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-    // Metadata and the first media buffer load after the immediate HTML hero paints.
-    const preload = setTimeout(() => { if (!motion.matches) selectSource() }, 300)
     let stopCourt, disposed = false
-    const entered = () => { if (state === 'intro') setState('resting') }
+    const entered = () => {
+      if (state !== 'intro') return
+      setState('resting')
+      prepareFilm()
+    }
     root.addEventListener('introduction-complete', entered, options)
     import('./courtyard').then(({mountCourt}) => {
       if (!disposed) stopCourt = mountCourt(surface.current.querySelector('.terrain-view'), root, {introductionOnly:true})
@@ -175,7 +197,7 @@ export default function CinematicHero({ onComplete }) {
     })
     setState('intro'); root.dataset.rendered = 'true'; root.dataset.progress = '0.00000'
     return () => {
-      disposed = true; stopCourt?.(); document.documentElement.removeAttribute('data-cinematic-handoff'); clearTimeout(preload); clearTimeout(timeout); cancelAnimationFrame(frame); events.abort(); theme.disconnect(); stopName()
+      disposed = true; stopCourt?.(); document.documentElement.removeAttribute('data-cinematic-handoff'); clearTimeout(timeout); cancelAnimationFrame(frame); events.abort(); theme.disconnect(); stopName()
       film.pause(); film.removeAttribute('src'); film.load()
     }
   }, [])
@@ -187,7 +209,7 @@ export default function CinematicHero({ onComplete }) {
         <div className="site-loader__line"><span /></div>
         <p>Loading portfolio</p>
       </div>
-      <video ref={video} muted playsInline preload="auto" aria-hidden="true" />
+      <video ref={video} muted playsInline preload="metadata" aria-hidden="true" />
       <h1 id="landscape-name"><span className="sr-only">Giovanni Peila</span><canvas ref={name} aria-hidden="true" /></h1>
     </div>
   </section>

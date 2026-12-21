@@ -148,3 +148,20 @@ html[data-cinematic-handoff]::after {opacity:1;transition:none}
 
 .cinematic-video :is(.terrain-view, video) { filter: saturate(.82) contrast(1.09) brightness(.97); }
 [data-theme="dark"] .cinematic-video :is(.terrain-view, video) { filter: saturate(.7) brightness(1.06); }
+
+/* Theme and aspect ratio select a single small preview under the loading mark. */
+.cinematic-video .courtyard-loading {
+  --preview: url('/assets/environments/courtyard-dark-poster.webp');
+  background: linear-gradient(#080808cc, #080808cc), var(--preview) center / cover, #080808;
+}
+[data-theme="light"] .cinematic-video .courtyard-loading {
+  --preview: url('/assets/environments/courtyard-light-poster.webp');
+}
+@media (max-aspect-ratio: 4/5) {
+  .cinematic-video .courtyard-loading {
+    --preview: url('/assets/environments/courtyard-dark-portrait-poster.webp');
+  }
+  [data-theme="light"] .cinematic-video .courtyard-loading {
+    --preview: url('/assets/environments/courtyard-light-portrait-poster.webp');
+  }
+}
