@@ -1,0 +1,22 @@
+{
+  "ci": {
+    "collect": {
+      "url": ["http://127.0.0.1:4180/PersonalSite/"],
+      "numberOfRuns": 3,
+      "settings": {
+        "onlyCategories": ["performance"],
+        "chromeFlags": "--headless --enable-unsafe-swiftshader",
+        "maxWaitForLoad": 15000
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["warn", { "aggregationMethod": "median", "minScore": 0.5 }],
+        "largest-contentful-paint": ["warn", { "aggregationMethod": "median", "maxNumericValue": 2500 }],
+        "total-blocking-time": ["warn", { "aggregationMethod": "median", "maxNumericValue": 200 }],
+        "cumulative-layout-shift": ["error", { "aggregationMethod": "median", "maxNumericValue": 0.1 }],
+        "total-byte-weight": ["error", { "aggregationMethod": "median", "maxNumericValue": 2621440 }]
+      }
+    }
+  }
+}
