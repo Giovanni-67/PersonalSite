@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test'
 const hero = page => page.locator('.courtyard-scroll')
 const resting = async page => expect(hero(page)).toHaveAttribute('data-state','resting',{timeout:30000})
 
+// Keep CSS viewport dimensions while reducing software WebGL fill cost.
+if (process.env.CI) test.use({ deviceScaleFactor: 0.5 })
+
 test('original entrance autoplays, rests indefinitely, and only later scroll starts encounter', async({page})=>{
  test.setTimeout(120000)
  const errors=[]; page.on('pageerror',e=>errors.push(e.message))
@@ -15,8 +18,12 @@ test('original entrance autoplays, rests indefinitely, and only later scroll sta
  await page.waitForTimeout(3500)
  await expect(hero(page)).toHaveAttribute('data-state','resting')
  await expect(page.locator('video')).toHaveJSProperty('paused',true)
- await page.mouse.move(650,400); await page.mouse.down(); await page.mouse.move(790,435,{steps:10}); await page.mouse.up()
+ // Each extra pointer step can block on a software-rendered WebGL frame.
+ await page.mouse.move(650,400)
+ await page.mouse.down()
+ await page.mouse.move(790,435)
  await expect.poll(()=>hero(page).evaluate(el=>getComputedStyle(el).getPropertyValue('--name-x'))).not.toBe('0px')
+ await page.mouse.up()
  await hero(page).evaluate(root => {
    root.addEventListener('cinematic-state', event => {
      if (event.detail.state === 'transition') window.impactTime = root.querySelector('video').currentTime

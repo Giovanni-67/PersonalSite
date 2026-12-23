@@ -1,14 +1,27 @@
 import {test,expect} from '@playwright/test'
 
+// Keep CSS viewport dimensions while reducing software WebGL fill cost.
+if (process.env.CI) test.use({ deviceScaleFactor: 0.5 })
+
 test('live opening has no poster perspective swap',async({page})=>{
  await page.setViewportSize({width:2400,height:1200})
  await page.route('**/courtyard-sky.hdr',async route=>{await new Promise(resolve=>setTimeout(resolve,1800));await route.continue()})
+ // Record the first camera publication before slow frames can advance the entrance.
+ await page.addInitScript(() => {
+   const observer = new MutationObserver(records => {
+     const first = records.find(r => r.attributeName === 'data-camera' && r.target.id === 'top')
+     if (!first) return
+     window.firstCamera = JSON.parse(first.target.dataset.camera)
+     observer.disconnect()
+   })
+   observer.observe(document, { subtree:true, attributes:true, attributeFilter:['data-camera'] })
+ })
  await page.goto('/')
  await expect(page.locator('.cinematic-video .courtyard-poster')).toHaveCount(0)
  const canvas=page.locator('.cinematic-video .terrain-view')
  await expect(canvas).toHaveCSS('opacity','1')
  await expect(page.locator('#top')).toHaveAttribute('data-camera',/.+/)
- const first=JSON.parse(await page.locator('#top').getAttribute('data-camera'))
+ const first=await page.evaluate(() => window.firstCamera)
  expect(first.position).toEqual([0,1.64,10.65])
  expect(first.fov).toBe(70)
  await expect(page.locator('#top')).toHaveAttribute('data-state','resting',{timeout:30000})

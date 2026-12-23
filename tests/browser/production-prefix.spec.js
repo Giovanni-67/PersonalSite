@@ -3,6 +3,9 @@ import { build, preview } from 'vite'
 import { readdir, readFile } from 'node:fs/promises'
 import { relative, resolve, sep } from 'node:path'
 
+// Keep CSS viewport dimensions while reducing software WebGL fill cost.
+if (process.env.CI) test.use({ deviceScaleFactor: 0.5 })
+
 test('Pages build serves the complete courtyard and all asset bytes below /PersonalSite/', async ({ page, request }, testInfo) => {
   test.setTimeout(120000)
   const base = '/PersonalSite/'

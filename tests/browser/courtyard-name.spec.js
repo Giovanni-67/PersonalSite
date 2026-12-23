@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
 
+// Keep CSS viewport dimensions while reducing software WebGL fill cost.
+if (process.env.CI) test.use({ deviceScaleFactor: 0.5 })
+
 test('the accessible ASCII name remains visible when reduced motion skips the entrance', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

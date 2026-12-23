@@ -1,11 +1,15 @@
 import { chooseProject } from './controls'
 import { test, expect } from '@playwright/test'
 
+// Keep CSS viewport dimensions while reducing software WebGL fill cost.
+if (process.env.CI) test.use({ deviceScaleFactor: 0.5 })
+
 test('courtyard loads without rendering errors and all projects expand and return focus', async ({ page }) => {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   await page.goto('/')
+  await expect(page.locator('#top')).toHaveAttribute('data-scene-ready', 'true', { timeout: 30000 })
   await expect(page.locator('.site-loader')).toBeHidden()
   await expect(page.locator('.terrain-view')).toBeVisible()
   await page.getByRole('link', {name:'Skip to selected work'}).press('Enter')

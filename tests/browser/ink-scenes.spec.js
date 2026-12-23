@@ -12,8 +12,10 @@ test('each section keeps its own painting across themes', async ({ page }) => {
   for (const theme of ['light', 'dark']) {
     if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click()
     for (const [selector, pseudo, file] of art) {
-      const background = await page.locator(selector).evaluate((el, part) => getComputedStyle(el, part).backgroundImage, pseudo)
-      expect(background).toContain('/assets/ink/' + file)
+      const painting = page.locator(selector)
+      await painting.scrollIntoViewIfNeeded()
+      await expect.poll(() => painting.evaluate((el, part) =>
+        getComputedStyle(el, part).backgroundImage, pseudo)).toContain('/assets/ink/' + file)
     }
   }
 })

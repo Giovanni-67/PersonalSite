@@ -6,10 +6,14 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 
 const cli = createRequire(import.meta.url).resolve('@lhci/cli/src/cli.js')
-// Reuse the same headless Chromium installed for the browser tests.
-const browser = await chromium.launchServer()
-const chromePath = browser.process().spawnfile
-await browser.close()
+// Local runs can reuse Playwright. Hosted Linux uses its sandboxed system Chrome.
+async function playwrightChrome() {
+  const browser = await chromium.launchServer()
+  const executable = browser.process().spawnfile
+  await browser.close()
+  return executable
+}
+const chromePath = process.env.CHROME_PATH || await playwrightChrome()
 const server = await preview({
   base: '/PersonalSite/',
   preview: { host: '127.0.0.1', port: 4180, strictPort: true },
