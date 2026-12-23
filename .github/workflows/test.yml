@@ -41,7 +41,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium --only-shell
+      # Use the runner's sandboxed Chrome installation for Lighthouse.
+      - run: echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
       - run: npm run test:performance
       - uses: actions/upload-artifact@v4
         if: always()
