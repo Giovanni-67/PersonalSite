@@ -16,7 +16,7 @@ A collection of software projects, experience, and ongoing work, presented throu
 - Newton — AI Study Companion
 - Exam Registration System
 - Minecraft Server Development
-- SLO Opportunities — in progress
+- SLO Opportunities
 - Rewind — privacy-first debugging platform, in progress
 - Redis-like Network Service — in progress
 
