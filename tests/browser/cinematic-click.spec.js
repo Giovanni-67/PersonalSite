@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
 
+// Keep CSS viewport dimensions while reducing software WebGL fill cost.
+if (process.env.CI) test.use({ deviceScaleFactor: 0.5 })
+
 test('startup is covered until the courtyard is ready and a click starts the encounter after a camera drag', async ({ page }) => {
   await page.goto('./')
   const hero = page.locator('.cinematic-video')

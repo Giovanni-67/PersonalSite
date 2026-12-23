@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test'
 const hero = page => page.locator('.courtyard-scroll')
 const resting = async page => expect(hero(page)).toHaveAttribute('data-state','resting',{timeout:30000})
 
+// Keep CSS viewport dimensions while reducing software WebGL fill cost.
+if (process.env.CI) test.use({ deviceScaleFactor: 0.5 })
+
 test('original entrance autoplays, rests indefinitely, and only later scroll starts encounter', async({page})=>{
  test.setTimeout(120000)
  const errors=[]; page.on('pageerror',e=>errors.push(e.message))

@@ -1,5 +1,8 @@
 import {test,expect} from '@playwright/test'
 
+// Keep CSS viewport dimensions while reducing software WebGL fill cost.
+if (process.env.CI) test.use({ deviceScaleFactor: 0.5 })
+
 test('live opening has no poster perspective swap',async({page})=>{
  await page.setViewportSize({width:2400,height:1200})
  await page.route('**/courtyard-sky.hdr',async route=>{await new Promise(resolve=>setTimeout(resolve,1800));await route.continue()})
