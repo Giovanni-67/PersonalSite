@@ -18,7 +18,14 @@ for(const light of [false,true])test(`ripples travel outward and settle ${light?
 test('desktop movement emits wakes, mobile stays passive',async({page})=>{
  await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,options){const gl=get.call(this,type,options);if(type==='webgl2'&&gl&&options?.depth===false&&options?.alpha===false){const locate=gl.getUniformLocation.bind(gl),locations=new Map();gl.getUniformLocation=(p,n)=>{const l=locate(p,n);locations.set(l,n);return l};const set=gl.uniform4fv.bind(gl);gl.uniform4fv=(l,v)=>{if(locations.get(l)==='uWake[0]')window.rippleWakes=Array.from(v);return set(l,v)}}return gl}})
  await page.goto('/#about');await mountContours(page);await expect(page.locator('.contour-background').first()).toHaveAttribute('data-contour-ready','true')
- await page.mouse.move(200,500);for(let x=230;x<700;x+=30){await page.mouse.move(x,500);await page.waitForTimeout(20)}
+ // Keep consecutive moves inside the 120 ms wake window even on software WebGL.
+ await page.evaluate(async () => {
+   for (let x=200;x<700;x+=30) {
+     document.elementFromPoint(x,500).dispatchEvent(new PointerEvent('pointermove',
+       {bubbles:true,isPrimary:true,pointerType:'mouse',clientX:x,clientY:500}))
+     await new Promise(resolve => setTimeout(resolve, 5))
+   }
+ })
  await expect.poll(()=>page.evaluate(()=>window.rippleWakes?.some((v,i)=>i%4===3&&v>0))).toBe(true)
  await page.screenshot({path:'.local/water-wake.png'})
  await page.setViewportSize({width:390,height:844});await page.reload();await mountContours(page)

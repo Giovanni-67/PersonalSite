@@ -15,8 +15,9 @@ test('original entrance autoplays, rests indefinitely, and only later scroll sta
  await page.waitForTimeout(3500)
  await expect(hero(page)).toHaveAttribute('data-state','resting')
  await expect(page.locator('video')).toHaveJSProperty('paused',true)
- await page.mouse.move(650,400); await page.mouse.down(); await page.mouse.move(790,435,{steps:10}); await page.mouse.up()
+ await page.mouse.move(650,400); await page.mouse.down(); await page.mouse.move(790,435,{steps:10})
  await expect.poll(()=>hero(page).evaluate(el=>getComputedStyle(el).getPropertyValue('--name-x'))).not.toBe('0px')
+ await page.mouse.up()
  await hero(page).evaluate(root => {
    root.addEventListener('cinematic-state', event => {
      if (event.detail.state === 'transition') window.impactTime = root.querySelector('video').currentTime

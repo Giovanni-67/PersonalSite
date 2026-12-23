@@ -84,6 +84,24 @@ for (const width of [390, 1440]) {
         window.javaStart = button.querySelector('canvas').getBoundingClientRect().y
       }, true)
     })
+    // Freeze the first flight and its delayed catch at creation, before the
+    // browser can finish either animation between Playwright commands.
+    await root.evaluate(section => {
+      const animate = Element.prototype.animate
+      const paused = []
+      Element.prototype.animate = function(...args) {
+        const animation = animate.apply(this, args)
+        if (section.contains(this) && this.matches('.departures canvas, .lanterns button')) {
+          animation.pause()
+          paused.push(animation)
+        }
+        return animation
+      }
+      window.resumeDrop = () => {
+        Element.prototype.animate = animate
+        paused.forEach(animation => animation.play())
+      }
+    })
     await choose(/minecraft/i)
     const departing = root.locator('.departures canvas').first()
     await expect(departing).toBeVisible()
@@ -108,6 +126,7 @@ for (const width of [390, 1440]) {
       hold.currentTime = time
       return Math.abs(delta)
     })
+    await page.evaluate(() => window.resumeDrop())
     expect(drift).toBeLessThan(20)
     await expect(root.locator('[data-catching]')).toHaveCount(0)
     await expect(root.locator('.project-cord')).toHaveCount(1)

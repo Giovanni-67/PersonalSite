@@ -25,6 +25,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650
     }
     // Expanded coursework is allowed to grow the section, never overflow it.
     const lastCourse = page.getByRole('button', { name: 'AP CS A AP Computer Science A', exact: true })
+    // Keep the mouse out of the rows while keyboard focus scrolls them into view.
+    await page.mouse.move(0, 0)
     await lastCourse.focus()
     await expect(lastCourse).toHaveAttribute('aria-expanded', 'true')
     const summary = lastCourse.locator('..').locator('.coursework__summary')
