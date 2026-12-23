@@ -28,7 +28,7 @@ function grain(wood) {
   return texture
 }
 
-export function mountCourt(canvas,host,{introductionOnly=false}={}) {
+export function mountCourt(canvas,host,{introductionOnly=false, remote=null}={}) {
   const assets=new T.LoadingManager()
   let courtReady=false
   assets.onLoad=()=>{courtReady=true;preparePlayback()}
@@ -43,7 +43,8 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
   const material=(tone,map,roughness=.8)=>new T.MeshStandardMaterial({color:gray(tone),map,bumpMap:map,bumpScale:.023,roughness,roughnessMap:map})
   const timber=material(.43,wood), rail=material(.30,wood), rock=material(.63,stone),tile=material(.40,stone,.54), plaster=material(.78,stone), recess=material(.19,wood)
   const surfaces=[]
-  const loader=new T.TextureLoader(assets)
+  const loader=remote ? new T.ImageBitmapLoader(assets) : new T.TextureLoader(assets)
+  if (remote) loader.setOptions({ imageOrientation:'flipY', colorSpaceConversion:'none' })
   // A graded CC0 Poly Haven sky in full HDR range. It lights the scene through
   // image-based lighting and is tone-compressed only for the visible dome.
   let exterior
@@ -59,7 +60,12 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
   })
   function surface(label,materials) {
     for(const [property,suffix] of [['map','color'],['normalMap','normal'],['roughnessMap','roughness']]){
-      const texture=loader.load(environmentUrl(`${label}-${suffix}.webp`),schedule)
+      const url=environmentUrl(`${label}-${suffix}.webp`)
+      const texture=remote ? new T.Texture() : loader.load(url,schedule)
+      if (remote) loader.load(url, bitmap => {
+        texture.image=bitmap
+        texture.needsUpdate=true
+      })
       texture.colorSpace=property==='map' ? T.SRGBColorSpace : T.NoColorSpace
       texture.wrapS=texture.wrapT=T.RepeatWrapping
       texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
@@ -205,7 +211,7 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
       matrices.forEach((_,i)=>mesh.setColorAt(i,shade.setScalar(.78+.22*(.5+.5*Math.sin(i*78.23)))))
     }
     mesh.castShadow=mesh.receiveShadow=true; parent.add(mesh)
-    if(geo===box && mat!==tile){
+    if(!introductionOnly && geo===box && mat!==tile){
       const edges=new T.EdgesGeometry(geo), vertices=[], point=new T.Vector3()
       for(const matrix of matrices)for(let i=0;i<edges.attributes.position.count;i++){
         point.fromBufferAttribute(edges.attributes.position,i).applyMatrix4(matrix)
@@ -226,7 +232,7 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
   const bounce=new T.DirectionalLight(0xf3e7dc,.75)
   bounce.position.set(7,4,18)
   scene.add(bounce)
-  const motion=matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal}
+  const motion=remote || matchMedia('(prefers-reduced-motion: reduce)'),events=new AbortController(),opts={signal:events.signal}
   let yaw=0,pitch=0,targetX=0,targetY=0,down=null,elapsed=0,last=0,frame=0,visible=true
   const playback=createPlayback()
   let actorReady=false, compiled=false, compiling=false, previousState=''
@@ -239,7 +245,7 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
   function publish(){
     const state=playback.state
     if(!introductionOnly)host.dataset.state=state
-    if(state!==previousState){previousState=state;host.dispatchEvent(new CustomEvent('cinematic-state',{detail:{state}}))}
+    if(!remote && state!==previousState){previousState=state;host.dispatchEvent(new CustomEvent('cinematic-state',{detail:{state}}))}
   }
   function complete(jump=true){
     departed=false;playback.finish();publish();document.documentElement.removeAttribute('data-impact')
@@ -282,22 +288,22 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
   publish()
   const preloadTimer=setTimeout(preload,200)
   if(host.dataset.pendingTrigger==='true'){delete host.dataset.pendingTrigger;trigger()}
-  let light=Number(document.documentElement.dataset.theme==='light'), resolution=1,slow=0
+  let light=Number((remote ? remote.theme : document.documentElement.dataset.theme)==='light'), resolution=1,slow=0
 
   function resize(){
-    camera.aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight)
-    camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)*resolution)
-    renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);schedule()
+    camera.aspect=(remote?.width ?? canvas.clientWidth)/Math.max(1,(remote?.height ?? canvas.clientHeight))
+    camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(remote?.ratio ?? devicePixelRatio,1.5)*resolution)
+    renderer.setSize((remote?.width ?? canvas.clientWidth),(remote?.height ?? canvas.clientHeight),false);schedule()
   }
-  function schedule(){if(introductionOnly&&!['intro','resting'].includes(host.dataset.state))return;if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw)}
+  function schedule(){if(introductionOnly&&!['intro','resting'].includes(host.dataset.state))return;if(!frame&&visible&&!(remote ? remote.hidden : document.hidden))frame=requestAnimationFrame(draw)}
   function draw(now){
     frame=0
     // The opaque loading cover hides these frames until preparePlayback schedules the first draw.
-    if (!visible || document.hidden || (introductionOnly && !compiled)) return
+    if (!visible || (remote ? remote.hidden : document.hidden) || (introductionOnly && !compiled)) return
     const clockDelta=last?Math.max(0,(now-last)/1000):0
     const dt=captureSeconds===null?Math.min(.08,clockDelta):1/60;last=now;elapsed=playback.seconds
     const before=playback.state
-    if(!document.hidden&&captureSeconds===null)playback.advance(clockDelta)
+    if(!(remote ? remote.hidden : document.hidden)&&captureSeconds===null)playback.advance(clockDelta)
     if(introductionOnly&&compiled)introSeconds=motion.matches?7:Math.min(7,introSeconds+clockDelta)
     const seconds=captureSeconds??(introductionOnly?introSeconds:playback.seconds)
     const progress=introductionOnly?0:performanceProgress(seconds)
@@ -320,7 +326,7 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
     const framing = smooth(.17,.64,cameraProgress)
     const fov = (portrait ? 74 : 70) - framing * (portrait ? 14 : 25)
     if (camera.fov !== fov) {camera.fov=fov;camera.updateProjectionMatrix()}
-    const goal=Number(document.documentElement.dataset.theme==='light')
+    const goal=Number((remote ? remote.theme : document.documentElement.dataset.theme)==='light')
     light=motion.matches?goal:T.MathUtils.lerp(light,goal,1-Math.exp(-dt*5))
     const dissolve=smooth(.88,1,progress)
     const mid=T.MathUtils.lerp(paperMid('dark'),paperMid('light'),light)/255
@@ -342,14 +348,18 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
     if(import.meta.env.DEV)host.dataset.camera=JSON.stringify({position:camera.position.toArray(),rotation:camera.rotation.toArray().slice(0,3),fov:camera.fov})
     // The spectator stays grounded through the thrust. Character motion and
     // shaft extension provide the impact rather than translating/aiming the camera.
-    host.style.setProperty('--name-x',yaw*canvas.clientWidth*.36+'px')
-    host.style.setProperty('--name-y',pitch*canvas.clientHeight*.4+'px')
-    host.style.setProperty('--impact',Math.max(contact,smooth(.855,.86,progress)))
-    document.documentElement.toggleAttribute('data-impact',progress>=.85 && progress<.94 && scrollY<host.offsetHeight)
-    wireMat.opacity=Math.sin(dissolve*Math.PI)*.76
-    lines.forEach(line=>line.visible=wireMat.opacity>.005)
-    host.style.setProperty('--surface',1-smooth(.90,1,progress))
-    host.style.setProperty('--arrival',smooth(3.8,6.5,seconds)*(1-smooth(0,.20,progress)))
+    if (remote) {
+      postMessage({ arrival:smooth(3.8,6.5,seconds), x:yaw*remote.width*.36, y:pitch*remote.height*.4 })
+    } else {
+      host.style.setProperty('--name-x',yaw*canvas.clientWidth*.36+'px')
+      host.style.setProperty('--name-y',pitch*canvas.clientHeight*.4+'px')
+      host.style.setProperty('--impact',Math.max(contact,smooth(.855,.86,progress)))
+      document.documentElement.toggleAttribute('data-impact',progress>=.85 && progress<.94 && scrollY<host.offsetHeight)
+      wireMat.opacity=Math.sin(dissolve*Math.PI)*.76
+      lines.forEach(line=>line.visible=wireMat.opacity>.005)
+      host.style.setProperty('--surface',1-smooth(.90,1,progress))
+      host.style.setProperty('--arrival',smooth(3.8,6.5,seconds)*(1-smooth(0,.20,progress)))
+    }
     // Only the doors move during the live opening. Camera movement and
     // lighting colors do not change the sun's depth map.
     if (introductionOnly) {
@@ -360,12 +370,17 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
       }
     }
     renderer.render(scene,camera)
+    if (remote && !host.dataset.sceneReady) postMessage({ready:true})
     host.dataset.rendered='true'
     if(captureSeconds!==null)host.dataset.captured=captureSeconds.toFixed(6)
     if(compiled)host.dataset.courtReady='true'
     if(compiled)host.dataset.captureReady='true'
     if(compiled)host.dataset.sceneReady='true'
-    if(introductionOnly&&introSeconds>=7&&!introFinished){introFinished=true;host.dispatchEvent(new Event('introduction-complete'))}
+    if (introductionOnly && introSeconds>=7 && !introFinished) {
+      introFinished=true
+      if (remote) postMessage({entered:true})
+      else host.dispatchEvent(new Event('introduction-complete'))
+    }
     // React sooner to sustained low frame rates during the short opening.
     if (captureSeconds === null && resolution > .64) {
       slow = clockDelta > .048 && clockDelta < 1 ? slow + 1 : 0
@@ -376,6 +391,22 @@ export function mountCourt(canvas,host,{introductionOnly=false}={}) {
       }
     }
     if(captureSeconds===null && !motion.matches && ((introductionOnly&&compiled&&introSeconds<7) || playback.state==='playing' || down || Math.abs(yaw)+Math.abs(pitch)>.001 || Math.abs(light-goal)>.002))schedule()
+  }
+  if (remote) {
+    resize()
+    return message => {
+      if (message.view) {
+        Object.assign(remote,message.view)
+        visible=!remote.hidden
+        last=performance.now()
+        resize()
+      } else {
+        down=message.down
+        targetX=T.MathUtils.clamp(targetX-message.dx*.002,-.32,.32)
+        targetY=T.MathUtils.clamp(targetY-message.dy*.0017,-.18,.18)
+        schedule()
+      }
+    }
   }
   canvas.addEventListener('pointerdown',e=>{if(!motion.matches && playback.state==='idle' && e.button===0){down=e.pointerId;canvas.setPointerCapture(down);last=performance.now();schedule()}},opts)
   canvas.addEventListener('pointermove',e=>{if(down===e.pointerId){targetX=T.MathUtils.clamp(targetX-e.movementX*.002,-.32,.32);targetY=T.MathUtils.clamp(targetY-e.movementY*.0017,-.18,.18);schedule()}},opts)

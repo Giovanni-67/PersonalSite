@@ -1,3 +1,4 @@
+import { mobileCourt } from './mobileCourt'
 import { environmentUrl } from './environmentUrl'
 import { useEffect, useRef } from 'react'
 import { mountName } from './courtyardName'
@@ -14,7 +15,11 @@ export default function CinematicHero({ onComplete }) {
     const connection = navigator.connection
     const limited = connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
     const events = new AbortController(), options = { signal: events.signal }
-    const stopName = mountName(name.current, surface.current)
+    // The name is invisible until the entrance. Let the loader paint first.
+    let stopName
+    const nameFrame = requestAnimationFrame(() => {
+      stopName = mountName(name.current, surface.current)
+    })
     let state = 'intro', frame = 0, timeout = 0, restedAt = Infinity
     let lastWheel = -Infinity, wheelIntent = null, touchStart = null
     let source = '', switching = false, resumeTime = 0
@@ -186,18 +191,26 @@ export default function CinematicHero({ onComplete }) {
       prepareFilm()
     }
     root.addEventListener('introduction-complete', entered, options)
-    import('./courtyard').then(({mountCourt}) => {
-      if (!disposed) stopCourt = mountCourt(surface.current.querySelector('.terrain-view'), root, {introductionOnly:true})
-    }).catch(() => {
-      if (disposed) return
-      root.dataset.courtReady = 'fallback'
-      root.dataset.sceneReady = 'true'
-      root.style.setProperty('--arrival', '1')
-      entered()
-    })
-    setState('intro'); root.dataset.rendered = 'true'; root.dataset.progress = '0.00000'
+    const fallback = () => {
+      import('./courtyard').then(({mountCourt}) => {
+        if (!disposed) stopCourt = mountCourt(surface.current.querySelector('.terrain-view'), root, {introductionOnly:true})
+      }).catch(() => {
+        if (disposed) return
+        root.dataset.courtReady = 'fallback'
+        root.dataset.sceneReady = 'true'
+        root.style.setProperty('--arrival', '1')
+        entered()
+      })
+    }
+    setState('intro')
+    const canvas = surface.current.querySelector('.terrain-view')
+    if (matchMedia('(max-width: 680px)').matches && canvas.transferControlToOffscreen && window.Worker) {
+      try { stopCourt = mobileCourt(canvas,root,motion,entered,fallback) }
+      catch { fallback() }
+    } else fallback()
+    root.dataset.rendered = 'true'; root.dataset.progress = '0.00000'
     return () => {
-      disposed = true; stopCourt?.(); document.documentElement.removeAttribute('data-cinematic-handoff'); clearTimeout(timeout); cancelAnimationFrame(frame); events.abort(); theme.disconnect(); stopName()
+      disposed = true; stopCourt?.(); document.documentElement.removeAttribute('data-cinematic-handoff'); clearTimeout(timeout); cancelAnimationFrame(frame); events.abort(); theme.disconnect(); cancelAnimationFrame(nameFrame); stopName?.()
       film.pause(); film.removeAttribute('src'); film.load()
     }
   }, [])

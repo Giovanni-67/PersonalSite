@@ -57,3 +57,36 @@ test('mobile loader covers video readiness until courtyard textures are ready',a
  await page.screenshot({path:'.local/mobile-name-fixed.png'})
  await context.close()
 })
+
+test('mobile camera renders off the main thread and follows a drag', async ({page}) => {
+  await page.setViewportSize({width:390,height:844})
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/')
+  const hero = page.locator('#top')
+  await expect(hero).toHaveAttribute('data-state','resting',{timeout:30000})
+  expect(page.workers().some(worker => worker.url().includes('court.worker'))).toBe(true)
+  await expect(hero.locator('.terrain-view')).toHaveCount(1)
+  await page.mouse.move(110,420)
+  await page.mouse.down()
+  await page.mouse.move(190,425)
+  await expect.poll(() => hero.evaluate(el => parseFloat(el.style.getPropertyValue('--name-x')))).toBeLessThan(0)
+  await page.mouse.up()
+  await expect(hero).toHaveAttribute('data-state','resting')
+  expect(errors).toEqual([])
+})
+
+test('mobile opening recovers when the worker fails to load', async ({page}) => {
+  await page.setViewportSize({width:390,height:844})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  let blocked = false
+  await page.route('**/court.worker.js*', route => {
+    blocked = true
+    return route.abort()
+  })
+  await page.goto('/')
+  await expect(page.locator('#top')).toHaveAttribute('data-state','resting',{timeout:30000})
+  expect(blocked).toBe(true)
+  await expect(page.locator('#top')).toHaveAttribute('data-court-ready','true')
+  await expect(page.locator('.terrain-view')).toBeVisible()
+})
