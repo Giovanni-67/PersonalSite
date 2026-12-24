@@ -139,6 +139,19 @@ for (const width of [390, 1440]) {
     const hang = page.getByRole('button', { name: 'Lanterns', exact: true })
     await expect(stage).toHaveAttribute('data-phase', 'hang')
     await page.evaluate(() => document.fonts.ready)
+    if (width === 390) {
+      for (let i = 0; i < 3; i++) {
+        await list.click()
+        await expect(stage).toHaveAttribute('data-phase', 'list')
+        await expect(stage.locator('.lanterns')).toBeHidden()
+        await expect(stage.locator('.skill-inventory__row').last()).toBeVisible()
+        await hang.click()
+        await expect(stage).toHaveAttribute('data-phase', 'hang')
+        await expect(stage.locator('.lanterns button')).toHaveCount(28)
+        await expect(stage.locator('.skill-inventory')).toBeHidden()
+      }
+      return
+    }
     const initial = await stage.boundingBox()
     const lamp = stage.locator('.lanterns canvas').first()
     const top = (await lamp.boundingBox()).y
