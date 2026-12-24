@@ -91,7 +91,7 @@ export default function App() {
             <div><SectionHeading id="about" /><div className="about-copy" id="about-title">
               <Reveal><p>I’m Giovanni Peila, a Computer Science student at Cal Poly San Luis Obispo with interests in software engineering, artificial intelligence and machine learning, and system design.</p></Reveal>
               <Reveal delay={0.08}><p>I started programming and building websites at a young age—the original version of this portfolio was one of those early projects. Since then, my work has grown from small programming exercises into full-stack applications and systems-focused projects. You can also <a className="about-resume-link" href={import.meta.env.BASE_URL + 'assets/Giovanni_Peila_Resume.pdf'} download>download my résumé</a>.</p></Reveal>
-              <Reveal delay={0.16}><p>Outside of programming, I’m interested in fitness, sports, investing, history, and video games.</p></Reveal>
+              <Reveal delay={0.16}><p>Outside of programming, I enjoy going to the gym, playing sports and video games, investing, collecting cards, and reading historical nonfiction.</p></Reveal>
               <Reveal delay={0.24}><SpokenLanguages /></Reveal>
             </div></div>
           </div>

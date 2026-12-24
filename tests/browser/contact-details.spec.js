@@ -38,6 +38,6 @@ for(const width of [1440,390])for(const theme of ['light','dark'])test(`compact 
  expect(await resume.evaluate(el=>getComputedStyle(el).textDecorationLine)).toContain('underline')
  await expect(page.locator('#about')).not.toContainText('privacy')
  await expect(page.locator('#about')).not.toContainText('trading')
- await expect(page.locator('#about')).toContainText('Outside of programming, I’m interested in fitness, sports, investing, history, and video games.')
+ await expect(page.locator('#about')).toContainText('Outside of programming, I enjoy going to the gym, playing sports and video games, investing, collecting cards, and reading historical nonfiction.')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
 })
