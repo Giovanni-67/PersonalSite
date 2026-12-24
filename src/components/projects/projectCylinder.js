@@ -184,12 +184,22 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
     }
     paint(); wake()
   }
-  let stretch = 1, paper, pending
+  let stretch = 1, paper, pending, textureFrame
   const upload = wall => {
     if (disposed || renderer !== wall || !paper) return
-    projects.forEach((project, i) => wall.upload(i, scrollTexture(project, i, paper, stretch)))
-    onReady(true)
-    wake()
+    cancelAnimationFrame(textureFrame)
+    let i = 0
+    const uploadNext = () => {
+      if (disposed || renderer !== wall) return
+      wall.upload(i, scrollTexture(projects[i], i, paper, stretch))
+      i++
+      if (i < projects.length) textureFrame = requestAnimationFrame(uploadNext)
+      else {
+        onReady(true)
+        wake()
+      }
+    }
+    uploadNext()
   }
   const size=() => {
     const rect=canvas.getBoundingClientRect()
@@ -205,8 +215,9 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
       if (paper && wall) pending = setTimeout(()=>upload(wall),160)
     }
     const dpr=Math.min(devicePixelRatio || 1,1.5,2304/Math.max(1,rect.width))
-    canvas.width=Math.round(rect.width*dpr)
-    canvas.height=Math.round(rect.height*dpr)
+    const width = Math.round(rect.width*dpr), height = Math.round(rect.height*dpr)
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
     paint()
   }
   const initialize=() => {
@@ -299,7 +310,7 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
     },
     hide(index) { state.hidden=index;paint() },
     dispose() {
-      disposed=true;clearTimeout(pending);stop();resize.disconnect();view.disconnect()
+      disposed=true;cancelAnimationFrame(textureFrame);clearTimeout(pending);stop();resize.disconnect();view.disconnect()
       motion.removeEventListener('change',motionChange)
       document.removeEventListener('visibilitychange',visibility)
       canvas.removeEventListener('webglcontextlost',lost)
