@@ -3,7 +3,7 @@ import InkLife from '../effects/InkLife'
 import BrushScript from '../effects/BrushScript'
 import { useEffect, useRef, useState } from 'react'
 import { sceneStyle } from './scrollTexture'
-import { GlassSelect } from '../liquid-glass/glass-select'
+import PortfolioSelect from '../navigation/PortfolioSelect'
 import { GlassButton } from '../liquid-glass/glass-button'
 import { mountCylinder } from './projectCylinder'
 
@@ -89,12 +89,12 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
       <div className="work-tools">
         {phone ? <select className="phone-select" aria-label="Select a project" value={active} onChange={e=>setActive(Number(e.target.value))}>
           {projects.map((p,i)=><option key={p.variant} value={i}>{p.title}</option>)}
-        </select> : <GlassSelect className="project-glass-chooser" tempo="quick" label={<span className="sr-only">Select a project</span>}
+        </select> : <PortfolioSelect className="project-glass-chooser" label={<span className="sr-only">Select a project</span>}
           value={String(active)} onValueChange={value=>value!==null&&controller.current.choose(Number(value))}
           options={projects.map((project,index)=>({value:String(index),label:project.title}))}/>}
         <div className="work-arrows">
-          <Arrow className="glass-arrow" {...(phone ? {} : {tint:.8,pull:false,size:"lg"})} type="button" aria-label="Previous project" onClick={()=>controller.current.advance(-1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></Arrow>
-          <Arrow className="glass-arrow" {...(phone ? {} : {tint:.8,pull:false,size:"lg"})} type="button" aria-label="Next project" onClick={()=>controller.current.advance(1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></Arrow>
+          <Arrow className="glass-arrow" {...(phone ? {} : {material:"tinted",pull:false,size:"lg"})} type="button" aria-label="Previous project" onClick={()=>controller.current.advance(-1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></Arrow>
+          <Arrow className="glass-arrow" {...(phone ? {} : {material:"tinted",pull:false,size:"lg"})} type="button" aria-label="Next project" onClick={()=>controller.current.advance(1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></Arrow>
         </div>
       </div>
     </div>

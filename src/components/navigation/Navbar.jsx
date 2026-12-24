@@ -2,7 +2,7 @@ import PhoneNav from './PhoneNav'
 import usePhone from '../../hooks/usePhone'
 import { GlassCard } from '../liquid-glass/glass-card'
 import GlassNavigationTabs from './GlassNavigationTabs'
-import { GlassSelect } from '../liquid-glass/glass-select'
+import PortfolioSelect from './PortfolioSelect'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import ThemeSwitch from './ThemeSwitch'
@@ -20,6 +20,14 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [occluded, setOccluded] = useState(false)
   const headerRef = useRef(null)
+  useEffect(() => {
+    // Apply the palette after the newly mounted glass layer resets its host.
+    const frame = requestAnimationFrame(() => {
+      const shell = headerRef.current?.querySelector('.nav-shell--glass')
+      if (shell) shell.dataset.glassTone = theme
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [theme, phone, revealed, occluded])
   const navigate = id => {
     if (!sectionIds.includes(id)) return
     setSelection(id)
@@ -74,13 +82,13 @@ export default function Navbar() {
   }, [])
 
   return <header inert={!revealed || occluded} aria-hidden={!revealed || occluded} data-revealed={revealed} ref={headerRef} className={`site-header${isScrolled ? ' site-header--scrolled' : ''}`}>
-    {revealed && !occluded && (phone ? <PhoneNav items={navItems} {...{selection,navigate,theme,setTheme}} /> : <GlassCard tint={1} blur={5} optics={{bendMode:'bezel',rimShine:.5}} className="nav-shell nav-shell--glass rounded-full">
+    {revealed && !occluded && (phone ? <PhoneNav items={navItems} {...{selection,navigate,theme,setTheme}} /> : <GlassCard material="tinted" blur={5} optics={{bendMode:'bezel',rimShine:.5}} className="nav-shell nav-shell--glass rounded-full">
       <a className="brand" href="#about" aria-label="Giovanni Peila, back to top">Giovanni Peila</a>
       <ThemeSwitch theme={theme} onChange={setTheme} />
       <nav className={desktop ? 'glass-desktop-navigation' : 'glass-compact-navigation'} aria-label="Primary navigation">
         {desktop ? <GlassNavigationTabs key={theme} value={selection} onValueChange={navigate}
           options={navItems.map(([value,label]) => ({value,label}))} />
-          : <GlassSelect tempo="quick" label={<span className="sr-only">Navigate to section</span>} placeholder="Menu"
+          : <PortfolioSelect label={<span className="sr-only">Navigate to section</span>} placeholder="Menu"
               value={selection} onValueChange={navigate} className="compact-navigation"
               options={navItems.map(([value,label]) => ({value,label}))} />}
       </nav>

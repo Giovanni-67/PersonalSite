@@ -1,6 +1,6 @@
 import usePhone from '../../hooks/usePhone'
 import BrushScript from '../effects/BrushScript'
-import { GlassSelect } from '../liquid-glass/glass-select'
+import PortfolioSelect from '../navigation/PortfolioSelect'
 import Lanterns from './Lanterns'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { projects } from '../../data/portfolio'
@@ -216,9 +216,8 @@ export default function Skills() {
             {phone ? <select aria-label="Skills by project" className="phone-select" value={project || 'all'}
               onChange={e=>change(list,e.target.value==='all' ? '' : e.target.value)}>
               {projectOptions.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}
-            </select> : <GlassSelect
+            </select> : <PortfolioSelect
               className="project-glass-chooser skill-chooser"
-              tempo="quick"
               label={<span className="sr-only">Skills by project</span>}
               value={project || 'all'}
               onValueChange={(value) => value && change(list, value === 'all' ? '' : value)}
