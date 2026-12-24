@@ -50,7 +50,7 @@ test('original entrance autoplays, rests indefinitely, and only later scroll sta
  expect(errors).toEqual([])
 })
 
-test('light mobile entrance and theme-matched impact, navigation and reduced motion',async({page})=>{
+test('light mobile entrance and flash-free handoff, navigation and reduced motion',async({page})=>{
  await page.setViewportSize({width:390,height:640})
  await page.addInitScript(()=>localStorage.setItem('portfolio-theme-choice','light'))
  await page.goto('/');await resting(page)
@@ -59,9 +59,18 @@ test('light mobile entrance and theme-matched impact, navigation and reduced mot
  await page.keyboard.press('PageDown')
  await expect(hero(page)).toHaveAttribute('data-state','playing',{timeout:15000})
  await expect(page.locator('video')).toHaveAttribute('src',/encounter-light-portrait/)
- const paper = await page.locator('#about').evaluate(el=>getComputedStyle(el).backgroundColor)
- expect(await hero(page).evaluate(el=>getComputedStyle(el,'::after').backgroundColor)).toBe(paper)
+ await hero(page).evaluate(root => {
+   root.addEventListener('cinematic-state', event => {
+     if (event.detail.state !== 'transition') return
+     window.handoffFrame = [
+       getComputedStyle(root.querySelector('video')).opacity,
+       getComputedStyle(root, '::after').content,
+       getComputedStyle(document.documentElement, '::after').content,
+     ]
+   })
+ })
  await page.keyboard.press('Escape')
+ await expect.poll(() => page.evaluate(() => window.handoffFrame)).toEqual(['1','none','none'])
  await expect(page.getByRole('heading',{name:'About',exact:true})).toBeInViewport()
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/')
  await resting(page)

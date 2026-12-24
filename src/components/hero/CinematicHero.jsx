@@ -53,21 +53,19 @@ export default function CinematicHero({ onComplete }) {
       root.style.setProperty('--arrival', 1 - Math.min(1, progress / .20))
       // Start the handoff as the engraved rim crosses the frame. The tail
       // of the capture includes the inside of the model and the empty sky.
-      const impact = Math.min(1, Math.max(0, (progress - .8395) / .007))
-      if (impact === 1) return finish()
-      root.style.setProperty('--impact-flash', impact * impact * (3 - 2 * impact))
+      if (progress >= .8465) return finish()
       frame = requestAnimationFrame(paint)
     }
     function finish(jump = true) {
       clearTimeout(timeout); cancelAnimationFrame(frame); film.pause()
       if (!jump) { setState('complete'); return }
       setState('transition')
-      root.style.setProperty('--impact-flash', '1')
+      // Hold the last decoded frame while React reveals About.
       document.documentElement.setAttribute('data-cinematic-handoff', '')
       timeout = setTimeout(() => {
         setState('complete')
         onComplete()
-      }, 400)
+      }, 90)
     }
     async function play() {
       if (!active() || motion.matches) return
@@ -101,7 +99,7 @@ export default function CinematicHero({ onComplete }) {
     }, options)
     film.addEventListener('playing', () => {
       if (state === 'loading') {
-        clearTimeout(timeout); setState('playing'); cancelAnimationFrame(frame); paint()
+        clearTimeout(timeout); root.dataset.filmReady = 'true'; setState('playing'); cancelAnimationFrame(frame); paint()
       }
     }, options)
     film.addEventListener('waiting', () => {
