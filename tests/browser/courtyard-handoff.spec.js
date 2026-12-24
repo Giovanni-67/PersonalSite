@@ -22,7 +22,11 @@ test('original entrance autoplays, rests indefinitely, and only later scroll sta
  await page.mouse.move(650,400)
  await page.mouse.down()
  await page.mouse.move(790,435)
- await expect.poll(()=>hero(page).evaluate(el=>getComputedStyle(el).getPropertyValue('--name-x'))).not.toBe('0px')
+ // Software WebGL can block a locator round-trip for over 15 seconds while dragging.
+ await expect.poll(()=>page.evaluate(()=>{
+   const court=document.querySelector('.courtyard-scroll')
+   return court ? Math.abs(parseFloat(getComputedStyle(court).getPropertyValue('--name-x'))) || 0 : 0
+ }),{timeout:process.env.CI ? 45000 : 15000}).toBeGreaterThan(0)
  await page.mouse.up()
  await hero(page).evaluate(root => {
    root.addEventListener('cinematic-state', event => {
