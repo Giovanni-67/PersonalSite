@@ -24,7 +24,7 @@ const records = {
     layers: [
       ['Student Portal', 'A signed-in student chooses an exam session from the available appointments.'],
       ['Flask Registration', 'The route checks for an existing booking, then checks session capacity before creating a new booking.'],
-      ['MySQL Records', 'A registration joins a student to an exam session. Instructors and administrators manage the sessions made available.'],
+      ['PostgreSQL Records', 'A registration joins a student to an exam session. Instructors and administrators manage the sessions made available.'],
     ],
     question: 'Choose A Booking Request', action: 'Submit Sample Request',
     examples: [

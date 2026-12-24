@@ -2,11 +2,17 @@ import usePhone from '../../hooks/usePhone'
 import { useEffect, useRef } from 'react'
 import { drawDragon } from './inkDragon'
 import { ButterflyLovers, LotusRider, MagpieBridge, MarkedBoat, Monks, WaitingFarmer } from './InkStories'
-import { Panda, Tiger } from './RiverAnimals'
+import { Panda } from './RiverAnimals'
 import './InkLife.css'
 
 // One cameo per timeline entry, in the same order as the painted river.
-const riverChapters = [LotusRider, WaitingFarmer, Panda, Tiger, Dragon]
+const riverChapters = [
+  { Cameo: LotusRider, progress: 0 },
+  { Cameo: WaitingFarmer, progress: .25 },
+  { Cameo: Panda, progress: .5 },
+  { Cameo: Dragon, progress: 1 },
+]
+export const riverChapterProgress = index => riverChapters[index]?.progress ?? 0
 
 function Dragon() {
   return <canvas className="ink-dragon" width="720" height="260" />
@@ -36,7 +42,7 @@ function Leaves() {
 
 export default function InkLife({ scene, chapter }) {
   const phone = usePhone()
-  const Cameo = riverChapters[chapter]
+  const Cameo = riverChapters[chapter]?.Cameo
   const layer = useRef(null)
   useEffect(() => {
     const root = layer.current

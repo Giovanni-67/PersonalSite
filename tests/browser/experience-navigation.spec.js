@@ -5,13 +5,13 @@ for(const width of [2500,1440,800,390])test(`Experience remains selectable at ${
  await page.emulateMedia({reducedMotion:'reduce'})
  await page.goto('/#experience')
  const row=page.getByRole('tablist',{name:'Experience timeline'}),tabs=row.getByRole('tab')
- await expect(tabs).toHaveCount(5)
+ await expect(tabs).toHaveCount(4)
  // Compare layout widths directly. Firefox rounds viewport coordinates differently after a horizontal scroll.
  const widths = () => tabs.evaluateAll(elements => elements.map(el => getComputedStyle(el).width))
  const sizes = await widths()
  if(width>=1100)expect(await row.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(3)
  // Every entry, including those in the middle, has a direct click target.
- for(const index of [2,1,3,4,0]){
+ for(const index of [2,1,3,0]){
   await tabs.nth(index).click()
   await expect(tabs.nth(index)).toHaveAttribute('aria-selected','true')
   await expect(page.getByRole('tabpanel')).toContainText(await tabs.nth(index).locator('.career__organization').innerText())
@@ -23,7 +23,7 @@ for(const width of [2500,1440,800,390])test(`Experience remains selectable at ${
  await expect(tabs.nth(1)).toBeFocused()
  await expect(tabs.nth(1)).toHaveAttribute('aria-selected','true')
  await page.keyboard.press('End')
- await expect(tabs.nth(4)).toBeFocused()
+ await expect(tabs.nth(3)).toBeFocused()
  await page.keyboard.press('Home')
  await expect(tabs.first()).toBeFocused()
  const bounds=await row.boundingBox()

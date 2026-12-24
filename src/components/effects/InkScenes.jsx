@@ -1,4 +1,4 @@
-import InkLife from './InkLife'
+import InkLife, { riverChapterProgress } from './InkLife'
 import { useEffect, useRef } from 'react'
 
 const base = import.meta.env.BASE_URL + 'assets/ink/'
@@ -216,7 +216,7 @@ export function Handscroll({ index, count, select }) {
       }}
     >
       <div className="river-view">
-        <div className="river" style={{ '--progress': index / (count - 1) }}>
+        <div className="river" style={{ '--progress': riverChapterProgress(index) }}>
           <div className="river-mist" />
           <InkLife key={index} scene="river" chapter={index} />
         </div>

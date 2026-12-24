@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { projects, courses } from '../src/data/portfolio.js'
+import { projects, courses, experience } from '../src/data/portfolio.js'
 
 test('Newton leads the requested project sequence without placeholders', () => {
   assert.deepEqual(projects.map(project => project.variant), ['newton', 'exam', 'minecraft', 'slo', 'rewind', 'redis'])
@@ -37,6 +37,11 @@ test('coursework follows the confirmed newest-first sequence with correct prefix
   }
 })
 
+test('portfolio identifies the current exam database and retains only approved experience entries', () => {
+  assert.deepEqual(projects.find(project => project.variant === 'exam').stack, ['Python', 'Flask', 'PostgreSQL'])
+  assert.deepEqual(experience.map(entry => entry.organization), ['Technology Student Association', 'theCoderSchool', 'Hack Club', 'CSAI Club, Cal Poly'])
+})
+
 test('project descriptions reflect the confirmed contributions', () => {
   const minecraft = JSON.stringify(projects.find(project => project.variant === 'minecraft'))
   assert.match(minecraft, /\/discord/)
@@ -45,7 +50,7 @@ test('project descriptions reflect the confirmed contributions', () => {
     assert.ok(minecraft.includes(change), change)
   }
   const exam = JSON.stringify(projects.find(project => project.variant === 'exam'))
-  for (const detail of ['instructor/admin', 'student', 'frontend', 'Flask backend', 'MySQL', 'Waterfall', 'Agile']) {
+  for (const detail of ['instructor/admin', 'student', 'frontend', 'Flask backend', 'PostgreSQL', 'Waterfall', 'Agile']) {
     assert.ok(exam.includes(detail), detail)
   }
 })
