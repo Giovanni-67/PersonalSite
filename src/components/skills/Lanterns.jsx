@@ -73,7 +73,7 @@ export default function Lanterns({ icons, names, selected, select, list, filtere
         })
       return flight
     })
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    const reduce = matchMedia('(max-width: 720px), (prefers-reduced-motion: reduce)')
     const root = field.current
     // Match every pivot to its point on the same quadratic suspension cord.
     function suspend() {

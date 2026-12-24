@@ -1,3 +1,4 @@
+import usePhone from '../../hooks/usePhone'
 import { useEffect, useRef } from 'react'
 import { drawDragon } from './inkDragon'
 import { ButterflyLovers, LotusRider, MagpieBridge, MarkedBoat, Monks, WaitingFarmer } from './InkStories'
@@ -34,6 +35,7 @@ function Leaves() {
 }
 
 export default function InkLife({ scene, chapter }) {
+  const phone = usePhone()
   const Cameo = riverChapters[chapter]
   const layer = useRef(null)
   useEffect(() => {
@@ -78,7 +80,7 @@ export default function InkLife({ scene, chapter }) {
   }, [])
   return (
     <div className={'ink-life ink-' + scene} ref={layer} aria-hidden="true">
-      {scene === 'peaks' && <Monks />}
+      {!phone && scene === 'peaks' && <Monks />}
       {scene === 'pass' && <div className="workshop-light" />}
       {scene === 'lake' && <><MagpieBridge /><MarkedBoat /></>}
       {scene === 'river' && Cameo && <Cameo />}

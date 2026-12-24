@@ -1,3 +1,5 @@
+import PhoneNav from './PhoneNav'
+import usePhone from '../../hooks/usePhone'
 import { GlassCard } from '../liquid-glass/glass-card'
 import GlassNavigationTabs from './GlassNavigationTabs'
 import { GlassSelect } from '../liquid-glass/glass-select'
@@ -9,6 +11,7 @@ const navItems = [['about', 'About'], ['work', 'Work'], ['experience', 'Experien
 const sectionIds = navItems.map(([id]) => id)
 
 export default function Navbar() {
+  const phone = usePhone()
   const activeSection = useActiveSection(sectionIds)
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme)
   const [revealed, setRevealed] = useState(false)
@@ -71,7 +74,7 @@ export default function Navbar() {
   }, [])
 
   return <header inert={!revealed || occluded} aria-hidden={!revealed || occluded} data-revealed={revealed} ref={headerRef} className={`site-header${isScrolled ? ' site-header--scrolled' : ''}`}>
-    {revealed && !occluded && <GlassCard tint={1} blur={5} optics={{bendMode:'bezel',rimShine:.5}} className="nav-shell nav-shell--glass rounded-full">
+    {revealed && !occluded && (phone ? <PhoneNav items={navItems} {...{selection,navigate,theme,setTheme}} /> : <GlassCard tint={1} blur={5} optics={{bendMode:'bezel',rimShine:.5}} className="nav-shell nav-shell--glass rounded-full">
       <a className="brand" href="#about" aria-label="Giovanni Peila, back to top">Giovanni Peila</a>
       <ThemeSwitch theme={theme} onChange={setTheme} />
       <nav className={desktop ? 'glass-desktop-navigation' : 'glass-compact-navigation'} aria-label="Primary navigation">
@@ -81,6 +84,6 @@ export default function Navbar() {
               value={selection} onValueChange={navigate} className="compact-navigation"
               options={navItems.map(([value,label]) => ({value,label}))} />}
       </nav>
-    </GlassCard>}
+    </GlassCard>)}
   </header>
 }

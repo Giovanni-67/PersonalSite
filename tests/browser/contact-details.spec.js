@@ -12,14 +12,23 @@ for(const width of [1440,390])for(const theme of ['light','dark'])test(`compact 
  expect(gmail.hostname).toBe('mail.google.com');expect(gmail.searchParams.get('to')).toBe('giovannipeila67@gmail.com')
  await expect(page.locator('.contact-email-tools')).toHaveCount(0)
  expect(await page.locator('#contact-title').evaluate(el=>getComputedStyle(el).filter)).toBe('none')
- await expect(links.first()).toHaveAttribute('data-glass-ready','')
- // Check the painted glass, not just its DOM colour: a cleared WebGL backdrop was black.
- await expect.poll(()=>links.first().evaluate(el=>{
-  const c=el.querySelector('canvas'),r=c.getBoundingClientRect(),b=el.getBoundingClientRect()
-  const x=Math.floor((b.x+b.width/2-r.x)*c.width/r.width),y=Math.floor((b.y+b.height/2-r.y)*c.height/r.height)
-  const pixel=c.getContext('2d').getImageData(x,y,1,1).data
-  return (pixel[0]+pixel[1]+pixel[2])/3
- })).toBeGreaterThan(theme==='light'?150:0)
+ if(width===390){
+  await expect(links.locator('canvas')).toHaveCount(0)
+  for(const link of await links.all()){
+   await expect(link).toBeVisible()
+   await expect(link).toHaveAttribute('href',/^https:/)
+   expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44)
+  }
+ }else{
+  await expect(links.first()).toHaveAttribute('data-glass-ready','')
+  // Check the painted glass, not just its DOM colour: a cleared WebGL backdrop was black.
+  await expect.poll(()=>links.first().evaluate(el=>{
+   const c=el.querySelector('canvas'),r=c.getBoundingClientRect(),b=el.getBoundingClientRect()
+   const x=Math.floor((b.x+b.width/2-r.x)*c.width/r.width),y=Math.floor((b.y+b.height/2-r.y)*c.height/r.height)
+   const pixel=c.getContext('2d').getImageData(x,y,1,1).data
+   return (pixel[0]+pixel[1]+pixel[2])/3
+  })).toBeGreaterThan(theme==='light'?150:0)
+ }
  await page.screenshot({path:`.local/contact-compact-${width}-${theme}.png`})
  await expect(page.locator('#contact')).not.toContainText('I’m always interested')
  await expect(page.locator('#about')).toContainText('system design')

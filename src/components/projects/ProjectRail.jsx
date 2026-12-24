@@ -16,7 +16,7 @@ export default function ProjectRail({ projects }) {
   const enter = async (project, origin, frame) => {
     if (zoomRef.current || dialogRef.current?.open) return
     originRef.current = origin
-    const zoom = startProjectZoom(frame)
+    const zoom = matchMedia('(max-width: 720px)').matches ? null : startProjectZoom(frame)
     if (zoom) {
       zoomRef.current = zoom
       try { await zoom.finished } catch { return }
@@ -68,7 +68,7 @@ export default function ProjectRail({ projects }) {
     return () => {
       zoom?.dispose()
       if (zoomRef.current === zoom) zoomRef.current = null
-      controller.current?.hide(-1)
+      controller.current?.hide?.(-1)
       delete dialog.dataset.crumpling
       dialog.close()
       document.body.style.overflow = overflow
@@ -90,9 +90,9 @@ export default function ProjectRail({ projects }) {
     const dialog = dialogRef.current
     await openingRef.current
     if (!dialog?.open || dialog !== dialogRef.current || !closingRef.current) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finishClose(); return }
+    if (matchMedia('(max-width: 720px), (prefers-reduced-motion: reduce)').matches) { finishClose(); return }
     try {
-      const poster = controller.current?.posterFor(projects.indexOf(selected))
+      const poster = controller.current?.posterFor?.(projects.indexOf(selected))
       if (!poster || poster.top >= innerHeight || poster.top + poster.height <= 0) return finishClose()
       setSnapshot(poster)
     } catch { finishClose() }
@@ -110,7 +110,7 @@ export default function ProjectRail({ projects }) {
       onClose={event => { if (!event.currentTarget.open && event.currentTarget === dialogRef.current && location.hash.startsWith('#project/')) finishClose() }}
       onClick={event => { if (event.target === dialogRef.current) close() }}>
       {snapshot && <Suspense fallback={null}><ProjectCrumple snapshot={snapshot} onReady={() => {
-        controller.current?.hide(snapshot.index)
+        controller.current?.hide?.(snapshot.index)
         dialogRef.current.dataset.crumpling = 'true'
       }} onDone={finishClose} /></Suspense>}
       <ProjectArchitecture key={selected.variant} project={selected} onClose={close} />

@@ -30,6 +30,8 @@ test('layers are readable without interaction and retain optional 3D inspection'
   }
   await cards.nth(1).click()
   await expect(page.locator('.layer-list button').nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: '3D View' })).toHaveCount(0)
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.getByRole('button', { name: '3D View', exact: true }).click()
   await expect(stage).toHaveAttribute('data-view', '3d')
   await expect(stage.getByText('Click To Inspect')).toHaveCount(3)

@@ -9,11 +9,15 @@ for (const viewport of [{ width: 2269, height: 1300 }, { width: 390, height: 844
     await page.goto('/#about')
     await expect(page.getByRole('heading', { name: 'Giovanni Peila', exact: true })).toBeAttached()
     for (const theme of ['dark', 'light']) {
-      await page.getByRole('button', { name: `Change theme to ${theme}` }).click()
+      if (viewport.width <= 720) {
+        await page.locator('.phone-trigger').click()
+        await page.locator('.phone-theme').click()
+      } else await page.getByRole('button', { name: `Change theme to ${theme}` }).click()
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
       await page.reload()
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
-      await expect(page.locator('.theme-switch')).toHaveAttribute('title', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode')
+      if (viewport.width <= 720) await expect(page.locator('.phone-theme')).toHaveText(theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode')
+      else await expect(page.locator('.theme-switch')).toHaveAttribute('title', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode')
     }
     for (const section of ['#about', '#skills', '#contact']) {
       await page.locator(section).scrollIntoViewIfNeeded()

@@ -20,6 +20,6 @@ test('direct mobile About opens with navigation available',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'})
  await page.goto('/#about')
  await expect(page.locator('.site-header')).toHaveAttribute('data-revealed','true')
- await page.getByRole('combobox',{name:'Navigate to section'}).click()
- await expect(page.getByRole('listbox')).toBeVisible()
+ await page.getByRole('button', { name: 'Navigation menu'}).click()
+ await expect(page.locator('#phone-links')).toBeVisible()
 })
