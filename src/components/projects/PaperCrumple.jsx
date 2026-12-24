@@ -716,7 +716,7 @@ const PaperCrumple = ({
       camera.position.z = viewportHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, shadow ? 2 : 1));
       renderer.setSize(viewportWidth, viewportHeight, false);
       const reach = Math.max(viewportWidth, viewportHeight);
       const angle = THREE.MathUtils.degToRad(finite(lightAngle, -35));
@@ -737,7 +737,6 @@ const PaperCrumple = ({
         posY.value = posY.target = clamp(posY.value, -limitY, limitY);
       }
       wake();
-      renderer.render(scene, camera);
     }
     function finish(instant = false) {
       if (!held) return;
@@ -969,34 +968,36 @@ const PaperCrumple = ({
     loader.setCrossOrigin('anonymous');
     function load(url) {
       return new Promise((resolve, reject) => {
-        loader.load(
-          url,
-          texture => {
-            if (disposed) {
-              texture.dispose();
-              resolve(texture);
-              return;
-            }
-            textures.add(texture);
-            texture.colorSpace = THREE.SRGBColorSpace;
-            texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-            const image = texture.image;
-            const imageAspect = image.width / image.height;
-            const targetAspect = paperWidth / paperHeight;
-            let rx = 1,
-              ry = 1;
-            if (imageFit === 'cover') {
-              if (imageAspect > targetAspect) rx = targetAspect / imageAspect;
-              else ry = imageAspect / targetAspect;
-            } else {
-              if (imageAspect > targetAspect) ry = imageAspect / targetAspect;
-              else rx = targetAspect / imageAspect;
-            }
-            texture.repeat.set(rx, ry);
-            texture.offset.set((1 - rx) / 2, (1 - ry) / 2);
+        const readyTexture = texture => {
+          if (disposed) {
+            texture.dispose();
             resolve(texture);
-          },
-          undefined,
+            return;
+          }
+          textures.add(texture);
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+          const image = texture.image;
+          const imageAspect = image.width / image.height;
+          const targetAspect = paperWidth / paperHeight;
+          let rx = 1,
+            ry = 1;
+          if (imageFit === 'cover') {
+            if (imageAspect > targetAspect) rx = targetAspect / imageAspect;
+            else ry = imageAspect / targetAspect;
+          } else {
+            if (imageAspect > targetAspect) ry = imageAspect / targetAspect;
+            else rx = targetAspect / imageAspect;
+          }
+          texture.repeat.set(rx, ry);
+          texture.offset.set((1 - rx) / 2, (1 - ry) / 2);
+          resolve(texture);
+        };
+        if (url instanceof HTMLCanvasElement) {
+          readyTexture(new THREE.CanvasTexture(url));
+          return;
+        }
+        loader.load(url, readyTexture, undefined,
           () => reject(new Error(`Unable to load paper image: ${url}. Remote images must allow CORS.`))
         );
       });
@@ -1103,7 +1104,7 @@ const PaperCrumple = ({
         aria-hidden="true"
         style={{ visibility: status === 'ready' ? 'visible' : 'hidden', filter: shadowFilter }}
       />
-      {status !== 'ready' && (
+      {status !== 'ready' && typeof src === 'string' && (
         <img
           className="paper-crumple-fallback"
           src={src || undefined}
