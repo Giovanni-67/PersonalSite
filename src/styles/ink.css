@@ -118,8 +118,7 @@
   height: 76%;
   border: 5px solid #fafaf7;
 }
-.work-wall[data-ready=true] .work-poster,
-.project-dialog[data-crumpling=true] .study-landscape { visibility: hidden; }
+.work-wall[data-ready=true] .work-poster { visibility: hidden; }
 .project-dialog { scroll-padding-top: 6.5rem; }
 .study-landscape {
   position: fixed;

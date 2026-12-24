@@ -45,9 +45,8 @@ test('carousel keyboard selection opens a project and preserves browser history'
   await expect(dialog).toBeVisible()
   await page.reload()
   await expect(page.getByRole('dialog')).toBeVisible()
-  // The exit animation requires a rendered sheet behind the restored dialog.
   await expect(page.locator('.work-wall')).toHaveAttribute('data-ready', 'true')
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveAttribute('data-crumpling', 'true')
+  await expect(page).toHaveURL(/#work$/)
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })

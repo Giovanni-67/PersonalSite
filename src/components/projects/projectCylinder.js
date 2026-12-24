@@ -83,7 +83,7 @@ function createWall(canvas, count) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
       ready[index] = true
     },
-    draw({ width, height, radius, halfHeight, arc, step, position, velocity, wind, windIndex, hidden }) {
+    draw({ width, height, radius, halfHeight, arc, step, position, velocity, wind, windIndex }) {
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform2f(loc.viewport, width, height)
@@ -93,7 +93,7 @@ function createWall(canvas, count) {
       gl.uniform1f(loc.speed, clamp(velocity / 3, -1, 1))
       for (let i=0; i<count; i++) {
         const angle = (i-position)*step
-        if (Math.cos(angle) < -.36 || i === hidden) continue
+        if (Math.cos(angle) < -.36) continue
         gl.uniform1f(loc.wind, i === windIndex ? wind : 0)
         gl.uniform1f(loc.hasPhoto, ready[i] ? 1 : 0)
         gl.uniform1f(loc.center, angle % TAU)
@@ -111,7 +111,7 @@ function createWall(canvas, count) {
 
 export function mountCylinder(canvas, projects, onSelect, onReady) {
   const count=projects.length, step=TAU/count, arc=step*.968
-  const state={ width:1, height:1, radius:1, halfHeight:1, arc, step, position:0, velocity:0, wind:0, windIndex:null, hidden:-1 }
+  const state={ width:1, height:1, radius:1, halfHeight:1, arc, step, position:0, velocity:0, wind:0, windIndex:null }
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   let renderer=null, visible=false, disposed=false, selected=0, target=0, frame=0, last=0, dragging=false
   let gust=0, previousX=null
@@ -286,36 +286,6 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
       const w=2*Math.sin(arc/2)*state.radius*scale, h=state.halfHeight*2
       return {left:rect.left+(rect.width-w)/2,top:rect.top+(rect.height-h)/2,width:w,height:h}
     },
-    posterFor(index) {
-      if (!renderer || !visible || !paper) return null
-      const rect = this.frameFor(index)
-      // Cut the painted sheet free of the wooden rollers and cords. Keep
-      // the scroll on the reverse like ink through silk.
-      const texture = scrollTexture(projects[index], index, paper, stretch)
-      const sheet = document.createElement('canvas')
-      // The short-lived folding mesh only renders at CSS pixel density.
-      sheet.height = Math.min(1033, Math.ceil(rect.height))
-      const scale = sheet.height / 1033
-      sheet.width = Math.round(676 * stretch * scale)
-      const ctx = sheet.getContext('2d')
-      ctx.scale(scale, scale)
-      ctx.drawImage(texture, -62 * stretch, -108)
-      const back = document.createElement('canvas')
-      back.width = sheet.width
-      back.height = sheet.height
-      const reverse = back.getContext('2d')
-      reverse.drawImage(sheet, 0, 0)
-      reverse.fillStyle = '#d7d7d380'
-      reverse.fillRect(0, 0, sheet.width, sheet.height)
-      const width = rect.width * .87
-      const height = rect.height * 1033 / texture.height
-      return {
-        src: sheet, backSrc: back, width, height, index,
-        left: rect.left + (rect.width - width) / 2,
-        top: rect.top + rect.height * 108 / texture.height,
-      }
-    },
-    hide(index) { state.hidden=index;paint() },
     dispose() {
       disposed=true;cancelAnimationFrame(textureFrame);clearTimeout(pending);stop();resize.disconnect();view.disconnect()
       motion.removeEventListener('change',motionChange)

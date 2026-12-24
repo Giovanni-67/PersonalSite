@@ -24,7 +24,6 @@ main:has(> .contour-background) .cinematic-intro > #about.section {
 
 .project-dialog > .contour-background { z-index: 0; }
 .project-dialog:has(> .contour-background) .study-detail { position: relative; z-index: 1; background-color: transparent; }
-.project-dialog[data-crumpling="true"] > .contour-background { visibility: hidden; }
 
 @media (forced-colors: active), print {
   .contour-background { display: none; }

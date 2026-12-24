@@ -3,23 +3,18 @@ import ProjectCylinder from './ProjectCylinder.jsx'
 import ProjectArchitecture from './ProjectArchitecture'
 import { startProjectZoom } from './projectZoom'
 
-const loadFold = () => import('./ProjectCrumple')
-
 export default function ProjectRail({ projects }) {
   const [active, setActive] = useState(0)
   const controller = useRef(null)
   const [selected, setSelected] = useState(null)
-  const [snapshot, setSnapshot] = useState(null)
-  const openingRef = useRef(Promise.resolve())
   const zoomRef = useRef(null)
-  const dialogRef = useRef(null), originRef = useRef(null), closingRef = useRef(false)
+  const dialogRef = useRef(null), originRef = useRef(null)
 
   const enter = async (project, origin, frame) => {
     if (zoomRef.current || dialogRef.current?.open) return
     originRef.current = origin
     const zoom = matchMedia('(max-width: 720px)').matches ? null : startProjectZoom(frame)
     if (zoom) {
-      loadFold().catch(() => {})
       zoomRef.current = zoom
       try { await zoom.finished } catch { return }
       if (zoomRef.current !== zoom) return
@@ -61,57 +56,22 @@ export default function ProjectRail({ projects }) {
     const overflow = zoom?.previousOverflow ?? document.body.style.overflow
     document.body.style.overflow = 'hidden'
     dialog.showModal()
-    openingRef.current = zoom
-      ? zoom.settle(dialog).catch(() => {}).then(() => {
-        zoom.dispose()
-        if (zoomRef.current === zoom) zoomRef.current = null
-      })
-      : Promise.resolve()
+    zoom?.settle(dialog).catch(() => {}).finally(() => {
+      zoom.dispose()
+      if (zoomRef.current === zoom) zoomRef.current = null
+    })
     return () => {
       zoom?.dispose()
       if (zoomRef.current === zoom) zoomRef.current = null
-      controller.current?.hide?.(-1)
-      delete dialog.dataset.crumpling
       dialog.close()
       document.body.style.overflow = overflow
-      closingRef.current = false
-      setSnapshot(null)
     }
   }, [selected])
-  const finishClose = () => {
+  const close = () => {
     dialogRef.current?.close()
     originRef.current?.focus({ preventScroll: true })
     history.replaceState(null, '', '#work')
     setSelected(null)
-    setSnapshot(null)
-    closingRef.current = false
-  }
-  // Losing the graphics context or stalling a shader must not block navigation.
-  useEffect(() => {
-    if (!snapshot) return
-    const timeout = setTimeout(finishClose, 1000)
-    return () => clearTimeout(timeout)
-  }, [snapshot])
-
-  const close = async () => {
-    if (closingRef.current) return
-    closingRef.current = true
-    const dialog = dialogRef.current
-    await openingRef.current
-    if (!dialog?.open || dialog !== dialogRef.current || !closingRef.current) return
-    if (matchMedia('(max-width: 720px), (prefers-reduced-motion: reduce)').matches) { finishClose(); return }
-    try {
-      // A slow connection or missing chunk must never trap a visitor in the dialog.
-      const loaded = await Promise.race([
-        loadFold(),
-        new Promise(resolve => setTimeout(resolve, 160)),
-      ])
-      if (!dialog.open || dialog !== dialogRef.current) return
-      if (!loaded) return finishClose()
-      const poster = controller.current?.posterFor?.(projects.indexOf(selected))
-      if (!poster || poster.top >= innerHeight || poster.top + poster.height <= 0) return finishClose()
-      setSnapshot({ ...poster, Component: loaded.default })
-    } catch { finishClose() }
   }
   return <>
     <ProjectCylinder {...{projects, controller, active, setActive}} onOpen={enter} />
@@ -123,12 +83,8 @@ export default function ProjectRail({ projects }) {
         }
       }}
       onCancel={event => { event.preventDefault(); close() }}
-      onClose={event => { if (!event.currentTarget.open && event.currentTarget === dialogRef.current && location.hash.startsWith('#project/')) finishClose() }}
+      onClose={event => { if (!event.currentTarget.open && event.currentTarget === dialogRef.current && location.hash.startsWith('#project/')) close() }}
       onClick={event => { if (event.target === dialogRef.current) close() }}>
-      {snapshot && <snapshot.Component snapshot={snapshot} onReady={() => {
-        controller.current?.hide?.(snapshot.index)
-        dialogRef.current.dataset.crumpling = 'true'
-      }} onDone={finishClose} />}
       <ProjectArchitecture key={selected.variant} project={selected} onClose={close} />
     </dialog>}
   </>

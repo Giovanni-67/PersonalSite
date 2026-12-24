@@ -30,7 +30,7 @@ export default function ContourBackground({ detail = false }) {
       const releasing = !reduced.matches && about?.hasAttribute('data-emerging')
       const edge = hero && !releasing ? Math.max(0, hero.getBoundingClientRect().bottom) : 0
       canvas.style.setProperty('--contour-inset', edge + 'px')
-      if (edge >= innerHeight || (detail && surface.hasAttribute('data-crumpling'))) return
+      if (edge >= innerHeight) return
       if (!detail && document.querySelector('.project-dialog[open]')) {
         // The project sheet owns the visible surface while modal.
         return
@@ -119,9 +119,7 @@ export default function ContourBackground({ detail = false }) {
     const theme = new MutationObserver(schedule)
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     // Unrelated DOM updates should not wake an idle renderer.
-    const isCovered = () => detail
-      ? surface.hasAttribute('data-crumpling')
-      : Boolean(document.querySelector('.project-dialog[open]'))
+    const isCovered = () => !detail && Boolean(document.querySelector('.project-dialog[open]'))
     let covered = isCovered()
     const overlays = new MutationObserver(() => {
       const next = isCovered()
@@ -129,7 +127,7 @@ export default function ContourBackground({ detail = false }) {
       covered = next
       schedule()
     })
-    overlays.observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:['open','data-crumpling']})
+    overlays.observe(document.body, {subtree:true,childList:true,attributes:true,attributeFilter:['open']})
     if (about) theme.observe(about, { attributes: true, attributeFilter: ['data-emerging'] })
     initialize()
 

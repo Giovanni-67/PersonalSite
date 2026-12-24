@@ -101,7 +101,7 @@ test('stationary dropdowns repaint the glass after changing themes', async ({pag
   }
 })
 
-test('closing a study folds a single poster, then restores the selected scroll and focus', async ({page}) => {
+test('closing a study immediately restores the selected scroll and focus', async ({page}) => {
   await page.goto('/#work')
   const wall = page.locator('.work-wall[data-ready=true]')
   await wall.press('ArrowRight')
@@ -109,15 +109,16 @@ test('closing a study folds a single poster, then restores the selected scroll a
   await wall.press('Enter')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toHaveAccessibleName('Exam Registration System')
+  await dialog.evaluate(el => {
+    el.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}))
+    if (el.open) throw new Error('Escape left the dialog open waiting for animation')
+  })
   await page.keyboard.press('Escape')
-  await page.keyboard.press('Escape')
-  await expect(dialog.locator('.project-crumple canvas')).toBeVisible()
   const alpha = () => wall.locator('canvas').evaluate(el => {
     const ctx = document.createElement('canvas').getContext('2d')
     ctx.drawImage(el, 0, 0, 100, 100)
     return ctx.getImageData(50, 50, 1, 1).data[3]
   })
-  await expect.poll(alpha).toBe(0)
   await expect(dialog).toHaveCount(0)
   await expect.poll(alpha).toBe(255)
   await expect(wall).toBeFocused()
