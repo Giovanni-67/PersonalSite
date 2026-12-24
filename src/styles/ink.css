@@ -262,6 +262,11 @@
   line-height: 1.56;
 }
 #about .about-resume-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1rem;
+  font-weight: 550;
   color: var(--seal);
   text-decoration: underline;
   text-underline-offset: .18em;

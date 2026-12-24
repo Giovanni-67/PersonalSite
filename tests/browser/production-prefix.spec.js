@@ -31,7 +31,7 @@ test('Pages build serves the complete courtyard and all asset bytes below /Perso
     await expect(page.locator('video')).toHaveJSProperty('error', null)
     await page.keyboard.press('Escape')
     await expect(page.locator('#about')).toBeInViewport()
-    const resume=page.locator('#about').getByRole('link',{name:'download my résumé'})
+    const resume=page.locator('#about').getByRole('link',{name:'Resume',exact:true})
     await expect(resume).toHaveAttribute('href', base + 'assets/Giovanni_Peila_Resume.pdf')
     await expect(resume).toHaveAttribute('download', '')
     const pdf=await request.get(origin + await resume.getAttribute('href'))
