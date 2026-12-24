@@ -32,3 +32,5 @@ import './styles/contact-details.css'
 
 import './styles/readability.css'
 import './styles/ink.css'
+
+import './styles/phone.css'

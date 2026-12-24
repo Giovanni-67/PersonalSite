@@ -6,6 +6,21 @@ for(const width of [1440,1024,390,320])for(const theme of ['light','dark'])test(
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto('/#about')
  const shell=page.locator('.nav-shell--glass'),nav=page.getByRole('navigation',{name:'Primary navigation'})
+ if(width<=720){
+  const trigger=nav.getByRole('button',{name:'Navigation menu'})
+  await trigger.press('Enter')
+  await expect(nav.locator('#phone-links a')).toHaveCount(6)
+  await expect(nav.locator('.phone-theme')).toHaveText(theme==='dark'?'Switch to light mode':'Switch to dark mode')
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await nav.getByRole('link',{name:'Work',exact:true}).click()
+  await expect(page).toHaveURL(/#work$/)
+  await expect(trigger).toHaveAttribute('aria-expanded','false')
+  await trigger.click()
+  await nav.locator('.phone-theme').click()
+  await trigger.click()
+ }else{
  await expect(shell).toHaveAttribute('data-glass-ready','')
  await expect(shell).toHaveAttribute('data-glass-tone',theme)
  await expect(page.locator('.theme-swatch')).toHaveCount(0)
@@ -34,8 +49,9 @@ for(const width of [1440,1024,390,320])for(const theme of ['light','dark'])test(
   await expect(menu).toHaveAttribute('aria-expanded','false')
  }
  await page.locator('.theme-switch').click()
+ }
  const opposite=theme==='dark'?'light':'dark'
- await expect(shell).toHaveAttribute('data-glass-tone',opposite)
+ if(width>720) await expect(shell).toHaveAttribute('data-glass-tone',opposite)
  await expect(page.locator('html')).toHaveAttribute('data-theme',opposite)
  const next=page.getByRole('button',{name:'Next project'})
  await next.scrollIntoViewIfNeeded();await next.hover()

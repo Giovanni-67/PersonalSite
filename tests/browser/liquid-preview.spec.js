@@ -47,10 +47,10 @@ test('touch layout keeps mobile navigation usable without desktop glass or point
     const page = await context.newPage()
     await page.goto(baseURL + '#about')
     await expect(page.locator('[data-glass-highlight]')).toHaveCount(0)
-    await page.getByRole('combobox', { name: 'Navigate to section' }).tap()
-    await page.getByRole('listbox').getByRole('option', { name: 'Work', exact: true }).tap()
+    await page.getByRole('button', { name: 'Navigation menu' }).tap()
+    await page.getByRole('link', { name: 'Work', exact: true }).tap()
     await expect(page.locator('#work h2')).toBeInViewport()
-    await expect(page.getByRole('combobox', { name: 'Navigate to section' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Navigation menu' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1)
   } finally { await context.close() }
 })
