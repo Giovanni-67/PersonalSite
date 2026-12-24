@@ -184,12 +184,22 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
     }
     paint(); wake()
   }
-  let stretch = 1, paper, pending
+  let stretch = 1, paper, pending, textureFrame
   const upload = wall => {
     if (disposed || renderer !== wall || !paper) return
-    projects.forEach((project, i) => wall.upload(i, scrollTexture(project, i, paper, stretch)))
-    onReady(true)
-    wake()
+    cancelAnimationFrame(textureFrame)
+    let i = 0
+    const uploadNext = () => {
+      if (disposed || renderer !== wall) return
+      wall.upload(i, scrollTexture(projects[i], i, paper, stretch))
+      i++
+      if (i < projects.length) textureFrame = requestAnimationFrame(uploadNext)
+      else {
+        onReady(true)
+        wake()
+      }
+    }
+    uploadNext()
   }
   const size=() => {
     const rect=canvas.getBoundingClientRect()
@@ -205,8 +215,9 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
       if (paper && wall) pending = setTimeout(()=>upload(wall),160)
     }
     const dpr=Math.min(devicePixelRatio || 1,1.5,2304/Math.max(1,rect.width))
-    canvas.width=Math.round(rect.width*dpr)
-    canvas.height=Math.round(rect.height*dpr)
+    const width = Math.round(rect.width*dpr), height = Math.round(rect.height*dpr)
+    if (canvas.width !== width) canvas.width = width
+    if (canvas.height !== height) canvas.height = height
     paint()
   }
   const initialize=() => {
@@ -282,24 +293,31 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
       // the scroll on the reverse like ink through silk.
       const texture = scrollTexture(projects[index], index, paper, stretch)
       const sheet = document.createElement('canvas')
-      sheet.width = Math.round(676 * stretch)
-      sheet.height = 1033
+      // The short-lived folding mesh only renders at CSS pixel density.
+      sheet.height = Math.min(1033, Math.ceil(rect.height))
+      const scale = sheet.height / 1033
+      sheet.width = Math.round(676 * stretch * scale)
       const ctx = sheet.getContext('2d')
+      ctx.scale(scale, scale)
       ctx.drawImage(texture, -62 * stretch, -108)
-      const src = sheet.toDataURL('image/jpeg', .96)
-      ctx.fillStyle = '#d7d7d380'
-      ctx.fillRect(0, 0, sheet.width, sheet.height)
+      const back = document.createElement('canvas')
+      back.width = sheet.width
+      back.height = sheet.height
+      const reverse = back.getContext('2d')
+      reverse.drawImage(sheet, 0, 0)
+      reverse.fillStyle = '#d7d7d380'
+      reverse.fillRect(0, 0, sheet.width, sheet.height)
       const width = rect.width * .87
-      const height = rect.height * sheet.height / texture.height
+      const height = rect.height * 1033 / texture.height
       return {
-        src, backSrc: sheet.toDataURL('image/jpeg', .88), width, height, index,
+        src: sheet, backSrc: back, width, height, index,
         left: rect.left + (rect.width - width) / 2,
         top: rect.top + rect.height * 108 / texture.height,
       }
     },
     hide(index) { state.hidden=index;paint() },
     dispose() {
-      disposed=true;clearTimeout(pending);stop();resize.disconnect();view.disconnect()
+      disposed=true;cancelAnimationFrame(textureFrame);clearTimeout(pending);stop();resize.disconnect();view.disconnect()
       motion.removeEventListener('change',motionChange)
       document.removeEventListener('visibilitychange',visibility)
       canvas.removeEventListener('webglcontextlost',lost)

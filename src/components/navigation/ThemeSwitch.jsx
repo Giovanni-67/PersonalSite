@@ -15,5 +15,5 @@ export default function ThemeSwitch({ theme, onChange, compact }) {
     document.startViewTransition(apply)
   }
   if (compact) return <button className="phone-theme" onClick={changeTheme}>Switch to {next} mode</button>
-  return <GlassButton tint={0} pull={false} className="theme-switch glass-theme-control" type="button" aria-label={`Change theme to ${next}`} title={`Switch to ${next} mode`} onClick={changeTheme}>{theme === 'dark' ? 'Light' : 'Dark'}</GlassButton>
+  return <GlassButton material="tinted" pull={false} className="theme-switch glass-theme-control" type="button" aria-label={`Change theme to ${next}`} title={`Switch to ${next} mode`} onClick={changeTheme}>{theme === 'dark' ? 'Light' : 'Dark'}</GlassButton>
 }

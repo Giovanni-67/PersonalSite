@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { lazy, Suspense } from 'react'
-const ProjectCrumple = lazy(() => import('./ProjectCrumple'))
 import ProjectCylinder from './ProjectCylinder.jsx'
 import ProjectArchitecture from './ProjectArchitecture'
 import { startProjectZoom } from './projectZoom'
+
+const loadFold = () => import('./ProjectCrumple')
+
 export default function ProjectRail({ projects }) {
   const [active, setActive] = useState(0)
   const controller = useRef(null)
@@ -18,6 +19,7 @@ export default function ProjectRail({ projects }) {
     originRef.current = origin
     const zoom = matchMedia('(max-width: 720px)').matches ? null : startProjectZoom(frame)
     if (zoom) {
+      loadFold().catch(() => {})
       zoomRef.current = zoom
       try { await zoom.finished } catch { return }
       if (zoomRef.current !== zoom) return
@@ -84,6 +86,13 @@ export default function ProjectRail({ projects }) {
     setSnapshot(null)
     closingRef.current = false
   }
+  // Losing the graphics context or stalling a shader must not block navigation.
+  useEffect(() => {
+    if (!snapshot) return
+    const timeout = setTimeout(finishClose, 1000)
+    return () => clearTimeout(timeout)
+  }, [snapshot])
+
   const close = async () => {
     if (closingRef.current) return
     closingRef.current = true
@@ -92,9 +101,16 @@ export default function ProjectRail({ projects }) {
     if (!dialog?.open || dialog !== dialogRef.current || !closingRef.current) return
     if (matchMedia('(max-width: 720px), (prefers-reduced-motion: reduce)').matches) { finishClose(); return }
     try {
+      // A slow connection or missing chunk must never trap a visitor in the dialog.
+      const loaded = await Promise.race([
+        loadFold(),
+        new Promise(resolve => setTimeout(resolve, 160)),
+      ])
+      if (!dialog.open || dialog !== dialogRef.current) return
+      if (!loaded) return finishClose()
       const poster = controller.current?.posterFor?.(projects.indexOf(selected))
       if (!poster || poster.top >= innerHeight || poster.top + poster.height <= 0) return finishClose()
-      setSnapshot(poster)
+      setSnapshot({ ...poster, Component: loaded.default })
     } catch { finishClose() }
   }
   return <>
@@ -109,10 +125,10 @@ export default function ProjectRail({ projects }) {
       onCancel={event => { event.preventDefault(); close() }}
       onClose={event => { if (!event.currentTarget.open && event.currentTarget === dialogRef.current && location.hash.startsWith('#project/')) finishClose() }}
       onClick={event => { if (event.target === dialogRef.current) close() }}>
-      {snapshot && <Suspense fallback={null}><ProjectCrumple snapshot={snapshot} onReady={() => {
+      {snapshot && <snapshot.Component snapshot={snapshot} onReady={() => {
         controller.current?.hide?.(snapshot.index)
         dialogRef.current.dataset.crumpling = 'true'
-      }} onDone={finishClose} /></Suspense>}
+      }} onDone={finishClose} />}
       <ProjectArchitecture key={selected.variant} project={selected} onClose={close} />
     </dialog>}
   </>

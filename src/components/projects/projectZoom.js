@@ -16,13 +16,8 @@ export function startProjectZoom({ scene, rect }) {
   const y = rect.top + rect.height * .52
   const dx = x - innerWidth / 2
   const dy = y - innerHeight / 2
-  const root = document.getElementById('root')
-  const bounds = root.getBoundingClientRect()
-  const timing = { duration: 680, easing: 'cubic-bezier(.42,0,.2,1)', fill: 'both' }
-  const camera = root.animate([
-    { transform: 'none' },
-    { transform: 'translate(' + -dx + 'px,' + -dy + 'px) scale(' + Math.max(innerWidth / width, innerHeight / height) + ')' },
-  ].map(frame => ({ ...frame, transformOrigin: (x - bounds.left) + 'px ' + (y - bounds.top) + 'px' })), timing)
+  // Only composite the painting. Scaling the entire site rerasterizes every section.
+  const timing = { duration: 360, easing: 'cubic-bezier(.42,0,.2,1)', fill: 'both' }
   const travel = painting.animate([
     { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + width / painting.offsetWidth + ',' + height / painting.offsetHeight + ')' },
     { transform: 'none' },
@@ -36,14 +31,12 @@ export function startProjectZoom({ scene, rect }) {
     previousOverflow,
     settle(dialog) {
       dialog.append(stage)
-      camera.cancel()
       return stage.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 370, easing: 'ease-out', fill: 'forwards',
+        duration: 150, easing: 'ease-out', fill: 'forwards',
       }).finished
     },
     dispose() {
       stage.remove()
-      camera.cancel()
       travel.cancel()
       reveal.cancel()
     },

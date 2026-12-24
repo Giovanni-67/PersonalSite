@@ -11,7 +11,7 @@ export default function GlassNavigationTabs({value,onValueChange,options}) {
       onClick={value === option.value ? () => onValueChange(option.value) : undefined}
       className="persistent-glass-tab relative inline-flex">
       {value===option.value&&<span data-glass-highlight="" aria-hidden="true" className="persistent-glass-highlight">
-        <GlassCard tint={.12} blur={.5} className="resting-tab-glass rounded-full"/>
+        <GlassCard material="tinted" blur={.5} className="resting-tab-glass rounded-full"/>
       </span>}
       <span className="tab-label">{option.label}</span>
     </SegmentedControlItem>)}
