@@ -1,3 +1,4 @@
+import usePhone from '../../hooks/usePhone'
 import BrushScript from '../effects/BrushScript'
 import { GlassSelect } from '../liquid-glass/glass-select'
 import Lanterns from './Lanterns'
@@ -152,6 +153,7 @@ function catchLanterns(stage, { origins, height }) {
 }
 
 export default function Skills() {
+  const phone = usePhone()
   const stage = useRef(null)
   const [snapshot, setSnapshot] = useState(null)
   const stopDrop = useRef()
@@ -174,7 +176,7 @@ export default function Skills() {
       root.closest('#skills').scrollIntoView({ block: 'start', behavior: 'instant' })
     }
     // Only regroup when changing the filter. View changes reuse the live lanterns.
-    setSnapshot(!list && id !== project ? capture(root, filters.get(id) || all) : null)
+    setSnapshot(!phone && !list && id !== project ? capture(root, filters.get(id) || all) : null)
     setProject(id)
     setList(nextList)
     select(null)
@@ -211,17 +213,20 @@ export default function Skills() {
             <button aria-pressed={list} onClick={() => change(true)}>
               List
             </button>
-            <GlassSelect
+            {phone ? <select aria-label="Skills by project" className="phone-select" value={project || 'all'}
+              onChange={e=>change(list,e.target.value==='all' ? '' : e.target.value)}>
+              {projectOptions.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}
+            </select> : <GlassSelect
               className="project-glass-chooser skill-chooser"
               tempo="quick"
               label={<span className="sr-only">Skills by project</span>}
               value={project || 'all'}
               onValueChange={(value) => value && change(list, value === 'all' ? '' : value)}
               options={projectOptions}
-            />
+            />}
           </div>
         </div>
-        <div className="gravity-stage" data-paper="true" ref={stage} data-filtered={!!project}>
+        <div className="gravity-stage" data-paper="true" ref={stage} data-filtered={!!project} style={{'--phone-rows':Math.ceil(group.names.length/3),'--phone-cols':Math.min(3,group.names.length)}}>
           <div className="departures" aria-hidden="true" />
           <div className="skill-inventory" inert={!list}>
             {rows.map((row) => (

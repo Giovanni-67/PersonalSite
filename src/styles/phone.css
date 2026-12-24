@@ -75,6 +75,33 @@
     min-height: 44px;
     text-overflow: ellipsis;
   }
+  #about .about-aperture { padding-bottom: 46vw; }
+  #about .painting.ink {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: 80% center;
+    mask: linear-gradient(transparent, #0002 20%, #0002 calc(100% - 48vw), #000b calc(100% - 20vw), transparent);
+  }
+  #education .coursework__summary, #education .coursework__summary p { transition: none; }
+  #experience .river-mist { animation: none; }
+  #experience .ink-river { animation: none; }
+  #education::before {
+    bottom: auto;
+    height: 1050px;
+    background-size: auto 100%;
+    background-position: right top;
+  }
+  :root[data-theme] :is(#work, #education, #skills)::before { filter: none; }
+  :root[data-theme=dark] :is(#work, #education, #skills)::before {
+    filter: invert(1) hue-rotate(180deg);
+  }
+  #experience :is(.stump-tale, .river-panda, .river-tiger, .lotus-tale) {
+    filter: none;
+    opacity: 1;
+  }
+  #experience .river-tiger { width: 7%; }
+  #experience .river-panda { width: 6%; }
   #work .work-wall {
     position: relative;
     touch-action: pan-y pinch-zoom;
@@ -118,4 +145,33 @@
   .phone-scroll-copy p { margin-top: .8rem; font-size: 1rem; line-height: 1.38; }
   #work .work-summary p, #work .work-link-text-arrow { display: none; }
   #work .work-link-arrow { display: inline-block; }
+  #skills { padding-bottom: 1rem; }
+  #contact .contact-channel { border-radius: 32px; }
+  #contact { padding-top: 3rem; }
+  #skills .gravity-stage[data-paper=true][data-phase=list] { min-height: 0; height: auto; }
+  #skills .gravity-stage[data-paper=true][data-phase=hang] {
+    min-height: 0;
+    height: calc(var(--phone-rows) * clamp(140px, 38vw, 174px));
+    margin-top: 1rem;
+  }
+  #skills [data-phase=hang] .skill-inventory { display: none; }
+  #skills [data-filtered=true] .cord-window { height: 100%; overflow: visible; }
+  #skills .gravity-stage .lanterns {
+    min-width: 0;
+    inset: 0;
+    height: 100%;
+    --columns: var(--phone-cols);
+    --rows: var(--phone-rows);
+  }
+  #skills .lanterns span {
+    text-align: center;
+    overflow-wrap: anywhere;
+    max-width: 98%;
+  }
+  #skills .project-cord {
+    background-size: 100% calc(100% / var(--phone-rows));
+    background-repeat: repeat-y;
+  }
+  #skills .gravity-stage .lanterns button:last-child { grid-column: auto; }
+  #skills .gravity-stage .lanterns button:nth-of-type(3n+1):last-child:not(:only-of-type) { grid-column: 2; }
 }

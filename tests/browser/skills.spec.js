@@ -60,7 +60,7 @@ for (const viewport of [
   })
 }
 
-for (const width of [390, 1440]) {
+for (const width of [900, 1440]) {
   test(`project selection drops unrelated lanterns before catching the stack on one cord at ${width}px`, async ({
     page,
   }) => {
@@ -138,8 +138,7 @@ for (const width of [390, 1440]) {
       pivot.style.transform = saved
       return extra
     })
-    if (width === 1440) expect(overflow).toBe(0)
-    else expect(overflow).toBeGreaterThan(0)
+    expect(overflow).toBe(0)
     await expect(field.locator('span')).toHaveText(['Java', 'Velocity', 'Maven', 'Git', 'GitHub'])
     await expect(root.locator('.departures canvas,.skill-map')).toHaveCount(0)
     await field.getByRole('button', { name: 'GitHub' }).press('Enter')
@@ -186,5 +185,30 @@ for (const width of [390, 1440]) {
     await expect(items).toHaveCount(28)
     await expect(stage).toHaveAttribute('data-phase', 'list')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  })
+}
+
+for (const width of [320, 390, 720]) {
+  test('phone lanterns fit every filter and list collapses at ' + width, async ({page}) => {
+    await page.setViewportSize({width, height: 844})
+    await page.goto('/#skills')
+    const picker = page.locator('#skills select')
+    await expect(picker.locator('option')).toHaveCount(7)
+    for (const index of [1,2,3,4,5,6,0]) {
+      await picker.selectOption({index})
+      const stage = page.locator('.gravity-stage')
+      await expect(stage).toHaveAttribute('data-phase','hang')
+      expect(await stage.evaluate(el=>{
+        const bounds=el.getBoundingClientRect()
+        const items=[...el.querySelectorAll('.lanterns button')]
+        return items.length>0 && items.every(button=>{
+          const box=button.querySelector("span").getBoundingClientRect()
+          return box.left>=bounds.left-1 && box.right<=bounds.right+1 && box.bottom<=bounds.bottom+1
+        })
+      })).toBe(true)
+    }
+    await page.getByRole('button',{name:'List',exact:true}).click()
+    await expect(page.locator('.gravity-stage')).toHaveAttribute('data-phase','list')
+    expect(await page.evaluate(()=>document.querySelector('#contact-title').getBoundingClientRect().top-document.querySelector('.skill-inventory').getBoundingClientRect().bottom)).toBeLessThan(160)
   })
 }
