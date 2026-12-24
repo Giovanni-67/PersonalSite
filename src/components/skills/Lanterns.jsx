@@ -162,6 +162,12 @@ export default function Lanterns({ icons, names, selected, select, list, filtere
     })
     controller.current = (next) => {
       drag = null
+      // Filtering remounts the observer. A quick view change can arrive
+      // before its first callback, while the new cord is already visible.
+      if (next !== showingList && !active && !reduce.matches) {
+        const rect = root.getBoundingClientRect()
+        active = rect.bottom > 0 && rect.top < innerHeight
+      }
       showingList = next
       motion.switchTo(next, reduce.matches || !active)
       resume()
