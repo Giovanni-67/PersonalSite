@@ -261,6 +261,11 @@
   font-size: clamp(1.05rem, 1.34vw, 1.45rem);
   line-height: 1.56;
 }
+#about .about-resume-link {
+  color: var(--seal);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
 .painting {
   position: absolute;
   inset: 0;
