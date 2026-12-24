@@ -266,8 +266,9 @@ for (const width of [320, 1440]) {
     const tabs = page.getByRole('tablist', { name: 'Experience timeline' }).getByRole('tab')
     const painting = page.locator('#experience .river')
     const story = painting.locator('.ink-river > *')
+    await expect(tabs).toHaveCount(4)
     await tabs.first().focus()
-    for (const [index, name] of ['lotus-tale', 'stump-tale', 'river-panda', 'river-tiger', 'ink-dragon'].entries()) {
+    for (const [index, name] of ['lotus-tale', 'stump-tale', 'river-panda', 'ink-dragon'].entries()) {
       if (index) await page.keyboard.press('ArrowRight')
       await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true')
       await expect(story).toHaveCount(1)
@@ -275,6 +276,7 @@ for (const width of [320, 1440]) {
       await painting.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
       await expect(story).toBeInViewport({ ratio: .95 })
     }
+    await expect(page.getByRole('button', { name: 'Next experience' })).toBeDisabled()
     await page.keyboard.press('Home')
     await expect(story).toHaveClass('lotus-tale')
   })
