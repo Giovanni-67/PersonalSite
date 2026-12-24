@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+<filter id="cloud" x="-30%" y="-50%" width="160%" height="200%">
+<feTurbulence type="fractalNoise" baseFrequency=".006 .02" numOctaves="4" result="noise"/>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="100" xChannelSelector="R" yChannelSelector="G"/>
+<feGaussianBlur stdDeviation="5"/>
+</filter>
+<linearGradient id="veil" x2="0" y2="1">
+<stop stop-color="white" stop-opacity="0"/><stop offset=".22" stop-color="white"/><stop offset=".79" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<rect x="-100" y="30" width="1200" height="440" fill="url(#veil)" filter="url(#cloud)"/>
+</svg>

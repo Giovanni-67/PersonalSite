@@ -1,0 +1,6 @@
+
+@media(prefers-reduced-motion:no-preference){body,.section,.project-gallery,.project-dialog,.nav-shell,.gallery-open{transition:background-color .35s ease,color .35s ease,border-color .35s ease}}
+.theme-switch{min-height:44px;gap:9px}.theme-switch:hover{background:var(--bone-deep)}
+.site-header[data-tone="dark"] .theme-switch:hover{background:var(--jade-deep)}
+.theme-switch:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.project-dialog .detail-link{color:var(--ink);border-bottom:2px solid var(--jade);text-decoration:none}

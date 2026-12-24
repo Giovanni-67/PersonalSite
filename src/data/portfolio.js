@@ -2,6 +2,7 @@ export const projects = [
   {
     title: 'Newton — AI Study Companion',
     variant: 'newton',
+    category: 'Entrepreneurial experience',
     context: 'Team Twofold · Cal Poly AI Hackathon · November 2026',
     stack: ['TypeScript', 'Next.js', 'Supabase'],
     description: 'An AI study companion that reads handwritten algebra and gives students hints grounded in their own work.',
@@ -16,6 +17,7 @@ export const projects = [
   {
     title: 'Exam Registration System',
     variant: 'exam',
+    category: 'Technical project',
     stack: ['Python', 'Flask', 'MySQL'],
     context: 'CIT 260: Systems Analysis and Design · Aug–Dec 2025',
     description: 'A full-stack application with student and instructor/admin portals for managing exams and registration.',
@@ -29,6 +31,7 @@ export const projects = [
   {
     title: 'Minecraft Server Development',
     variant: 'minecraft',
+    category: 'Professional experience',
     context: 'Developer · WindPvP · Aug 2026–present',
     stack: ['Java', 'Velocity', 'Maven', 'Git/GitHub'],
     description: 'An unpaid contributor working with the founder on a two-person team, learning an existing Java codebase through focused pull requests and Maven build checks.',
@@ -43,6 +46,8 @@ export const projects = [
   {
     title: 'SLO Opportunities',
     variant: 'slo',
+    url: 'https://giovanni-67.github.io/Cal-Poly-Opportunities/',
+    category: 'Independent project',
     status: 'Currently Building',
     stack: ['JavaScript', 'HTML', 'CSS'],
     description: 'An independent discovery tool helping Cal Poly students find clubs, research, competitions, and hands-on opportunities by major or interest.',
@@ -51,6 +56,7 @@ export const projects = [
   {
     title: 'Rewind',
     variant: 'rewind',
+    category: 'Independent project',
     status: 'Currently Building',
     stack: ['JavaScript SDK', 'Gemini', 'Playwright'],
     description: 'An AI-powered, privacy-first debugging platform in development that aims to turn website bug reports into reproducible tests.',
@@ -60,7 +66,7 @@ export const projects = [
       'The planned dashboard shows the timeline, suspected cause, generated test, and reproduction result.',
     ],
   },
-  { title: 'Redis-like Network Service', variant: 'redis', status: 'Currently Building', stack: ['Python', 'TCP sockets', 'Threading', 'JSON'], description: 'A learning-oriented TCP client/server service inspired by Redis, built to explore networking, concurrency, and race conditions.', details: ['Implemented PING, SET, GET, and DEL commands', 'JSON-based data persistence', 'Multithreaded support for multiple clients'] },
+  { title: 'Redis-like Network Service', variant: 'redis', category: 'Technical project', status: 'Currently Building', stack: ['Python', 'TCP sockets', 'Threading', 'JSON'], description: 'A learning-oriented TCP client/server service inspired by Redis, built to explore networking, concurrency, and race conditions.', details: ['Implemented PING, SET, GET, and DEL commands', 'JSON-based data persistence', 'Multithreaded support for multiple clients'] },
 ]
 
 export const experience = [
@@ -80,21 +86,21 @@ export const education = [
 // Newest first, following Giovanni’s course sequence. Courses taken together
 // remain adjacent; catalog numbering is not a substitute for chronology.
 export const courses = [
-  { code: 'CSC 2001', title: 'Data Structures', summary: 'Covers data structures, recursion, mutable and immutable data, and algorithm analysis, with an emphasis on designing and testing programs.' },
-  { code: 'CSC 1000', title: 'Computing Majors Orientation', summary: 'Introduces the computing majors and their academic paths at Cal Poly.' },
-  { code: 'CIT 230', title: 'Advanced Java', summary: 'Built on Java fundamentals with application-development topics such as collections, networking, JDBC, client/server techniques, and XML.' },
-  { code: 'CS 202', title: 'Computer Science II', summary: 'Extended core programming practice through data structures, problem-solving, and more substantial program design.' },
-  { code: 'CIT 130', title: 'Beginning Java', summary: 'Introduced Java through control structures, object-oriented programming, file input/output, error handling, and simple graphical interfaces.' },
-  { code: 'CIT 260', title: 'Systems Analysis & Design', summary: 'Applied requirements analysis, system design, testing, and deployment practices through a structured software-development lifecycle project.' },
-  { code: 'CIT 180', title: 'Database Concepts & SQL', summary: 'Covered data modeling, relational database design, and hands-on SQL work using MySQL.' },
-  { code: 'CIT 129', title: 'Introduction to Programming', summary: 'Introduced programming problem-solving and algorithm development, including user input/output, loops, decisions, arrays, documentation, and translating algorithms into working programs.' },
-  { code: 'AP CS A', title: 'AP Computer Science A', summary: 'Developed object-oriented programming and algorithmic problem-solving skills in Java.' },
+  { code: 'CSC 2001', title: 'Data Structures', summary: 'Designs and analyzes data structures in Java, choosing representations to fit a problem and comparing mutable with immutable data. Develops structural recursion and divide-and-conquer algorithms such as merge sort, traces function calls and scope, and evaluates average- and worst-case behavior. Emphasizes decomposition, debugging, and tests alongside implementation.', source: 'https://www.brinckerhoff.org/clements/2268-csc2001/index.html', sourceLabel: 'Course outline' },
+  { code: 'CSC 1000', title: 'Computing Majors Orientation', summary: 'Introduces the computing majors and the habits and resources that support academic success. Covers mentoring, building a learning community, personal well-being, and navigating department and university support. Also examines inclusion in computing and the responsibilities computing professionals have to society.', source: 'https://catalog.calpoly.edu/courses/csc/', sourceLabel: 'Catalog description' },
+  { code: 'CIT 230', title: 'Advanced Java', summary: 'Extends object-oriented Java programming through inheritance and polymorphism. Applies those concepts in programs with graphical displays, basic animation, and multimedia elements, connecting class design with interactive application behavior. Builds directly on the Java foundations established in CIT 130.', sourceNote: 'Lina Shoshani · Spring 2026 instructor syllabus' },
+  { code: 'CS 202', title: 'Computer Science II', summary: 'Develops larger C++ programs using classes, abstract data types, inheritance, composition, operator overloading, and templates. Covers pointers, dynamic arrays, linked lists, stacks, queues, recursion, searching, and sorting, with string and file processing. Emphasizes program specification, design, testing, and debugging rather than isolated syntax exercises.', source: 'https://bellagio.csn.edu/~kmess/syllabi/cs202-syllabus.pdf', sourceLabel: 'Instructor syllabus' },
+  { code: 'CIT 130', title: 'Beginning Java', summary: 'Develops Java programs using classes, objects, loops, decisions, data structures, and modular design. Covers file input/output, error handling, and graphical displays built with GUI components. Emphasizes solving problems with the language’s syntax and semantics, alongside consistent programming style and documentation.', sourceNote: 'Lina Shoshani · Fall 2025 instructor syllabus' },
+  { code: 'CIT 260', title: 'Systems Analysis & Design', summary: 'Connects the traditional systems development life cycle with Agile methods, Scrum roles, and stakeholder responsibilities. Covers gathering requirements, assessing feasibility, and producing project plans, data flow diagrams, entity diagrams, and decision trees. The course project uses Jira sprints, planning, reviews, and retrospectives alongside database, interface, and implementation design.', sourceNote: 'Karen Coombs · Fall 2025 instructor syllabus' },
+  { code: 'CIT 180', title: 'Database Concepts & SQL', summary: 'Introduces data modeling and relational database design alongside hands-on SQL. Connects the structure of a database with the queries used to work with its data, building a foundation for designing relational systems and expressing data requests in Structured Query Language.', source: 'https://www.csn.edu/jumpstart', sourceLabel: 'Course description' },
+  { code: 'CIT 129', title: 'Introduction to Programming', summary: 'Builds algorithmic problem-solving skills with RAPTOR and Python. Covers calculations, input/output, selection and repetition structures, arrays, Python lists, and functions, with an introduction to number systems. Emphasizes translating a sequence of steps into a working program and using readable code and documentation.', sourceNote: 'James Pristas · Spring 2025 instructor syllabus' },
+  { code: 'AP CS A', title: 'AP Computer Science A', summary: 'Introduces college-level computer science through Java. Covers using objects and methods, selection and iteration, class design, and data collections such as arrays, ArrayLists, and two-dimensional arrays. Develops the ability to design algorithms, implement and test programs, analyze code, and document solutions.', source: 'https://apstudents.collegeboard.org/courses/ap-computer-science-a', sourceLabel: 'College Board course overview' },
 ]
 
 export const skills = [
-  { label: 'Programming & web languages', items: ['Java', 'Python', 'C++', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS'] },
-  { label: 'Frameworks & technologies', items: ['React', 'Next.js', 'Node.js', 'Flask', 'Supabase', 'PostgreSQL', 'MySQL', 'Google OAuth', 'GSAP', 'Vite'] },
-  { label: 'Tools & environments', items: ['Git', 'GitHub', 'Maven', 'Vercel', 'Groq', 'Qwen', 'Deepgram', 'VLM integration', 'Vitest', 'Playwright'] },
-  { label: 'Areas of interest', items: ['Frontend development', 'UI design and interaction', 'Backend development', 'Artificial intelligence and machine learning', 'Systems and networking'] },
+  { label: 'Programming & Web Languages', items: ['Java', 'Python', 'C++', 'JavaScript', 'TypeScript', 'SQL', 'HTML', 'CSS'] },
+  { label: 'Frameworks & Data', items: ['React', 'Next.js', 'Node.js', 'Flask', 'PostgreSQL', 'MySQL', 'Google OAuth', 'GSAP', 'Vite'] },
+  { label: 'Tools & Platforms', items: ['Git', 'GitHub', 'Maven', 'Supabase', 'Vercel', 'Groq', 'Qwen', 'Deepgram', 'VLM integration', 'Vitest', 'Playwright'] },
+  { label: 'Areas Of Interest', items: ['Frontend development', 'UI design and interaction', 'Backend development', 'Artificial intelligence and machine learning', 'System design'] },
   { label: 'Spoken languages', items: ['English (native/bilingual)', 'Mandarin (native/bilingual)'] },
 ]

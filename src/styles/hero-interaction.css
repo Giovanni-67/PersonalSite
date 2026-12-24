@@ -1,0 +1,12 @@
+
+.hero--experimental{min-height:100svh;padding:130px 0 40px;overflow:hidden}
+.hero--experimental h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(5rem,14vw,23rem);letter-spacing:-.065em;line-height:.82;margin-bottom:60px;position:relative;pointer-events:none}
+.hero--experimental .fluid-surface{inset:12% 0 12% 35%;width:65%;height:76%;mask-image:linear-gradient(90deg,transparent,#000 28%);opacity:.95}
+.hero-bottom{position:relative;align-items:center}
+.hero-actions .button{border-radius:999px;padding-inline:24px}
+.hero--experimental .hero-role{font-size:clamp(.9rem,1.2vw,1.3rem)}
+@media(max-width:560px){.hero--experimental h1{font-size:23vw;margin-bottom:48px}.hero--experimental .fluid-surface{inset:18% -30% 15% 12%;width:118%;height:67%;opacity:.7}.hero-bottom{align-items:start}.hero-actions{flex-wrap:wrap}.hero--experimental{min-height:90svh}}
+
+.hero--experimental .hero-content{position:relative;z-index:2}
+.hero--experimental .fluid-surface{inset:1% 0 1% 32%;width:68%;height:98%;z-index:1;mask-image:none;mix-blend-mode:normal;opacity:1;background:transparent}
+@media(max-width:560px){.hero--experimental .fluid-surface{inset:35% 0 0;width:100%;height:65%}.hero--experimental .hero-content{align-self:start;margin-top:75px}.hero--experimental{min-height:100svh}}

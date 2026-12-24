@@ -1,0 +1,143 @@
+{
+  "status": "final candidate, browser verification tracked by root",
+  "animation": "coherent-catch.glb",
+  "fps": 96,
+  "duration_seconds": 10,
+  "units": "character metres before runtime20x scale",
+  "phases": {
+    "right_held": "0\u2013202 and224\u2013240 original24fpsframeunits",
+    "right_open": "208\u2013218 with fingerrelease202\u2013208/regrasp218\u2013226",
+    "left_held": "158\u2013210",
+    "left_release": "210\u2013218",
+    "fully_airborne_interval": "216\u2013220, 4originalframes or0.167s"
+  },
+  "samples": {
+    "before": {
+      "Left": {
+        "held_key_samples": 59,
+        "radial_grip_error_max_mm": 0.25741140663329554,
+        "radial_grip_error_mean_mm": 0.009023208034215984,
+        "palm_target_error_max_mm": 7.806876833401589,
+        "palm_target_error_mean_mm": 0.2741685378893437,
+        "wrist_violation_frames": [
+          155,
+          156,
+          157
+        ]
+      },
+      "Right": {
+        "held_key_samples": 241,
+        "radial_grip_error_max_mm": 4.565230479149932,
+        "radial_grip_error_mean_mm": 0.08288330669641858,
+        "palm_target_error_max_mm": 17.824593785749148,
+        "palm_target_error_mean_mm": 0.357813600475679,
+        "wrist_violation_frames": [
+          213,
+          214,
+          215,
+          216,
+          217
+        ]
+      },
+      "mesh_staff": {
+        "frames_with_pen": 6,
+        "max_pen_mm": 20.6,
+        "worst_frame": 227,
+        "min_clear_mm": -20.6
+      },
+      "max_local_joint_speed": {
+        "RightHand": [
+          163.6,
+          216
+        ],
+        "RightForeArm": [
+          160.0,
+          216
+        ],
+        "RightHandIndex2": [
+          110.5,
+          185
+        ],
+        "LeftHandMiddle2": [
+          86.6,
+          219
+        ],
+        "RightHandIndex3": [
+          84.1,
+          185
+        ],
+        "LeftHand": [
+          80.0,
+          158
+        ],
+        "LeftHandMiddle3": [
+          65.8,
+          219
+        ],
+        "LeftHandRing2": [
+          47.4,
+          158
+        ]
+      }
+    },
+    "after": {
+      "Left": {
+        "held_key_samples": 53,
+        "radial_grip_error_max_mm": 0.08124996987757954,
+        "radial_grip_error_mean_mm": 0.012915685842813364,
+        "palm_target_error_max_mm": 0.0036558006849697704,
+        "palm_target_error_mean_mm": 0.0017720657060434992,
+        "wrist_violation_frames": []
+      },
+      "Right": {
+        "held_key_samples": 220,
+        "radial_grip_error_max_mm": 0.11907215495358253,
+        "radial_grip_error_mean_mm": 0.005986104417256719,
+        "palm_target_error_max_mm": 0.7302602097592953,
+        "palm_target_error_mean_mm": 0.0535889935977039,
+        "wrist_violation_frames": []
+      },
+      "mesh_staff": {
+        "frames_with_pen": 0,
+        "max_pen_mm": 0.0,
+        "worst_frame": 0,
+        "min_clear_mm": 23.0
+      },
+      "max_local_joint_speed": {
+        "LeftForeArm": [
+          22.2,
+          209
+        ],
+        "Weapon": [
+          22.2,
+          221
+        ],
+        "LeftArm": [
+          17.6,
+          210
+        ],
+        "RightForeArm": [
+          15.2,
+          230
+        ],
+        "RightArm": [
+          13.7,
+          154
+        ],
+        "LeftHand": [
+          13.3,
+          159
+        ],
+        "LeftHandIndex2": [
+          10.2,
+          219
+        ],
+        "RightHand": [
+          9.9,
+          230
+        ]
+      }
+    }
+  },
+  "postprocess_max_added_forearm_roll_degrees": 4.3208101979783615
+}

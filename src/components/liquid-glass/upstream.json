@@ -1,0 +1,48 @@
+{
+  "source": "https://github.com/bilalgursen/liquid-glass",
+  "registries": [
+    "https://liquidglass.onemorethink.dev/r/button.json",
+    "https://liquidglass.onemorethink.dev/r/card.json",
+    "https://liquidglass.onemorethink.dev/r/tabs.json",
+    "https://liquidglass.onemorethink.dev/r/select.json"
+  ],
+  "retrieved": "2026-12-09",
+  "files": [
+    {
+      "path": "src/components/liquid-glass/dom-snapshot.ts",
+      "sha256": "d3fe73c2918e1adb3c1534a4ee41dd87cdb115304508fa139957e359b3613629"
+    },
+    {
+      "path": "src/components/liquid-glass/engine.ts",
+      "sha256": "039cdf773335016243c7db7e60faf7038e555878bd8b6f34295e9a280acbd680"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-button.tsx",
+      "sha256": "0d54e0b64d1592c38bad8e8f00254e37d3df82fb99ec846149068fcff24d31ad"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-layer.tsx",
+      "sha256": "9d89d976522845d026efc7a69e82fda27c442901b6fdd7acd0101363447c0f42"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-card.tsx",
+      "sha256": "83cd1eb12d5e887bcd04331e3adc87a2d1ad0526c87276af31f4fa17269a3259"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-lens.tsx",
+      "sha256": "3eea7db919cba35a28b29cf6c2847f2568988e9935b814220dcc0ee84f44d0d9"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-tabs.tsx",
+      "sha256": "0f891be29507b71eca623f0801c62496c867de42ec7b0fb34f330655a97b714a"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-popup.tsx",
+      "sha256": "1db04df9b4b2496684cdf486b44541f04ecc0d7ef4f736709ddff2642d692e14"
+    },
+    {
+      "path": "src/components/liquid-glass/glass-select.tsx",
+      "sha256": "c8980ad251e0508c926aeef0f64af637309c491575e7dfa01da1f5a48f27a81f"
+    }
+  ]
+}

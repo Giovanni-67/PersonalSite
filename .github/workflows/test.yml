@@ -2,11 +2,19 @@ name: Portfolio checks
 on:
   pull_request:
   push:
-    branches: [main, 'feat/**']
+    branches: ['**']
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: portfolio-checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,5 +25,36 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
       - run: npm run build -- --base=/PersonalSite/
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failures-${{ matrix.shard }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Use the runner's sandboxed Chrome installation for Lighthouse.
+      - run: echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - run: npm run test:performance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-mobile
+          path: |
+            .lighthouseci/lhr-*.html
+            .lighthouseci/assertion-results.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
