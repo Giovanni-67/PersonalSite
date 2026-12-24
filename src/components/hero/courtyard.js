@@ -408,8 +408,24 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null}={})
       }
     }
   }
-  canvas.addEventListener('pointerdown',e=>{if(!motion.matches && playback.state==='idle' && e.button===0){down=e.pointerId;canvas.setPointerCapture(down);last=performance.now();schedule()}},opts)
-  canvas.addEventListener('pointermove',e=>{if(down===e.pointerId){targetX=T.MathUtils.clamp(targetX-e.movementX*.002,-.32,.32);targetY=T.MathUtils.clamp(targetY-e.movementY*.0017,-.18,.18);schedule()}},opts)
+  // Measure the drag in CSS pixels, including the first move after capture.
+  let dragX, dragY
+  canvas.addEventListener('pointerdown', e => {
+    if (motion.matches || playback.state !== 'idle' || e.button !== 0 || !e.isPrimary) return
+    down=e.pointerId
+    dragX=e.clientX
+    dragY=e.clientY
+    canvas.setPointerCapture(down)
+    last=performance.now()
+  },opts)
+  canvas.addEventListener('pointermove', e => {
+    if (down !== e.pointerId) return
+    targetX=T.MathUtils.clamp(targetX-(e.clientX-dragX)*.002,-.32,.32)
+    targetY=T.MathUtils.clamp(targetY-(e.clientY-dragY)*.0017,-.18,.18)
+    dragX=e.clientX
+    dragY=e.clientY
+    schedule()
+  },opts)
   for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{down=null;schedule()},opts)
   const theme=new MutationObserver(()=>{last=performance.now();schedule()});theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
   const observer=new ResizeObserver(resize);observer.observe(canvas)
