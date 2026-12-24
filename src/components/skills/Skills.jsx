@@ -52,6 +52,7 @@ const projectOptions = [
 function capture(stage, next) {
   if (!next || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const origins = new Map()
+  const copies = document.createDocumentFragment()
   const rect = stage.getBoundingClientRect()
   for (const lamp of stage.querySelectorAll('.lanterns canvas')) {
     const name = lamp.closest('button').getAttribute('aria-label')
@@ -63,9 +64,10 @@ function capture(stage, next) {
       const copy = lamp.cloneNode()
       copy.getContext('2d').drawImage(lamp, 0, 0)
       copy.style.cssText = `position:absolute;left:${box.x - rect.x}px;top:${box.y - rect.y}px;width:${box.width}px;pointer-events:none`
-      stage.querySelector('.departures').append(copy)
+      copies.append(copy)
     }
   }
+  stage.querySelector('.departures').append(copies)
   return { origins, height: rect.height }
 }
 
@@ -92,7 +94,7 @@ function catchLanterns(stage, { origins, height }) {
   const animations = []
   const clearance = Math.max(80, innerHeight - rect.top - field.offsetHeight - 20)
   const departures = stage.querySelector('.departures')
-  const release = departures.childElementCount ? 620 : 0
+  const release = departures.childElementCount ? 235 : 0
   for (const [i, lamp] of Array.from(departures.children).entries()) {
     animations.push(
       lamp.animate(
@@ -102,7 +104,7 @@ function catchLanterns(stage, { origins, height }) {
             transform: `translate(${28 * Math.sin(i)}px,${innerHeight + 150}px) rotate(${i % 2 ? -95 : 110}deg)`,
           },
         ],
-        { duration: 510, delay: Math.min(i, 6) * 17, easing: 'cubic-bezier(.45,0,.95,.5)', fill: 'forwards' },
+        { duration: 190, delay: Math.min(i, 6) * 7, easing: 'cubic-bezier(.45,0,.95,.5)', fill: 'forwards' },
       ),
     )
   }
@@ -121,7 +123,7 @@ function catchLanterns(stage, { origins, height }) {
   // A low hook must still be visible on short screens. Project-only marks
   // enter from above while the departing lanterns are still falling.
   const low = Math.min(clearance, Math.max(140, ...incoming.map((l) => l.dy + 65)))
-  const timing = { duration: 1100, delay: release, fill: 'backwards' }
+  const timing = { duration: 465, delay: release, fill: 'backwards' }
   const rebound = [
     { transform: `translateY(${low + 13}px)`, offset: 0.45, easing: 'ease-out' },
     { transform: `translateY(${low - 9}px)`, offset: 0.54, easing: 'ease-in-out' },
