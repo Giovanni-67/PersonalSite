@@ -8,8 +8,7 @@ for(const width of [1440,390])for(const theme of ['light','dark'])test(`compact 
  await expect(links).toHaveText(['LinkedIn','GitHub'])
  const styles=await links.evaluateAll(es=>es.map(e=>({font:getComputedStyle(e).fontSize,weight:getComputedStyle(e).fontWeight,width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})))
  expect(styles.every(s=>s.font===styles[0].font&&s.weight===styles[0].weight&&Math.abs(s.width-styles[0].width)<1&&s.height===styles[0].height)).toBe(true)
- const gmail=new URL(await page.getByRole('link',{name:'giovannipeila67@gmail.com',exact:true}).getAttribute('href'))
- expect(gmail.hostname).toBe('mail.google.com');expect(gmail.searchParams.get('to')).toBe('giovannipeila67@gmail.com')
+ await expect(page.getByRole('link',{name:'giovannipeila67@gmail.com',exact:true})).toHaveAttribute('href','mailto:giovannipeila67@gmail.com')
  await expect(page.locator('.contact-email-tools')).toHaveCount(0)
  expect(await page.locator('#contact-title').evaluate(el=>getComputedStyle(el).filter)).toBe('none')
  if(width===390){

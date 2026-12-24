@@ -32,7 +32,7 @@ test('Exam Registration keeps its painted lanterns and catches them in one row',
   await expect(page.locator('.departures canvas').first()).toBeVisible()
   await expect(python).toBeInViewport()
   await expect(page.locator('#skills [data-catching]')).toHaveCount(0)
-  await expect(field.locator('span')).toHaveText(['Python', 'Flask', 'MySQL', 'SQL'])
+  await expect(field.locator('span')).toHaveText(['Python', 'Flask', 'PostgreSQL', 'SQL'])
   await expect(field.locator('.project-cord')).toBeVisible()
   const lamps = field.locator('canvas[data-painted]')
   await expect(lamps).toHaveCount(4)

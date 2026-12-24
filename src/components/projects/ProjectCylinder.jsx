@@ -109,7 +109,7 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
     <div className="work-caption work-width">
       <div className="work-selected" key={project.variant}>
         <h3>{project.title}</h3>
-        <p className="work-stack">{project.stack.join(' / ')}{project.status && <span>{project.status}</span>}</p>
+        <p className="work-stack">{project.stack.join(' / ')}{project.status && <span> · {project.status}</span>}</p>
       </div>
       <div className="work-summary">
         <p>{project.description}</p>

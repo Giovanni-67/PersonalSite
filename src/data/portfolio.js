@@ -18,11 +18,11 @@ export const projects = [
     title: 'Exam Registration System',
     variant: 'exam',
     category: 'Technical project',
-    stack: ['Python', 'Flask', 'MySQL'],
+    stack: ['Python', 'Flask', 'PostgreSQL'],
     context: 'CIT 260: Systems Analysis and Design · Aug–Dec 2025',
     description: 'A full-stack application with student and instructor/admin portals for managing exams and registration.',
     details: [
-      'Built the frontend, Flask backend, and relational MySQL database',
+      'Built the frontend, Flask backend, and relational database, originally MySQL and later migrated to PostgreSQL',
       'Connected secure login and role-based access to exam creation and student registration',
       'Practiced both Waterfall planning and Agile iteration, comparing the two approaches',
       'Worked through requirements, design, testing, and deployment to understand the full development lifecycle',
@@ -74,7 +74,6 @@ export const experience = [
   { role: 'Teaching Assistant', organization: 'theCoderSchool', date: 'May 2024 – Aug 2024', description: 'Assisted introductory Python instruction for elementary and middle-school students, providing individual support with programming concepts and problem-solving.' },
   { role: 'Founder', organization: 'Hack Club', date: 'Aug 2024 – May 2026', description: 'Founded a Hack Club at my previous school, bringing together approximately 30 peers each week to code, share projects, and mentor beginners.' },
   { role: 'Member', organization: 'CSAI Club, Cal Poly', date: 'Current', description: 'Member of Cal Poly’s computer science and AI community.' },
-  { role: 'Member', organization: 'Vibe Coding Club, Cal Poly', date: 'Current', description: 'Member of Cal Poly’s Vibe Coding Club.' },
 ]
 
 export const education = [

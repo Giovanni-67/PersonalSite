@@ -8,7 +8,7 @@ const channels = [
 
 export default function ContactLinks() {
   const phone = usePhone()
-  return <><a className="contact-email-address" href="https://mail.google.com/mail/?view=cm&fs=1&to=giovannipeila67%40gmail.com" target="_blank" rel="noreferrer">giovannipeila67@gmail.com</a><div className="contact-options" aria-label="Contact options">
+  return <><a className="contact-email-address" href="mailto:giovannipeila67@gmail.com">giovannipeila67@gmail.com</a><div className="contact-options" aria-label="Contact options">
     {channels.map(({label,href}) => {
       const link = (
         <a key={label} className={phone ? "contact-channel" : undefined} href={href} target="_blank" rel="noreferrer">

@@ -22,6 +22,7 @@ for (const [width, height, theme] of [[1440, 900, 'dark'], [820, 1024, 'light'],
       const study = studyFor(project)
       if (index) await wall.press('ArrowRight')
       await expect(page.locator('.work-selected h3')).toHaveText(project.title)
+      if (project.variant === 'redis') await expect(page.locator('.work-selected .work-stack')).toHaveText('Python / TCP sockets / Threading / JSON · Currently Building')
       await page.locator('#work .work-link').click()
       await expect(dialog).toHaveAccessibleName(project.title)
       if (width <= 720) {
