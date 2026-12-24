@@ -226,19 +226,9 @@ test('the background stories pause out of view and respect motion changes', asyn
     await scene.evaluate(el => el.scrollIntoView({behavior: 'instant', block: 'center'}))
     if (id === 'experience') {
       await page.getByRole('tablist', { name: 'Experience timeline' }).getByRole('tab').last().click()
-      await expect(page.locator('.ink-dragon')).toHaveCount(1)
-      const dragon = scene.locator('.ink-dragon')
-      // Inspect the visible portion of the longer flight, including its initial delay.
-      await dragon.evaluate(canvas => {
-        const animation = canvas.getAnimations()[0]
-        const { delay, duration } = animation.effect.getTiming()
-        animation.currentTime = duration * 1.18 + delay
-      })
-      await expect.poll(() => dragon.evaluate(canvas => {
-        const bounds = canvas.getBoundingClientRect()
-        return bounds.left < innerWidth && bounds.right > 0 && Number(getComputedStyle(canvas).opacity) > .35 &&
-          canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(value => value)
-      }), { timeout: 3000 }).toBe(true)
+      await expect(page.locator('#career-detail')).toContainText('CSAI')
+      await expect(scene.locator('.river-tiger')).toBeInViewport({ ratio: .95 })
+      await expect(scene.locator('.ink-dragon')).toHaveCount(0)
     }
     await expect(scene).toHaveCSS('pointer-events', 'none')
     await expect(scene).toHaveAttribute('aria-hidden', 'true')
@@ -253,10 +243,10 @@ test('the background stories pause out of view and respect motion changes', asyn
   await expect(page.locator('.ink-life:visible')).toHaveCount(0)
   await page.emulateMedia({reducedMotion: 'no-preference'})
   await page.locator('#experience .handscroll').evaluate(el => el.scrollIntoView({behavior: 'instant', block: 'center'}))
-  const dragon = page.locator('#experience .ink-dragon')
-  const pixels = () => dragon.evaluate(el => el.toDataURL())
-  const initial = await pixels()
-  await expect.poll(pixels).not.toBe(initial)
+  const tail = page.locator('#experience .tiger-tail')
+  const pose = () => tail.evaluate(el => getComputedStyle(el).transform)
+  const initial = await pose()
+  await expect.poll(pose).not.toBe(initial)
 })
 
 for (const width of [320, 1440]) {
@@ -268,7 +258,7 @@ for (const width of [320, 1440]) {
     const story = painting.locator('.ink-river > *')
     await expect(tabs).toHaveCount(4)
     await tabs.first().focus()
-    for (const [index, name] of ['lotus-tale', 'stump-tale', 'river-panda', 'ink-dragon'].entries()) {
+    for (const [index, name] of ['lotus-tale', 'stump-tale', 'river-panda', 'river-tiger'].entries()) {
       if (index) await page.keyboard.press('ArrowRight')
       await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true')
       await expect(story).toHaveCount(1)

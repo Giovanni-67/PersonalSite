@@ -1,8 +1,7 @@
 import usePhone from '../../hooks/usePhone'
 import { useEffect, useRef } from 'react'
-import { drawDragon } from './inkDragon'
 import { ButterflyLovers, LotusRider, MagpieBridge, MarkedBoat, Monks, WaitingFarmer } from './InkStories'
-import { Panda } from './RiverAnimals'
+import { Panda, Tiger } from './RiverAnimals'
 import './InkLife.css'
 
 // One cameo per timeline entry, in the same order as the painted river.
@@ -10,13 +9,9 @@ const riverChapters = [
   { Cameo: LotusRider, progress: 0 },
   { Cameo: WaitingFarmer, progress: .25 },
   { Cameo: Panda, progress: .5 },
-  { Cameo: Dragon, progress: 1 },
+  { Cameo: Tiger, progress: .75 },
 ]
 export const riverChapterProgress = index => riverChapters[index]?.progress ?? 0
-
-function Dragon() {
-  return <canvas className="ink-dragon" width="720" height="260" />
-}
 
 function Flight() {
   return (
@@ -46,29 +41,11 @@ export default function InkLife({ scene, chapter }) {
   const layer = useRef(null)
   useEffect(() => {
     const root = layer.current
-    const dragon = root.querySelector('canvas')
-    const ctx = dragon?.getContext('2d')
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    let visible = false, frame, flight, last = -Infinity
-    function animate(now) {
-      // Follow the flight's own clock so pausing preserves the shape of the body.
-      // A motion preference change can replace the CSS animation after the media event.
-      if (!flight || flight.playState === 'idle') flight = dragon.getAnimations()[0]
-      const progress = flight?.effect.getComputedTiming().progress
-      if (progress != null && progress < 0.60 && now - last > 33) {
-        drawDragon(ctx, flight.currentTime / 1000, document.documentElement.dataset.theme === 'dark')
-        last = now
-      }
-      frame = requestAnimationFrame(animate)
-    }
+    let visible = false
     function update() {
       const running = visible && !document.hidden && !motion.matches
       root.toggleAttribute('data-playing', running)
-      cancelAnimationFrame(frame)
-      if (running && ctx) {
-        flight = null
-        frame = requestAnimationFrame(animate)
-      }
     }
     const observer = new IntersectionObserver(entries => {
       visible = entries.at(-1).isIntersecting
@@ -78,7 +55,6 @@ export default function InkLife({ scene, chapter }) {
     document.addEventListener('visibilitychange', update)
     motion.addEventListener('change', update)
     return () => {
-      cancelAnimationFrame(frame)
       observer.disconnect()
       document.removeEventListener('visibilitychange', update)
       motion.removeEventListener('change', update)
