@@ -1,7 +1,16 @@
+import usePhone from '../../hooks/usePhone'
 import { sceneStyle } from './scrollTexture'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { photoUrl, studyFor } from '../../data/projectStudies'
 import './ProjectArchitecture.css'
+
+function ExternalArrow() {
+  return <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M2 14L14 2M3 2H14V13" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>
+}
+
+function DownArrow() {
+  return <span aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M8 1V16M2 10L8 16L14 10" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg></span>
+}
 
 // Keep diagram poses independent of the explanation, including when a visitor
 // changes their mind halfway through a spring or uses reduced motion.
@@ -60,7 +69,9 @@ function usePlateMotion(stage, focus, spread, rotation, view) {
 
 function Architecture({ study, project, next }) {
   const [spread,setSpread]=useState(84), [focus,setFocus]=useState(null)
-  const [view,setView]=useState('3d')
+  const phone = usePhone()
+  const [preferredView,setView]=useState('3d')
+  const view = phone ? 'read' : preferredView
   const [rotation,setRotation]=useState({x:0,y:0})
   const [sample,setSample]=useState(0), [step,setStep]=useState(-1), [run,setRun]=useState(0)
   const stage=useRef(null), gesture=useRef(null), skipClick=useRef(false)
@@ -96,11 +107,11 @@ function Architecture({ study, project, next }) {
   }
   const select=i=>{ setFocus(current=>current===i?null:i) }
   return <section className="architecture" aria-labelledby="architecture-heading">
-    <div className="architecture-intro"><h3 id="architecture-heading" tabIndex={-1}>Inside The Project</h3><p>Select a layer to bring it forward and highlight its explanation, or switch to Read Layers to see the full list.</p>
+    <div className="architecture-intro"><h3 id="architecture-heading" tabIndex={-1}>Inside The Project</h3>{!phone && <><p>Select a layer to bring it forward and highlight its explanation, or switch to Read Layers to see the full list.</p>
       <div className="architecture-view-controls" role="group" aria-label="Layer display">
         <button type="button" aria-pressed={view==='read'} onClick={()=>setView('read')}>Read Layers</button>
         <button type="button" aria-pressed={view==='3d'} onClick={()=>setView('3d')}>3D View</button>
-      </div>
+      </div></>}
     </div>
     <div className="architecture-layout">
       <div className="architecture-assembly">
@@ -210,7 +221,7 @@ export default function ProjectArchitecture({ project, onClose }) {
           <p className="study-description">{project.description}</p>
           {project.context && <p className="study-context">{project.context}</p>}
           {project.status && <p className="study-context">{project.status}</p>}
-          <button className="study-scroll-cue" onClick={() => goToHeading('architecture-heading')}>Learn More <span aria-hidden="true">↓</span></button>
+          <button className="study-scroll-cue" onClick={() => goToHeading('architecture-heading')}>Learn More <DownArrow /></button>
         </div>
         {project.variant === 'newton' && <figure className="detail-image study-photo photo-newton">
           <img src={photoUrl(project)} alt={study.alt}/>
@@ -218,20 +229,20 @@ export default function ProjectArchitecture({ project, onClose }) {
       </div>
       <Architecture study={study} project={project} next={
         <button className="study-scroll-cue" onClick={() => goToHeading('case-title')}>
-          Continue To {lastTitle} <span aria-hidden="true">↓</span>
+          Continue To {lastTitle} <DownArrow />
         </button>
       } />
       <section className="case-notes" aria-labelledby="case-title">
         <h3 id="case-title" tabIndex={-1}>{lastTitle}</h3>
         <div className="case-content">
           <div className="case-item"><h4>{project.variant==='minecraft'?'Context':'Problem'}</h4><p>{study.problem}</p>
-            {project.variant==='newton' && <p>Y Combinator’s <a href="https://www.ycombinator.com/rfs/" target="_blank" rel="noreferrer">“The Primer” request for startups ↗</a> identifies personalized AI tutoring as a broader opportunity. Newton explores a narrower part of it: helping students understand mistakes in their own handwritten algebra. This is independent work, not a Y Combinator project.</p>}
+            {project.variant==='newton' && <p>Y Combinator’s <a href="https://www.ycombinator.com/rfs/" target="_blank" rel="noreferrer">“The Primer” request for startups <ExternalArrow /></a> identifies personalized AI tutoring as a broader opportunity. Newton explores a narrower part of it: helping students understand mistakes in their own handwritten algebra. This is independent work, not a Y Combinator project.</p>}
           </div>
           <div className="case-item"><h4>{project.variant==='rewind'?'Project Scope':project.variant==='minecraft'?'Contributions':'Project Work'}</h4><ul>{project.details.map(d=><li key={d}>{d}</li>)}</ul></div>
           <div className="case-item"><h4>Implementation Decision</h4><p>{study.decision}</p></div>
           {(project.url || study.source) && <div className="study-links">
-            {project.url && <a className="work-link" href={project.url} target="_blank" rel="noreferrer">Try {project.variant === 'newton' ? 'Newton' : project.title} ↗</a>}
-            {study.source && <a className="work-link" href={study.source} target="_blank" rel="noreferrer">Source Code ↗</a>}
+            {project.url && <a className="work-link" href={project.url} target="_blank" rel="noreferrer">Try {project.variant === 'newton' ? 'Newton' : project.title} <ExternalArrow /></a>}
+            {study.source && <a className="work-link" href={study.source} target="_blank" rel="noreferrer">Source Code <ExternalArrow /></a>}
           </div>}
         </div>
       </section>

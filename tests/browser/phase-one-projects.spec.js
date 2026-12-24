@@ -24,6 +24,11 @@ for (const [width, height, theme] of [[1440, 900, 'dark'], [820, 1024, 'light'],
       await expect(page.locator('.work-selected h3')).toHaveText(project.title)
       await page.locator('#work .work-link').click()
       await expect(dialog).toHaveAccessibleName(project.title)
+      if (width <= 720) {
+        await expect(dialog.locator('.architecture-stage')).toHaveAttribute('data-view', 'read')
+        await expect(dialog.getByRole('button', { name: '3D View' })).toHaveCount(0)
+        await expect(page.locator('.work-wall canvas')).toHaveCount(0)
+      }
       const navigation = dialog.getByRole('navigation', {name: 'Project sections'})
       const steps = navigation.getByRole('button')
       await expect(steps.nth(0)).toHaveAttribute('aria-current', 'location')

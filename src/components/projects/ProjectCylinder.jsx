@@ -1,3 +1,4 @@
+import usePhone from '../../hooks/usePhone'
 import InkLife from '../effects/InkLife'
 import BrushScript from '../effects/BrushScript'
 import { useEffect, useRef, useState } from 'react'
@@ -7,28 +8,39 @@ import { GlassButton } from '../liquid-glass/glass-button'
 import { mountCylinder } from './projectCylinder'
 
 export default function ProjectCylinder({ projects, onOpen, controller, active, setActive }) {
+  const phone = usePhone()
   const canvas = useRef(null), gesture = useRef(null), poster = useRef(null)
   const [ready, setReady] = useState(false)
   const project = projects[active]
+  const Arrow = phone ? 'button' : GlassButton
 
   useEffect(() => {
+    if (phone) {
+      setReady(false)
+      controller.current = {
+        choose: setActive,
+        advance: direction => setActive(i => (i + direction + projects.length) % projects.length),
+      }
+      return () => { controller.current = null }
+    }
     const wall = mountCylinder(canvas.current, projects, setActive, setReady)
     controller.current = wall
     return () => { wall.dispose(); controller.current = null }
-  }, [controller, projects, setActive])
+  }, [controller, projects, setActive, phone])
 
   const open = origin => {
-    const rect = ready ? controller.current.frameFor(active) : poster.current.getBoundingClientRect()
+    const rect = !phone && ready ? controller.current.frameFor(active) : poster.current.getBoundingClientRect()
     onOpen(project, origin, { rect, scene: poster.current })
   }
   const start = e => {
     if (e.button !== 0 || !e.isPrimary) return
     e.currentTarget.setPointerCapture(e.pointerId)
     gesture.current = { id:e.pointerId, x:e.clientX, y:e.clientY, previous:e.clientX, time:e.timeStamp, moved:false }
-    controller.current.begin()
+    if (!phone) controller.current.begin()
   }
   const move = e => {
     const g = gesture.current
+    if (phone) return
     if (!g) {
       if (e.pointerType !== 'touch') {
         const rect = e.currentTarget.getBoundingClientRect()
@@ -48,6 +60,13 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
     gesture.current=null
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
     const cancelled = e.type !== 'pointerup'
+    if (phone) {
+      if (cancelled) return
+      const dx = e.clientX-g.x, dy = e.clientY-g.y
+      if (Math.abs(dx)>36 && Math.abs(dx)>Math.abs(dy)) controller.current.advance(dx<0 ? 1 : -1)
+      else if (Math.hypot(dx,dy)<9) open(e.currentTarget)
+      return
+    }
     controller.current.release(cancelled || e.timeStamp-g.time>90 || !g.moved)
     if (cancelled || g.moved || Math.abs(e.clientY-g.y)>8) return
     const rect = e.currentTarget.getBoundingClientRect()
@@ -68,21 +87,23 @@ export default function ProjectCylinder({ projects, onOpen, controller, active, 
     <div className="work-header work-width">
       <h2 id="work-title">{project.category === 'Entrepreneurial experience' ? 'Entrepreneurial Experience' : project.category === 'Professional experience' ? 'Professional Experience' : 'Projects'}</h2>
       <div className="work-tools">
-        <GlassSelect className="project-glass-chooser" tempo="quick" label={<span className="sr-only">Select a project</span>}
+        {phone ? <select className="phone-select" aria-label="Select a project" value={active} onChange={e=>setActive(Number(e.target.value))}>
+          {projects.map((p,i)=><option key={p.variant} value={i}>{p.title}</option>)}
+        </select> : <GlassSelect className="project-glass-chooser" tempo="quick" label={<span className="sr-only">Select a project</span>}
           value={String(active)} onValueChange={value=>value!==null&&controller.current.choose(Number(value))}
-          options={projects.map((project,index)=>({value:String(index),label:project.title}))}/>
+          options={projects.map((project,index)=>({value:String(index),label:project.title}))}/>}
         <div className="work-arrows">
-          <GlassButton className="glass-arrow" tint={.8} pull={false} size="lg" type="button" aria-label="Previous project" onClick={()=>controller.current.advance(-1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></GlassButton>
-          <GlassButton className="glass-arrow" tint={.8} pull={false} size="lg" type="button" aria-label="Next project" onClick={()=>controller.current.advance(1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></GlassButton>
+          <Arrow className="glass-arrow" {...(phone ? {} : {tint:.8,pull:false,size:"lg"})} type="button" aria-label="Previous project" onClick={()=>controller.current.advance(-1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></Arrow>
+          <Arrow className="glass-arrow" {...(phone ? {} : {tint:.8,pull:false,size:"lg"})} type="button" aria-label="Next project" onClick={()=>controller.current.advance(1)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></Arrow>
         </div>
       </div>
     </div>
     <div className="work-wall" data-ready={ready} role="group" tabIndex={0}
       aria-roledescription="carousel" aria-label="Project scrolls" aria-describedby="gallery-keys"
       onKeyDown={keys} onPointerDown={start} onPointerMove={move} onPointerUp={end} onLostPointerCapture={end}
-      onPointerCancel={end} onPointerLeave={()=>controller.current?.hover(-1)}>
+      onPointerCancel={end} onPointerLeave={()=>controller.current?.hover?.(-1)}>
       <div className="work-poster scroll-scene" ref={poster} style={sceneStyle(project)} aria-hidden="true" />
-      <canvas ref={canvas} aria-hidden="true"/>
+      {phone ? <div className="phone-scroll-copy"><strong>{project.title}</strong><p>{project.description}</p></div> : <canvas ref={canvas} aria-hidden="true"/>}
     </div>
     <p className="sr-only" id="gallery-keys">Use left and right arrows to rotate. Press Enter to open the selected project.</p>
     <div className="work-caption work-width">

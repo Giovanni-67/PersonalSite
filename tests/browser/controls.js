@@ -13,7 +13,13 @@ export async function navigate(page, name) {
 }
 
 export async function chooseProject(page, index) {
-  await page.getByRole('combobox', { name: 'Select a project' }).click()
+  const picker = page.getByRole('combobox', { name: 'Select a project' })
+  if (page.viewportSize().width <= 720) {
+    await expect(picker.locator('option')).toHaveCount(6)
+    await picker.selectOption({ index })
+    return picker.locator('option').nth(index).innerText()
+  }
+  await picker.click()
   const options = page.getByRole('listbox').getByRole('option')
   await expect(options).toHaveCount(6)
   const option = options.nth(index)
