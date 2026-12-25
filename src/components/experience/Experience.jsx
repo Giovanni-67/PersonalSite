@@ -83,12 +83,12 @@ export default function Experience() {
         </div>
       </header>
       <div className="career__stage">
-        <Handscroll index={selected} count={experience.length} select={select} />
+        <Handscroll index={selected} count={experience.length} select={select} experienceId={item.id} />
         <div className="career__scroller" ref={track} role="tablist" aria-label="Experience timeline"
           onScroll={syncTouchScroll} onPointerDown={start} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
           onClickCapture={event=>{if(suppressClick.current&&event.detail!==0){event.preventDefault();event.stopPropagation();suppressClick.current=false}}}>
-          {experience.map((entry,index)=><button key={entry.organization} ref={node=>{eventRefs.current[index]=node}} type="button" role="tab"
-            id={`career-tab-${index}`} aria-controls="career-detail" aria-selected={selected===index} tabIndex={selected===index?0:-1}
+          {experience.map((entry,index)=><button key={entry.id} ref={node=>{eventRefs.current[index]=node}} type="button" role="tab"
+            id={`career-tab-${entry.id}`} aria-controls="career-detail" aria-selected={selected===index} tabIndex={selected===index?0:-1}
             className="career__tab" onClick={()=>select(index)} onKeyDown={event=>{
               const next={ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:experience.length-1}[event.key]
               if(next!==undefined){event.preventDefault();select(next,true)}
@@ -99,7 +99,7 @@ export default function Experience() {
           </button>)}
         </div>
         <p className="career__position" aria-live="polite">{selected + 1} / {experience.length} · Swipe or use the arrows</p>
-        <div id="career-detail" className="career__detail" role="tabpanel" aria-labelledby={`career-tab-${selected}`} tabIndex="0">
+        <div id="career-detail" className="career__detail" role="tabpanel" aria-labelledby={`career-tab-${item.id}`} tabIndex="0">
           <div><h3>{item.role}</h3><p className="career__organization">{item.organization}{item.location&&` · ${item.location}`}</p></div>
           <p className="career__description">{item.description}</p>
         </div>

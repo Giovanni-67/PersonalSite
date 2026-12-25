@@ -18,3 +18,7 @@ A collection of my software projects, experience, and ongoing work, presented th
 - SLO Opportunities
 - Rewind — privacy-first debugging platform, in progress
 - Redis-like Network Service — in progress
+
+## Verification
+
+After installing dependencies (`npm ci`) and Chromium (`npx playwright install chromium`), run `npm run verify` for unit tests, browser tests, and the GitHub Pages production build. CI runs these checks with parallel browser shards and separately checks performance.

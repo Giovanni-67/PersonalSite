@@ -39,7 +39,13 @@ test('coursework follows the confirmed newest-first sequence with correct prefix
 
 test('portfolio identifies the current exam database and retains only approved experience entries', () => {
   assert.deepEqual(projects.find(project => project.variant === 'exam').stack, ['Python', 'Flask', 'PostgreSQL'])
-  assert.deepEqual(experience.map(entry => entry.organization), ['Technology Student Association', 'theCoderSchool', 'Hack Club', 'CSAI Club, Cal Poly'])
+  assert.deepEqual(experience.map(entry => [entry.id, entry.organization]), [
+    ['tsa', 'Technology Student Association'],
+    ['coder-school', 'theCoderSchool'],
+    ['hack-club', 'Hack Club'],
+    ['csai', 'CSAI Club, Cal Poly'],
+  ])
+  assert.equal(new Set(experience.map(entry => entry.id)).size, experience.length)
 })
 
 test('project descriptions reflect the confirmed contributions', () => {

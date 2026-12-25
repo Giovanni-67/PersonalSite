@@ -70,10 +70,10 @@ export const projects = [
 ]
 
 export const experience = [
-  { role: 'State Competition Award', organization: 'Technology Student Association', date: 'Feb 2024', description: 'Placed 2nd in a state-level competitive coding event and qualified for TSA Nationals.' },
-  { role: 'Teaching Assistant', organization: 'theCoderSchool', date: 'May 2024 – Aug 2024', description: 'Assisted introductory Python instruction for elementary and middle-school students, providing individual support with programming concepts and problem-solving.' },
-  { role: 'Founder', organization: 'Hack Club', date: 'Aug 2024 – May 2026', description: 'Founded a Hack Club at my previous school, bringing together approximately 30 peers each week to code, share projects, and mentor beginners.' },
-  { role: 'Member', organization: 'CSAI Club, Cal Poly', date: 'Current', description: 'Member of Cal Poly’s computer science and AI community.' },
+  { id: 'tsa', role: 'State Competition Award', organization: 'Technology Student Association', date: 'Feb 2024', description: 'Placed 2nd in a state-level competitive coding event and qualified for TSA Nationals.' },
+  { id: 'coder-school', role: 'Teaching Assistant', organization: 'theCoderSchool', date: 'May 2024 – Aug 2024', description: 'Assisted introductory Python instruction for elementary and middle-school students, providing individual support with programming concepts and problem-solving.' },
+  { id: 'hack-club', role: 'Founder', organization: 'Hack Club', date: 'Aug 2024 – May 2026', description: 'Founded a Hack Club at my previous school, bringing together approximately 30 peers each week to code, share projects, and mentor beginners.' },
+  { id: 'csai', role: 'Member', organization: 'CSAI Club, Cal Poly', date: 'Current', description: 'Member of Cal Poly’s computer science and AI community.' },
 ]
 
 export const education = [

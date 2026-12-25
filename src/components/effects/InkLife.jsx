@@ -4,14 +4,14 @@ import { ButterflyLovers, LotusRider, MagpieBridge, MarkedBoat, Monks, WaitingFa
 import { Panda, Tiger } from './RiverAnimals'
 import './InkLife.css'
 
-// One cameo per timeline entry, in the same order as the painted river.
-const riverChapters = [
-  { Cameo: LotusRider, progress: 0 },
-  { Cameo: WaitingFarmer, progress: .25 },
-  { Cameo: Panda, progress: .5 },
-  { Cameo: Tiger, progress: .75 },
-]
-export const riverChapterProgress = index => riverChapters[index]?.progress ?? 0
+// Each experience owns its authored cameo and crop, regardless of timeline position.
+const riverChapters = {
+  tsa: { Cameo: LotusRider, progress: 0 },
+  'coder-school': { Cameo: WaitingFarmer, progress: .25 },
+  'hack-club': { Cameo: Panda, progress: .5 },
+  csai: { Cameo: Tiger, progress: .75 },
+}
+export const riverChapterProgress = id => riverChapters[id]?.progress ?? 0
 
 function Flight() {
   return (

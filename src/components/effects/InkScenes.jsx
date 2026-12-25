@@ -189,7 +189,7 @@ function LakeSurface() {
 export const Lake = () => <><LakeSurface /><InkLife scene="lake" /></>
 export const InkWash = () => <><div className="painting ink" aria-hidden="true" /><InkLife scene="peaks" /></>
 
-export function Handscroll({ index, count, select }) {
+export function Handscroll({ index, count, select, experienceId }) {
   const start = useRef(null)
   return (
     <div
@@ -216,9 +216,9 @@ export function Handscroll({ index, count, select }) {
       }}
     >
       <div className="river-view">
-        <div className="river" style={{ '--progress': riverChapterProgress(index) }}>
+        <div className="river" style={{ '--progress': riverChapterProgress(experienceId) }}>
           <div className="river-mist" />
-          <InkLife key={index} scene="river" chapter={index} />
+          <InkLife key={experienceId} scene="river" chapter={experienceId} />
         </div>
       </div>
     </div>
