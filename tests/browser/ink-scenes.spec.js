@@ -271,3 +271,34 @@ for (const width of [320, 1440]) {
     await expect(story).toHaveClass('lotus-tale')
   })
 }
+
+test('Experience artwork identity survives reordering and removing a timeline entry', async ({ page }) => {
+  // Change the experience list before the real application imports it: no new
+  // test-only app or props. The surviving organizations must keep their art.
+  await page.route('**/src/data/portfolio.js*', async route => {
+    const response = await route.fetch()
+    const body = await response.text()
+    await route.fulfill({ response, body: body + '\nexperience.splice(0, experience.length, ...["CSAI Club, Cal Poly", "theCoderSchool", "Hack Club"].map(organization => experience.find(entry => entry.organization === organization)));\n' })
+  })
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.goto('/#experience')
+  const tabs = page.getByRole('tablist', { name: 'Experience timeline' }).getByRole('tab')
+  const painting = page.locator('#experience .river')
+  const story = painting.locator('.ink-river > *')
+  await expect(tabs).toHaveCount(3)
+  for (const [org, scene, progress] of [
+    ['CSAI Club, Cal Poly', 'river-tiger', .75],
+    ['theCoderSchool', 'stump-tale', .25],
+    ['Hack Club', 'river-panda', .5],
+  ]) {
+    const tab = tabs.filter({ hasText: org })
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('tabpanel')).toContainText(org)
+    await expect(story).toHaveClass(scene, { timeout: 3000 })
+    await expect(story).toHaveCount(1)
+    await expect.poll(() => painting.evaluate(el => Number(el.style.getPropertyValue('--progress')))).toBe(progress)
+    await painting.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
+    await expect(story).toBeInViewport({ ratio: .95 })
+  }
+})
