@@ -260,8 +260,17 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null}={})
   async function preparePlayback(){
     if(disposed||!courtReady||(!introductionOnly&&!actorReady)||compiled||compiling)return
     compiling=true
-    try{encounter?.update(.04,camera,light);await renderer.compileAsync(scene,camera);encounter?.update(0,camera,light);compiled=true}catch(error){console.warn('Cinematic shader preparation failed.',error)}
-    compiling=false
+    try {
+      encounter?.update(.04,camera,light)
+      await renderer.compileAsync(scene,camera)
+      if (!disposed) { encounter?.update(0,camera,light); compiled=true }
+    } catch(error) { console.warn('Cinematic shader preparation failed.',error) }
+    finally {
+      compiling=false
+      // Three.js polls its program cache asynchronously. Retain the resources
+      // until that poll settles, even when the visitor has already left.
+      if (disposed) releaseResources()
+    }
     if(disposed)return
     playback.ready();publish();last=performance.now();schedule()
   }
@@ -291,15 +300,16 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null}={})
   let light=Number((remote ? remote.theme : document.documentElement.dataset.theme)==='light'), resolution=1,slow=0
 
   function resize(){
+    if(disposed)return
     camera.aspect=(remote?.width ?? canvas.clientWidth)/Math.max(1,(remote?.height ?? canvas.clientHeight))
     camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(remote?.ratio ?? devicePixelRatio,1.5)*resolution)
     renderer.setSize((remote?.width ?? canvas.clientWidth),(remote?.height ?? canvas.clientHeight),false);schedule()
   }
-  function schedule(){if(introductionOnly&&!['intro','resting'].includes(host.dataset.state))return;if(!frame&&visible&&!(remote ? remote.hidden : document.hidden))frame=requestAnimationFrame(draw)}
+  function schedule(){if(disposed)return;if(introductionOnly&&!['intro','resting'].includes(host.dataset.state))return;if(!frame&&visible&&!(remote ? remote.hidden : document.hidden))frame=requestAnimationFrame(draw)}
   function draw(now){
     frame=0
     // The opaque loading cover hides these frames until preparePlayback schedules the first draw.
-    if (!visible || (remote ? remote.hidden : document.hidden) || (introductionOnly && !compiled)) return
+    if (disposed || !visible || (remote ? remote.hidden : document.hidden) || (introductionOnly && !compiled)) return
     const clockDelta=last?Math.max(0,(now-last)/1000):0
     const dt=captureSeconds===null?Math.min(.08,clockDelta):1/60;last=now;elapsed=playback.seconds
     const before=playback.state
@@ -457,8 +467,15 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null}={})
   if(import.meta.env.DEV)host.addEventListener('cinematic-capture',event=>{captureSeconds=event.detail.seconds;yaw=pitch=targetX=targetY=0;schedule()},opts)
   if(introductionOnly)host.addEventListener('cinematic-state',()=>{last=performance.now();schedule()},opts)
   resize()
-  return ()=>{clearTimeout(preloadTimer);clearTimeout(readyTimeout);disposed=true;encounter?.dispose();document.documentElement.removeAttribute('data-impact');events.abort();cancelAnimationFrame(frame);theme.disconnect();observer.disconnect();visibility.disconnect()
+  function releaseResources(){
+    encounter?.dispose()
     scene.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose()})
     for(const m of [timber,rail,rock,tile,plaster,recess,lantern,wireMat,...gardenMaterials])m.dispose()
-    scene.environment=null;exterior?.dispose();bounce.dispose();sky.material.dispose();surfaces.forEach(texture=>texture.dispose());hardware.dispose();wood.dispose();stone.dispose();sun.shadow.dispose();renderer.dispose()}
+    scene.environment=null;exterior?.dispose();bounce.dispose();sky.material.dispose();surfaces.forEach(texture=>texture.dispose());hardware.dispose();wood.dispose();stone.dispose();sun.shadow.dispose();renderer.dispose()
+  }
+  return ()=>{
+    if(disposed)return
+    disposed=true;clearTimeout(preloadTimer);clearTimeout(readyTimeout);document.documentElement.removeAttribute('data-impact');events.abort();cancelAnimationFrame(frame);theme.disconnect();observer.disconnect();visibility.disconnect()
+    if(!compiling)releaseResources()
+  }
 }
