@@ -174,7 +174,7 @@ for (const width of [320, 1440]) {
     await expect(tabs).toHaveCount(4)
     await expect(tabs.first()).toHaveAttribute('aria-selected','true')
     await tabs.first().press('Home')
-    for (const [index, name] of ['stump-tale', 'river-panda', 'river-tiger', 'lotus-tale'].entries()) {
+    for (const [index, name] of ['stump-tale', 'river-panda', 'lotus-tale', 'river-tiger'].entries()) {
       if (index) await page.keyboard.press('ArrowRight')
       await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true')
       await expect(story).toHaveCount(1)
