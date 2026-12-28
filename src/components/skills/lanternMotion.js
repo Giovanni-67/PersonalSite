@@ -22,19 +22,21 @@ function collide(a, b) {
   }
 }
 
-export function lanternMotion(root, flights, initialList) {
-  const stage = root.closest('.gravity-stage')
-  const inventory = stage.querySelector('.skill-inventory')
-  const rows = [...inventory.children]
+export function lanternMotion(root, flights, initialList, inventory) {
+  const stage = root
+  const rows = inventory ? [...inventory.children].filter(row=>row.matches('.skill-group')) : []
+  // Leave the last group enough time to reach full opacity.
+  const stagger = Math.min(.21, .7 / Math.max(1, rows.length - 1))
   let phase, elapsed, reveal, startReveal, floor
   const setPhase = (next) => {
     phase = stage.dataset.phase = next
   }
   function paintList(progress) {
     reveal = clamp(progress)
-    inventory.style.clipPath = 'inset(0 0 ' + (1 - reveal) * 100 + '% 0)'
     rows.forEach((row, i) => {
-      row.style.opacity = ease((reveal - i * 0.21) / 0.28)
+      const progress=ease((reveal - i * stagger) / 0.28)
+      row.style.opacity = progress
+      row.style.clipPath = 'inset(0 0 '+(1-progress)*100+'% 0)'
     })
   }
   function settle(list) {
@@ -43,6 +45,7 @@ export function lanternMotion(root, flights, initialList) {
     for (const f of flights) {
       f.button.removeAttribute('data-hooked')
       f.pivot.style.translate = ''
+      f.pivot.style.transform = ''
       f.canvas.style.transform = ''
       f.body = null
     }
@@ -100,9 +103,9 @@ export function lanternMotion(root, flights, initialList) {
         return
       }
       const { canvas, button, pivot } = f
-      const homeX = button.offsetLeft + button.offsetWidth / 2
+      const homeX = button.getBoundingClientRect().left - box.left + button.offsetWidth / 2
       const arm = canvas.offsetTop + canvas.offsetHeight / 2
-      const homeY = button.offsetTop + pivot.offsetTop + arm
+      const homeY = button.getBoundingClientRect().top - box.top + pivot.offsetTop + arm
       const angle = f.angle * Math.PI / 180
       f.body = {
         homeX, homeY,
