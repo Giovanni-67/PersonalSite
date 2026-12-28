@@ -1,0 +1,51 @@
+/* Visible escape while the encounter is available or running; otherwise
+   the usual keyboard-only skip link remains reachable. */
+#root:has(.cinematic-video:is([data-state="intro"],[data-state="resting"],[data-state="loading"],[data-state="playing"])) .skip-link {
+  transform: none;
+}
+.site-header .nav-shell {
+  background: color-mix(in srgb,var(--bone) 96%,transparent) !important;
+  border: 1px solid #aa905e80 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 16px #221a1012 !important;
+  backdrop-filter: none !important;
+}
+#work .work-wall .work-link {
+  position:absolute;
+  z-index:3;
+  right:31%;
+  bottom:16%;
+  display:inline-flex;
+  align-items:center;
+  gap:.55rem;
+  padding:.8rem 1.2rem;
+  min-height:46px;
+  border:1px solid #967137;
+  border-radius:6px;
+  background:#fffaeb;
+  color:#213d37;
+  font-weight:700;
+  box-shadow:0 3px 10px #23170733;
+  text-decoration:none;
+}
+#work .work-wall .work-link:focus-visible {outline:3px solid #133a31;outline-offset:3px}
+#work .work-wall .work-link:hover {background:#fff}
+#work .work-link-arrow {display:inline-block}
+#work .work-link-text-arrow {display:none}
+@media(min-width:721px){
+  #work .work-wall[data-ready=false] .work-link {right:calc(50% - min(35%, 31vh));bottom:17%}
+  #work .work-wall[data-ready=false] .work-poster::before {content:'';position:absolute;inset:0;background:linear-gradient(#fffefbde, transparent 70%)}
+  #work .phone-scroll-copy {position:absolute;inset:20% 35% auto;color:#233230;font-size:1.6rem;pointer-events:none}
+}
+@media(min-width:721px) and (max-height:700px){
+  #work .work-wall {height:clamp(320px, 65svh, 460px)}
+}
+@media(max-width:720px) and (max-height:700px){
+  #work .work-wall {height:min(104vw, 56svh)}
+}
+@media(max-width:720px){
+  #work .work-wall .work-link {right:11%;bottom:10%}
+}
+.about-resume-link,.study-title .work-link {display:inline-flex;align-items:center;gap:.35rem;padding:.6rem 1rem;border:1px solid #aa905e;border-radius:5px}
+.study-title .study-links {display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
+.study-choice {line-height:1.5}

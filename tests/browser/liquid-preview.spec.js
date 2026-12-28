@@ -5,20 +5,18 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready)
 })
 
-test('one glass indicator follows pointer and keyboard selection without resizing the navbar', async ({ page }) => {
+test('one matte selected radio follows pointer and keyboard without resizing the navbar', async ({ page }) => {
   const nav = page.getByRole('navigation')
   const shell = page.locator('.nav-shell')
   const height = (await shell.boundingBox()).height
-  const glass = nav.locator('[data-glass-highlight]')
-  await expect(glass).toHaveCount(1)
+  const selected = nav.getByRole('radio', {checked:true})
+  await expect(selected).toHaveCount(1)
   for (const name of ['About', 'Experience', 'Education', 'Work', 'Contact']) {
     const link = nav.getByRole('radio', { name, exact: true })
     if (name === 'Contact') await link.press('Space')
     else await link.click()
-    await expect.poll(async () => {
-      const [pill, target] = await Promise.all([glass.boundingBox(), link.boundingBox()])
-      return Math.max(...['x', 'y', 'width', 'height'].map(key => Math.abs(pill[key] - target[key])))
-    }).toBeLessThan(1)
+    await expect(link).toBeChecked()
+    await expect(selected).toHaveCount(1)
     expect(Math.abs((await shell.boundingBox()).height - height)).toBeLessThan(1)
   }
   await page.getByRole('link', { name: 'Giovanni Peila, back to top' }).focus()
@@ -41,7 +39,7 @@ for (const [theme, ink] of [['light', 'rgb(36, 43, 44)'], ['dark', 'rgb(234, 232
   })
 }
 
-test('touch layout keeps mobile navigation usable without desktop glass or pointer effects', async ({ browser, baseURL }) => {
+test('touch layout keeps mobile navigation usable without desktop optical effects', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   try {
     const page = await context.newPage()
@@ -70,7 +68,7 @@ test('hero stops rendering WebGL when offscreen and stays retired on return', as
     const page = await context.newPage()
     await page.goto(baseURL)
     await expect.poll(() => page.evaluate(() => window.beamDraws)).toBeGreaterThan(5)
-    await page.getByRole('link',{name:'Skip to selected work'}).press('Enter')
+    await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
     await page.getByRole('radio', { name: 'Skills', exact: true }).click()
     await expect(page).toHaveURL(/#skills$/)
     const drawsDuring = () => page.evaluate(async () => {

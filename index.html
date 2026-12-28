@@ -23,9 +23,11 @@
     <meta name="twitter:image:alt" content="Giovanni Peila, illustrated courtyard" />
     <title>Giovanni Peila &mdash; Portfolio</title>
     <script>
+      const root = document.documentElement
+      root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
       try {
         const theme = localStorage.getItem('portfolio-theme-choice')
-        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light'
+        if (theme === 'light' || theme === 'dark') root.dataset.theme = theme
       } catch {}
     </script>
   </head>

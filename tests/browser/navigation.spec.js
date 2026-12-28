@@ -40,7 +40,7 @@ for (const viewport of [
         }
         requestAnimationFrame(sample)
       })
-      if (origin === 'top') await page.getByRole('link',{name:'Skip to selected work'}).press('Enter')
+      if (origin === 'top') await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
       else await openNavLink(page, 'Work')
       await expect(page).toHaveURL(/#work$/)
       await expect.poll(() => page.locator('#work').evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
@@ -64,7 +64,7 @@ test('the intro starts without a selection and returning to About keeps one sele
   const nav = page.getByRole('navigation')
   const about = nav.getByRole('radio', { name: 'About', exact: true })
   await expect(nav).toBeHidden()
-  await page.getByRole('link', { name: 'Skip to selected work' }).press('Enter')
+  await page.getByRole('link', { name: 'Skip to Work' }).press('Enter')
   for (const method of ['brand', 'wheel']) {
     const work = nav.getByRole('radio', { name: 'Work', exact: true })
     await work.click()
@@ -76,17 +76,87 @@ test('the intro starts without a selection and returning to About keeps one sele
     await work.hover()
     await work.focus()
     await expect(about).toBeChecked()
-    await expect(nav.locator('[data-glass-highlight]')).toHaveCount(1)
+    await expect(nav.getByRole('radio',{checked:true})).toHaveCount(1)
   }
 })
 
 test('keyboard skip link and repeated Work navigation return to the gallery', async ({page}) => {
   const work=page.locator('#work')
-  const skip=page.getByRole('link',{name:'Skip to selected work'})
+  const skip=page.getByRole('link',{name:'Skip to Work'})
   await skip.focus()
   await skip.press('Enter')
   await expect(work).toBeFocused()
   await page.locator('#contact').scrollIntoViewIfNeeded()
   await page.getByRole('radio',{name:'Work',exact:true}).press('Space')
   await expect.poll(()=>work.evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThan(1)
+})
+test('a project control click during Work navigation does not strand the page; wheel still interrupts', async ({ page }) => {
+  const work = page.locator('#work')
+  await page.getByRole('link', { name:'Skip to Work' }).press('Enter')
+  await openNavLink(page,'About')
+  await expect.poll(() => page.locator('#about').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+  await openNavLink(page,'Work')
+  await page.getByRole('button',{name:'Next project'}).click()
+  await expect(page.getByRole('status')).toHaveText(/Exam Registration/)
+  await expect.poll(() => work.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+  await expect(page.getByRole('link',{name:/^Click to view .+/})).toBeInViewport()
+  // Reverse direction and assert actual wheel input takes ownership, not a late snap.
+  await openNavLink(page,'About')
+  await expect.poll(() => work.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(30)
+  await page.mouse.wheel(0,50000)
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)).toBeLessThan(2)
+  await page.waitForTimeout(1000)
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)).toBeLessThan(2)
+})
+
+test.describe('mobile fallback paper', () => {
+  test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:true,colorScheme:'dark'})
+  test('a moving paper has a single readable copy and action', async ({page}) => {
+    await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
+    const wall=page.getByRole('group',{name:'Project scrolls'})
+    await expect.poll(() => page.locator('#work').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+    await page.evaluate(() => {
+      window.posterSamples=[]
+      let seen=false
+      const sample=()=>{
+        const wall=document.querySelector('#work .work-wall')
+        const papers=[...wall.querySelectorAll('.work-poster')]
+        if(papers.length===2){
+          seen=true
+          window.posterSamples.push({copies:wall.querySelectorAll('.poster-copy').length,
+            actions:wall.querySelectorAll('.poster-action').length,
+            activeTitle:wall.querySelector('.poster-copy h3')?.textContent,
+            translate:getComputedStyle(papers[1]).translate})
+        }
+        if(!seen || papers.length===2)requestAnimationFrame(sample)
+      }
+      requestAnimationFrame(sample)
+    })
+    await page.getByRole('button',{name:'Next project'}).tap()
+    await page.waitForTimeout(160)
+    await wall.screenshot({path: 'test-results/fallback-moving-midpoint.png'})
+    await expect.poll(()=>page.evaluate(()=>window.posterSamples.length)).toBeGreaterThan(2)
+    const samples=await page.evaluate(()=>window.posterSamples)
+    expect(samples.every(s=>s.copies===1&&s.actions===1&&/Exam Registration/.test(s.activeTitle))).toBeTruthy()
+    expect(new Set(samples.map(s=>s.translate)).size).toBeGreaterThan(2)
+    await expect(wall.getByRole('link',{name:/^Click to view .+/})).toHaveCount(1)
+    await wall.getByRole('link',{name:/^Click to view .+/}).tap()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(page).toHaveURL(/#project\/exam/)
+  })
+  test('vertical touch swipe takes ownership from section navigation', async ({page}) => {
+    await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
+    await expect.poll(() => page.locator('#work').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
+    await openNavLink(page,'About')
+    const client = await page.context().newCDPSession(page)
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:650}]})
+    for(const y of [615,565,510,450,380,310]){
+      await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:195,y}]})
+      await page.waitForTimeout(22)
+    }
+    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    await page.waitForTimeout(1500)
+    expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(200)
+    await client.detach()
+  })
 })
