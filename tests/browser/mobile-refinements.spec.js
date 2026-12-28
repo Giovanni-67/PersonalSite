@@ -14,6 +14,9 @@ test('mobile uses plain theme controls, readable headings and reliable native sw
  await expect(page.locator('html')).not.toHaveAttribute('data-theme',initial)
  const client=await context.newCDPSession(page)
  await expect(tabs).toHaveCount(4)
+ await expect(tabs.first()).toHaveAttribute('aria-selected','true')
+ await tabs.first().press('Home')
+ await expect.poll(()=>row.evaluate(el=>el.scrollLeft)).toBe(0)
  for(let index=1;index<await tabs.count();index++){
   await row.scrollIntoViewIfNeeded()
   const b=await row.boundingBox(), y=b.y+b.height/2
@@ -32,8 +35,8 @@ test('mobile uses plain theme controls, readable headings and reliable native sw
  await page.screenshot({path:'.local/mobile-experience-fixed.png'})
  await page.locator('#work').scrollIntoViewIfNeeded()
  expect(await page.locator('#work-title').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(32)
- await expect(page.locator('.work-link-arrow')).toBeVisible()
- await expect(page.locator('.work-link-text-arrow')).toBeHidden()
+ await expect(page.locator('#work .poster-action')).toHaveText('Click')
+ await expect(page.locator('#work .poster-action svg')).toHaveCount(0)
  await page.screenshot({path:'.local/mobile-work-fixed.png'})
  await page.locator('#contact-title').scrollIntoViewIfNeeded()
  expect(await page.locator('#contact-title').evaluate(el=>getComputedStyle(el).filter)).toBe('none')
