@@ -1,4 +1,5 @@
-import { scrollTexture, loadPaper } from './scrollTexture'
+import { scrollTexture, scrollCTA, loadPaper } from './scrollTexture'
+import { projectCTA } from './posterLayout'
 const TAU = Math.PI * 2
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 const wrap = (v, count) => (v % count + count) % count
@@ -29,6 +30,8 @@ void main() {
 const fragment = `
 precision mediump float;
 uniform sampler2D photo;
+uniform sampler2D label;
+uniform float activeLabel;
 uniform float hasPhoto;
 varying vec2 tex;
 varying float facing;
@@ -36,6 +39,8 @@ void main() {
   if(facing<.20834) discard;
   if(hasPhoto<.5) discard;
   vec4 sampleColor=texture2D(photo,tex);
+  vec4 cta=texture2D(label,tex);
+  sampleColor.rgb=mix(sampleColor.rgb,cta.rgb,cta.a*activeLabel);
   gl_FragColor=vec4(sampleColor.rgb*sampleColor.a*(.56+.44*facing),sampleColor.a);
 }`
 
@@ -54,7 +59,7 @@ function createWall(canvas, count) {
   shaders.forEach(s => gl.deleteShader(s))
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { gl.deleteProgram(program); return null }
   gl.useProgram(program)
-  const loc = Object.fromEntries(['viewport', 'wind', 'center', 'arc', 'radius', 'halfHeight', 'speed', 'hasPhoto'].map(n => [n, gl.getUniformLocation(program, n)]))
+  const loc = Object.fromEntries(['viewport', 'wind', 'center', 'arc', 'radius', 'halfHeight', 'speed', 'hasPhoto', 'activeLabel'].map(n => [n, gl.getUniformLocation(program, n)]))
   const vertices = []
   for (let i = 0; i < 48; i++) for (let j = 0; j < 8; j++) {
     const a=i/48, b=(i+1)/48, c=j/8, d=(j+1)/8
@@ -76,14 +81,31 @@ function createWall(canvas, count) {
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([90,90,90,255]))
     return texture
   })
+  const label = gl.createTexture()
+  gl.activeTexture(gl.TEXTURE1)
+  gl.bindTexture(gl.TEXTURE_2D,label)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]))
+  gl.uniform1i(gl.getUniformLocation(program,'photo'),0)
+  gl.uniform1i(gl.getUniformLocation(program,'label'),1)
+  gl.activeTexture(gl.TEXTURE0)
   const ready = Array(count).fill(false)
   return {
+    uploadLabel(img) {
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D,label)
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img)
+      gl.activeTexture(gl.TEXTURE0)
+    },
     upload(index, img) {
       gl.bindTexture(gl.TEXTURE_2D, textures[index])
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
       ready[index] = true
     },
-    draw({ width, height, radius, halfHeight, arc, step, position, velocity, wind, windIndex }) {
+    draw({ width, height, radius, halfHeight, arc, step, position, velocity, wind, windIndex, active }) {
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform2f(loc.viewport, width, height)
@@ -96,6 +118,7 @@ function createWall(canvas, count) {
         if (Math.cos(angle) < -.36) continue
         gl.uniform1f(loc.wind, i === windIndex ? wind : 0)
         gl.uniform1f(loc.hasPhoto, ready[i] ? 1 : 0)
+        gl.uniform1f(loc.activeLabel, i === active ? 1 : 0)
         gl.uniform1f(loc.center, angle % TAU)
         gl.bindTexture(gl.TEXTURE_2D, textures[i])
         gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 2)
@@ -103,25 +126,29 @@ function createWall(canvas, count) {
     },
     dispose() {
       textures.forEach(t => gl.deleteTexture(t))
+      gl.deleteTexture(label)
       gl.deleteBuffer(buffer)
       gl.deleteProgram(program)
     },
   }
 }
 
-export function mountCylinder(canvas, projects, onSelect, onReady) {
+export function mountCylinder(canvas, projects, onSelect, onReady, onFrame = () => {}) {
   const count=projects.length, step=TAU/count, arc=step*.968
-  const state={ width:1, height:1, radius:1, halfHeight:1, arc, step, position:0, velocity:0, wind:0, windIndex:null }
+  const state={ width:1, height:1, radius:1, halfHeight:1, arc, step, position:0, velocity:0, wind:0, windIndex:null, active:0 }
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   let renderer=null, visible=false, disposed=false, selected=0, target=0, frame=0, last=0, dragging=false
   let gust=0, previousX=null
   const paint = () => {
     if (!visible || document.hidden) return
+    const nearest=wrap(Math.round(state.position),count)
+    state.active=nearest
     renderer?.draw(state)
     canvas.dataset.position=state.position.toFixed(4)
-    const nearest=wrap(Math.round(state.position),count)
+    onFrame(nearest, projectCTA(state, nearest))
     if (nearest !== selected) { selected=nearest; onSelect(nearest) }
   }
+  let glide
   const tick = now => {
     frame=0
     if (!visible || document.hidden) return
@@ -136,13 +163,11 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
       if (target === null) {
         state.position+=state.velocity*dt
         state.velocity*=Math.exp(-4.8*dt)
-        if (Math.abs(state.velocity)<.48) target=Math.round(state.position+state.velocity*.12)
-      } else {
-        state.velocity+=((target-state.position)*160-state.velocity*24)*dt
-        state.position+=state.velocity*dt
-        if (Math.abs(target-state.position)<.0005 && Math.abs(state.velocity)<.008) {
-          state.position=target; state.velocity=0
-        }
+        if (Math.abs(state.velocity)<.48) choose(Math.round(state.position+state.velocity*.12))
+      } else if (glide) {
+        const t=clamp((now-glide.start)/glide.duration,0,1)
+        state.position=glide.from+(target-glide.from)*t*t*(3-2*t)
+        if (t===1) { state.position=target; glide=null }
       }
     }
     paint()
@@ -176,7 +201,10 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
     resetWind()
     target=state.position + wrap(index-state.position+count/2,count)-count/2
     target=Math.round(target)
+    state.velocity=0
+    glide={from:state.position,start:performance.now(),duration:500+100*Math.abs(target-state.position)}
     if (immediate || motion.matches || !renderer || !visible) {
+      glide=null
       state.position=target
       state.velocity=0
       selected=wrap(target,count)
@@ -184,14 +212,15 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
     }
     paint(); wake()
   }
-  let stretch = 1, paper, pending, textureFrame
+  let stretch = 1, typeBoost = 1, paper, pending, textureFrame
   const upload = wall => {
     if (disposed || renderer !== wall || !paper) return
     cancelAnimationFrame(textureFrame)
+    wall.uploadLabel(scrollCTA(stretch, typeBoost))
     let i = 0
     const uploadNext = () => {
       if (disposed || renderer !== wall) return
-      wall.upload(i, scrollTexture(projects[i], i, paper, stretch))
+      wall.upload(i, scrollTexture(projects[i], i, paper, stretch, typeBoost))
       i++
       if (i < projects.length) textureFrame = requestAnimationFrame(uploadNext)
       else {
@@ -208,8 +237,11 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
     state.radius=rect.width*(rect.width<640 ? .78 : .54)
     state.halfHeight=rect.height*.458
     const ratio = Math.round(10 * state.radius * arc * 1.5 / (state.halfHeight * 2)) / 10
-    if (ratio > 0 && ratio !== stretch) {
+    // Keep the paper copy legible when a short viewport compresses its height.
+    const boost = Math.round(20 * clamp(560 / Math.max(1,rect.height),1,1.5))/20
+    if (ratio > 0 && (ratio !== stretch || boost !== typeBoost)) {
       stretch = ratio
+      typeBoost = boost
       clearTimeout(pending)
       const wall = renderer
       if (paper && wall) pending = setTimeout(()=>upload(wall),160)
@@ -278,6 +310,7 @@ export function mountCylinder(canvas, projects, onSelect, onReady) {
       }
       previousX=x
     },
+    activeIndex() { return wrap(Math.round(state.position),count) },
     hit,
     frameFor(index) {
       choose(index,true)

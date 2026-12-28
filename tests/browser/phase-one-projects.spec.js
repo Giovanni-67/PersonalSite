@@ -22,7 +22,7 @@ for (const [width, height, theme] of [[1440, 900, 'dark'], [820, 1024, 'light'],
       const study = studyFor(project)
       if (index) await wall.press('ArrowRight')
       await expect(page.locator('.work-selected h3')).toHaveText(project.title)
-      if (project.variant === 'redis') await expect(page.locator('.work-selected .work-stack')).toHaveText('Python / TCP sockets / Threading / JSON · Currently Building')
+      if (project.variant === 'redis') await expect(page.locator('.work-selected .work-stack')).toHaveText('Python / TCP sockets / Threading / JSON')
       await page.locator('#work .work-link').click()
       await expect(dialog).toHaveAccessibleName(project.title)
       if (width <= 720) {
@@ -43,7 +43,7 @@ for (const [width, height, theme] of [[1440, 900, 'dark'], [820, 1024, 'light'],
       await expect(title.locator('img')).toHaveCount(project.variant === 'newton' ? 1 : 0)
       if (project.variant === 'newton') await title.locator('img').evaluate(img => img.decode())
       if (project.variant === 'slo') {
-        await expect(notes.getByRole('link', { name: /Try SLO Opportunities/ })).toHaveAttribute('href', 'https://giovanni-67.github.io/Cal-Poly-Opportunities/')
+        await expect(title.getByRole('link', { name: /Try SLO Opportunities/ })).toHaveAttribute('href', 'https://giovanni-67.github.io/Cal-Poly-Opportunities/')
       }
       await expect(architecture.locator('h3')).toHaveText('Inside The Project')
       await expect(architecture.locator('.architecture-plate')).toHaveCount(study.layers.length)
@@ -56,9 +56,10 @@ for (const [width, height, theme] of [[1440, 900, 'dark'], [820, 1024, 'light'],
       )
       await expect(notes).toContainText(study.problem)
       await expect(notes.locator('li')).toHaveText(project.details)
-      await expect(notes).toContainText(study.decision)
+      await expect(title).toContainText(study.decision)
+      await expect(title.locator('.study-links a svg')).toHaveCount(0)
       for (const href of [study.source, project.url].filter(Boolean)) {
-        await expect(notes.locator(`a[href="${href}"]`)).toBeVisible()
+        await expect(title.locator(`a[href="${href}"]`)).toBeVisible()
       }
       for (const [name, region] of [['title', title], ['architecture', architecture], ['notes', notes]]) {
         if (name === 'title') {

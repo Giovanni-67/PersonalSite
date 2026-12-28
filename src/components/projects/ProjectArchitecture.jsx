@@ -4,10 +4,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { photoUrl, studyFor } from '../../data/projectStudies'
 import './ProjectArchitecture.css'
 
-function ExternalArrow() {
-  return <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M2 14L14 2M3 2H14V13" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>
-}
-
 function DownArrow() {
   return <span aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M8 1V16M2 10L8 16L14 10" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg></span>
 }
@@ -205,6 +201,15 @@ function StudyBar({ onClose, lastTitle }) {
   </header>
 }
 
+const contributions = {
+  newton: 'Handwriting recognition and algebra verification',
+  exam: 'Full-stack development and database migration',
+  minecraft: 'Java gameplay balancing',
+  slo: 'Opportunity search and matching',
+  rewind: 'SDK and test workflow design',
+  redis: 'TCP server and persistence',
+}
+
 export default function ProjectArchitecture({ project, onClose }) {
   const study=studyFor(project)
   const lastTitle = {newton: 'Case Study', minecraft: 'Professional Experience'}[project.variant] || 'Project Details'
@@ -221,6 +226,11 @@ export default function ProjectArchitecture({ project, onClose }) {
           <p className="study-description">{project.description}</p>
           {project.context && <p className="study-context">{project.context}</p>}
           {project.status && <p className="study-context">{project.status}</p>}
+          <p className="study-choice"><strong>{contributions[project.variant]}</strong><br />{study.decision}</p>
+          {(project.url || study.source) && <div className="study-links">
+            {project.url && <a className="work-link" href={project.url} target="_blank" rel="noreferrer">Try {project.variant === 'newton' ? 'Newton' : project.title}</a>}
+            {study.source && <a className="work-link" href={study.source} target="_blank" rel="noreferrer">Source Code</a>}
+          </div>}
           <button className="study-scroll-cue" onClick={() => goToHeading('architecture-heading')}>Learn More <DownArrow /></button>
         </div>
         {project.variant === 'newton' && <figure className="detail-image study-photo photo-newton">
@@ -236,14 +246,9 @@ export default function ProjectArchitecture({ project, onClose }) {
         <h3 id="case-title" tabIndex={-1}>{lastTitle}</h3>
         <div className="case-content">
           <div className="case-item"><h4>{project.variant==='minecraft'?'Context':'Problem'}</h4><p>{study.problem}</p>
-            {project.variant==='newton' && <p>Y Combinator’s <a href="https://www.ycombinator.com/rfs/" target="_blank" rel="noreferrer">“The Primer” request for startups <ExternalArrow /></a> identifies personalized AI tutoring as a broader opportunity. Newton explores a narrower part of it: helping students understand mistakes in their own handwritten algebra. This is independent work, not a Y Combinator project.</p>}
+            {project.variant==='newton' && <p>Y Combinator’s <a href="https://www.ycombinator.com/rfs/" target="_blank" rel="noreferrer">“The Primer” request for startups</a> identifies personalized AI tutoring as a broader opportunity. Newton explores a narrower part of it: helping students understand mistakes in their own handwritten algebra. This is independent work, not a Y Combinator project.</p>}
           </div>
           <div className="case-item"><h4>{project.variant==='rewind'?'Project Scope':project.variant==='minecraft'?'Contributions':'Project Work'}</h4><ul>{project.details.map(d=><li key={d}>{d}</li>)}</ul></div>
-          <div className="case-item"><h4>Implementation Decision</h4><p>{study.decision}</p></div>
-          {(project.url || study.source) && <div className="study-links">
-            {project.url && <a className="work-link" href={project.url} target="_blank" rel="noreferrer">Try {project.variant === 'newton' ? 'Newton' : project.title} <ExternalArrow /></a>}
-            {study.source && <a className="work-link" href={study.source} target="_blank" rel="noreferrer">Source Code <ExternalArrow /></a>}
-          </div>}
         </div>
       </section>
     </div>

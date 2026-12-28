@@ -1,7 +1,7 @@
 import { chooseProject } from './controls'
 import { test, expect } from '@playwright/test'
 
-const titles = ['Newton — AI Study Companion', 'Exam Registration System', 'Minecraft Server Development', 'SLO Opportunities', 'Rewind', 'Redis-like Network Service']
+const titles = ['Newton — AI Study Companion', 'Exam Registration System', 'WindPvP — Minecraft Server Development', 'SLO Opportunities', 'Rewind', 'Redis-Inspired Network Service']
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/#work')
@@ -22,11 +22,10 @@ for (const scenario of [
     await expect(page.locator('#work')).not.toHaveCSS('position', 'fixed')
     for (const title of titles) {
       expect(await chooseProject(page, titles.indexOf(title))).toBe(title)
-      const heading = page.locator('#work h3')
+      const heading = page.locator('#work .work-selected h3')
       await expect(heading).toHaveText(title)
-      await heading.scrollIntoViewIfNeeded()
-      await expect(heading).toBeInViewport()
-      await page.getByRole('link', {name:'Click To See More'}).click()
+      await expect(page.getByRole('link',{name:/^Click to view .+/})).toBeInViewport()
+      await page.getByRole('link', {name:/^Click to view .+/}).click()
       const dialog=page.getByRole('dialog')
       const lastDetail = dialog.locator('li').last()
       await lastDetail.scrollIntoViewIfNeeded()
