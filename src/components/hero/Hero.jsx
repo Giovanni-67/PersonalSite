@@ -47,6 +47,7 @@ function Courtyard({ onComplete }) {
 export default function Hero() {
   const variant = new URLSearchParams(location.search).get('hero')
   const [complete, setComplete] = useState(() =>
+    (history.state?.introComplete && performance.getEntriesByType('navigation')[0]?.type === 'back_forward') ||
     /^#(about|work|experience|education|skills|contact|project\/[^/]+)$/.test(location.hash))
   const offset = useRef(null)
   function finish(remaining = 0) {
@@ -55,6 +56,9 @@ export default function Hero() {
   }
   useLayoutEffect(() => {
     if (complete) {
+      if (!location.hash && !history.state?.introComplete) {
+        history.replaceState({...history.state, introComplete:true}, '', location.href)
+      }
       // The native skip link focused Work before the intro left the layout.
       if (document.activeElement?.id === 'work') {
         document.activeElement.scrollIntoView({ behavior: 'instant', block: 'start' })

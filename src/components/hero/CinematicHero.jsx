@@ -23,6 +23,8 @@ export default function CinematicHero({ onComplete }) {
     let state = 'intro', frame = 0, timeout = 0, restedAt = Infinity
     let lastWheel = -Infinity, wheelIntent = null, touchStart = null
     let source = '', switching = false, resumeTime = 0
+    const phone = matchMedia('(max-width: 680px)')
+    let pendingFrame
     const active = () => state === 'playing' || state === 'loading'
     function setState(next) {
       state = next
@@ -38,6 +40,11 @@ export default function CinematicHero({ onComplete }) {
       const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
       const next = environmentUrl(`encounter-${theme}-${portrait.matches ? 'portrait' : 'desktop'}${limited ? '-lite' : ''}.mp4?v=ink-court-16`)
       if (source === next) return
+      cancelReveal()
+      if (active()) {
+        delete root.dataset.filmReady
+        beginLoading()
+      }
       switching = active(); resumeTime = switching ? film.currentTime : 0
       source = next; film.src = next; film.load()
     }
@@ -57,6 +64,7 @@ export default function CinematicHero({ onComplete }) {
       frame = requestAnimationFrame(paint)
     }
     function finish(jump = true) {
+      cancelReveal()
       clearTimeout(timeout); cancelAnimationFrame(frame); film.pause()
       if (!jump) { setState('complete'); return }
       setState('transition')
@@ -76,13 +84,18 @@ export default function CinematicHero({ onComplete }) {
       } catch { if (active() && !switching) finish() }
     }
     function trigger() {
+      if (state !== 'resting') return
       film.preload = 'auto'
       selectSource()
       // A failed preload will not emit a second error when the visitor scrolls.
       if (film.error) { finish(); return }
+      beginLoading()
+      play()
+    }
+    function beginLoading() {
+      clearTimeout(timeout)
       setState('loading')
       timeout = setTimeout(() => { if (active()) finish() }, 20000)
-      play()
     }
 
     function ownsInput(event) {
@@ -97,13 +110,53 @@ export default function CinematicHero({ onComplete }) {
     film.addEventListener('canplay', () => {
       if (active() && switching) play()
     }, options)
+    function cancelReveal() {
+      pendingFrame?.abort()
+      pendingFrame = null
+    }
+    function reveal() {
+      if (state !== 'loading' || switching || disposed || film.paused || film.error) return
+      clearTimeout(timeout)
+      root.dataset.filmReady = 'true'
+      setState('playing')
+      cancelAnimationFrame(frame)
+      paint()
+    }
     film.addEventListener('playing', () => {
-      if (state === 'loading') {
-        clearTimeout(timeout); root.dataset.filmReady = 'true'; setState('playing'); cancelAnimationFrame(frame); paint()
+      if (state !== 'loading' || switching || pendingFrame) return
+      if (!phone.matches || root.dataset.filmReady) return reveal()
+
+      // Safari can start its media clock before the video layer has pixels.
+      const gate = pendingFrame = new AbortController()
+      let raf, callback
+      gate.signal.onabort = () => {
+        cancelAnimationFrame(raf)
+        if (callback != null) film.cancelVideoFrameCallback?.(callback)
+      }
+      function presented() {
+        if (gate.signal.aborted) return
+        raf = requestAnimationFrame(() => {
+          if (gate.signal.aborted) return
+          pendingFrame = null
+          reveal()
+        })
+      }
+      if (film.requestVideoFrameCallback) {
+        callback = film.requestVideoFrameCallback(presented)
+      } else {
+        // Older WebKit: require advancing playback with decoded data and a paint.
+        const start = film.currentTime
+        function check() {
+          if (film.readyState >= 2 && film.currentTime > start && !film.seeking) presented()
+          else raf = requestAnimationFrame(check)
+        }
+        raf = requestAnimationFrame(check)
       }
     }, options)
+    film.addEventListener('pause', cancelReveal, options)
     film.addEventListener('waiting', () => {
-      if (state === 'playing') { setState('loading'); timeout = setTimeout(() => finish(), 20000) }
+      cancelReveal()
+      if (state === 'playing') beginLoading()
     }, options)
     film.addEventListener('ended', () => finish(), options)
     film.addEventListener('error', () => { if (active()) finish() }, options)
@@ -165,7 +218,13 @@ export default function CinematicHero({ onComplete }) {
     window.addEventListener('scroll', () => {
       if (active() && scrollY > root.offsetTop + 12) finish(false)
     }, { ...options, passive: true })
-    // The live camera owns the opening. Only warm the film once it rests.
+    // Metadata only, after the phone courtyard has rendered. Leave auto to the tap.
+    const scene = new MutationObserver(() => {
+      if (!root.dataset.sceneReady) return
+      scene.disconnect()
+      prepareFilm()
+    })
+    if (phone.matches) scene.observe(root, { attributes: true, attributeFilter: ['data-scene-ready'] })
     function prepareFilm() {
       if (motion.matches) {
         if (active()) finish()
@@ -176,7 +235,8 @@ export default function CinematicHero({ onComplete }) {
         }
         return
       }
-      if (active() || (state === 'resting' && !limited)) selectSource()
+      const warm = state === 'resting' || (state === 'intro' && phone.matches && root.dataset.sceneReady)
+      if (active() || (warm && !limited && !document.hidden)) selectSource()
     }
     motion.addEventListener('change', prepareFilm, options)
     portrait.addEventListener('change', prepareFilm, options)
@@ -208,6 +268,8 @@ export default function CinematicHero({ onComplete }) {
     } else fallback()
     root.dataset.rendered = 'true'; root.dataset.progress = '0.00000'
     return () => {
+      cancelReveal()
+      scene.disconnect()
       disposed = true; stopCourt?.(); document.documentElement.removeAttribute('data-cinematic-handoff'); clearTimeout(timeout); cancelAnimationFrame(frame); events.abort(); theme.disconnect(); cancelAnimationFrame(nameFrame); stopName?.()
       film.pause(); film.removeAttribute('src'); film.load()
     }

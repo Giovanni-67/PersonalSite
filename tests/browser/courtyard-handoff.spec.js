@@ -78,6 +78,8 @@ test('light mobile entrance and flash-free handoff, navigation and reduced motio
  await expect(page.getByRole('heading',{name:'About',exact:true})).toBeInViewport()
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/')
  await resting(page)
+ // Reduced motion can report resting before Chromium paints the scrollable page.
+ await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
  await page.keyboard.press('PageDown')
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(100)
  await expect(hero(page)).not.toHaveAttribute('data-state','playing')
