@@ -246,7 +246,7 @@ export default function ProjectArchitecture({ project, onClose }) {
         <h3 id="case-title" tabIndex={-1}>{lastTitle}</h3>
         <div className="case-content">
           <div className="case-item"><h4>{project.variant==='minecraft'?'Context':'Problem'}</h4>
-            {project.variant==='newton' && <p>Y Combinator’s <a href="https://www.ycombinator.com/rfs/" target="_blank" rel="noreferrer">“The Primer”</a> got our team thinking about what a personal AI tutor should notice. We kept coming back to handwritten work. If you have to explain where you went wrong before you can ask for help, you’ve already done the hardest part.</p>}
+            {project.variant==='newton' && <p>Y Combinator’s <a href="https://www.ycombinator.com/rfs/" target="_blank" rel="noreferrer">“The Primer”</a> describes a personal AI tutor for every student. Newton explores one moment when that could help. A student can point to the line where they got stuck long before they can explain the mistake.</p>}
             <p>{study.problem}</p>
             <p>{study.example}</p>
           </div>

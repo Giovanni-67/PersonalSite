@@ -6,7 +6,7 @@ const records = {
     problem: 'Imagine writing 7(6k + 2) = 42k + 2. You multiplied the first term by 7. Instead of giving away the answer, Newton can ask, “What happens when you multiply the second term by 7?”',
     example: 'That hint only makes sense if the student really wrote +2. If the handwriting model misread +14, the tutor would be correcting its own mistake. That’s why I put the student in charge of confirming the transcription before checking the math.',
     decision: 'Qwen reads the handwriting. Once the student confirms the line, a separate checker expands both sides using exact arithmetic. The hint can then point to the term that differs.',
-    limit: 'The deployed demo verifies supported distributive-property expansions. An expanded local checker supports selected tasks from arithmetic through Calculus I; broader handwriting accuracy is unmeasured. Voice tutoring runs locally. Signed-in learning history stores derived observations.',
+    limit: 'The deployed demo verifies supported distributive-property expansions. An expanded local checker supports selected tasks from arithmetic through Calculus I. Broader recognition accuracy is not validated in the deployed demo. Voice tutoring runs locally. Signed-in learning history stores derived observations.',
     layers: [
       ['Whiteboard', 'Excalidraw supplies the handwritten input. A worksheet can sit alongside as a reference.'],
       ['Recognition & Review', 'Groq-hosted Qwen transcribes the handwriting. The student compares and confirms the draft, including any mistakes.'],
