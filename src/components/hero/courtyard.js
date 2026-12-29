@@ -314,7 +314,7 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null, ass
     const dt=captureSeconds===null?Math.min(.08,clockDelta):1/60;last=now;elapsed=playback.seconds
     const before=playback.state
     if(!(remote ? remote.hidden : document.hidden)&&captureSeconds===null)playback.advance(clockDelta)
-    if(introductionOnly&&compiled)introSeconds=motion.matches?7:Math.min(7,introSeconds+clockDelta)
+    if(introductionOnly&&compiled)introSeconds=motion.matches?7:Math.min(7,introSeconds+clockDelta*1.85)
     const seconds=captureSeconds??(introductionOnly?introSeconds:playback.seconds)
     const progress=introductionOnly?0:performanceProgress(seconds)
     if(before==='playing'&&playback.state==='complete')complete()
@@ -359,7 +359,7 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null, ass
     // The spectator stays grounded through the thrust. Character motion and
     // shaft extension provide the impact rather than translating/aiming the camera.
     if (remote) {
-      postMessage({ arrival:smooth(3.8,6.5,seconds), x:yaw*remote.width*.36, y:pitch*remote.height*.4 })
+      postMessage({ camera:host.dataset.camera, arrival:smooth(3.8,6.5,seconds), x:yaw*remote.width*.36, y:pitch*remote.height*.4 })
     } else {
       host.style.setProperty('--name-x',yaw*canvas.clientWidth*.36+'px')
       host.style.setProperty('--name-y',pitch*canvas.clientHeight*.4+'px')

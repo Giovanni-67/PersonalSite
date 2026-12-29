@@ -1,0 +1,72 @@
+/* About and Work remain consecutive panels on the same neutral paper.
+   Feather each painting within its own section: the opaque workshop beams
+   must never be drawn over the mountain silhouette in About. */
+/* Both adjacent panels sit on the same asymmetrical paper wash. Matching
+   the substrate at the join avoids a luminous ruler-straight white strip;
+   the static, softly irregular ink-edge masks keep the fade local without crossing it. */
+:root {
+  --scroll-fold-paper: color-mix(in srgb, var(--bone) 96%, var(--ink) 4%);
+  --mountain-fiber-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='s' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeGaussianBlur stdDeviation='5.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpath fill='white' filter='url(%23s)' d='M-30 -30H1030V985L980 990L925 983L870 991L810 983L750 988L690 977L635 990L575 983L520 991L460 979L405 987L345 982L280 991L215 980L150 987L85 980L30 991L-30 985Z'/%3E%3C/svg%3E");
+  --workshop-fiber-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='s' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeGaussianBlur stdDeviation='5.5'/%3E%3C/filter%3E%3C/defs%3E%3Cpath fill='white' filter='url(%23s)' d='M-30 12L30 7L85 15L145 8L205 16L270 10L330 18L390 6L450 16L510 8L570 15L630 7L690 17L750 9L810 14L870 6L930 15L980 8L1030 12V1030H-30Z'/%3E%3C/svg%3E");
+}
+#about .about-aperture {
+  background: radial-gradient(ellipse 100% 52px at 68% 100%, var(--scroll-fold-paper), transparent), var(--bone);
+}
+#about .painting.ink {
+  background-size: cover;
+  background-position: right center;
+  mask-image:
+    linear-gradient(to right, transparent 5%, #000 49%),
+    linear-gradient(to bottom, #0005, #000 12%, #000 calc(100% - 24px), #0008 calc(100% - 10px), transparent), var(--mountain-fiber-edge);
+  mask-size: 100% 100%;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
+#about .about-layout { z-index: 1; }
+/* Keep the carousel's horizontal clipping but no decorative negative inset. */
+#work { overflow-x: clip; overflow-y: visible; background: radial-gradient(ellipse 100% 52px at 68% 0%, var(--scroll-fold-paper), transparent); }
+:root[data-theme] #work::before {
+  inset: 0 0 8%;
+  background-color: transparent;
+  background-blend-mode: normal;
+  /* Crop the continuous horizontal ceiling beam entirely out of the join. */
+  background-size: auto 116%;
+  background-position: center bottom;
+  /* Balance the source painting's paper independently in RGB. Unlike a blanket
+     grayscale, this removes its amber paper cast while preserving deeper wood,
+     cinnabar ties and celadon glaze. Geometry and luminance opacity are unchanged. */
+  filter: url(#workshop-paper-light) grayscale(.05) saturate(2.1) brightness(1.14);
+  opacity: .55;
+  mask: linear-gradient(to bottom, transparent, #0008 12px, #000 28px, #000 82%, transparent) center/100% 100% no-repeat, var(--workshop-fiber-edge) center/100% 100% no-repeat;
+  mask-composite: intersect;
+}
+:root[data-theme='dark'] #work::before {
+  filter: url(#workshop-paper-dark) grayscale(.05) saturate(1.25);
+  opacity: .46;
+}
+@media (max-width: 900px) {
+  #about .painting.ink {
+    mask-image:
+      linear-gradient(to right, transparent 35%, #000 78%),
+      linear-gradient(to bottom, #0005, #000 12%, #000 calc(100% - 24px), #0008 calc(100% - 10px), transparent), var(--mountain-fiber-edge);
+  }
+  :root[data-theme] #work::before {
+    background-size: auto 116%;
+    background-position: left bottom;
+    opacity: .3;
+  }
+  :root[data-theme='dark'] #work::before { opacity: .32; }
+}
+@media (max-width: 720px) {
+  #about .painting.ink {
+    background-position: 80% center;
+    filter: saturate(1.35);
+    mask: linear-gradient(to bottom, transparent, #0004 20%, #0004 72%, #0005 calc(100% - 27px), #0003 calc(100% - 10px), transparent) center/100% 100% no-repeat, var(--mountain-fiber-edge) center/100% 100% no-repeat;
+    mask-composite: intersect;
+  }
+  :root[data-theme] #work::before {
+    mask: linear-gradient(to bottom, transparent, #0008 12px, #000 28px, #000 82%, transparent) center/100% 100% no-repeat, var(--workshop-fiber-edge) center/100% 100% no-repeat;
+    mask-composite: intersect;
+  }
+}

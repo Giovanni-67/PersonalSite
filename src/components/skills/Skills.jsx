@@ -1,20 +1,19 @@
 import { capture, animateChange } from './skillFilterMotion'
 import usePhone from '../../hooks/usePhone'
-import BrushScript from '../effects/BrushScript'
+import InkLife from '../effects/InkLife'
 import PortfolioSelect from '../navigation/PortfolioSelect'
 import Lantern from './Lanterns'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { listedSourceSkills, visibleSkillGroups, evidenceFor, interests, projectOptions } from './skillPresentation'
+import { visibleSkillGroups, evidenceFor, projectOptions } from './skillPresentation'
 import marks from './skillMarks.json'
 import './Skills.css'
 
-// Keep original source atlas indices. A combined badge contains the actual
+// Marks use stable skill names, not mutable inventory positions. A combined badge contains the actual
 // HTML and CSS marks, not an invented replacement brand or missing skill.
 function mark(name) {
-  const i=listedSourceSkills.indexOf(name)
-  const [w,h,body]=marks[i] || [100,100,
+  const [w,h,body]=marks[name] || [100,100,
     '<text x="50" y="64" text-anchor="middle" font-family="Arial" font-size="42" font-weight="bold" fill="#185898">'+
-    ({Threading:'TH',Velocity:'V',Gemini:'G',JSON:'{ }','TCP sockets':'TCP'}[name]||name.split(' ')[0])+'</text>']
+    ({Threading:'TH',Velocity:'V','Gemini (proposed)':'G',JSON:'{ }','TCP sockets':'TCP'}[name]||name.split(' ')[0])+'</text>']
   return {w:w||256,h:h||256,body}
 }
 function icon(item) {
@@ -29,7 +28,8 @@ function icon(item) {
 // One paper slip in the selected row. Its intrinsic grid track opens and
 // closes smoothly, so neighboring labels remain genuinely visible and usable.
 function Evidence({item,index,count,exiting,onExit}) {
-  const {note,links}=evidenceFor(item)
+  const {note,links,context}=evidenceFor(item)
+  const contextLink=context?.showLink===false?null:context
   return <div className="skill-paper-shell" data-phase={exiting?'exit':'enter'}
     onTransitionEnd={event=>{if(exiting&&event.target===event.currentTarget&&event.propertyName==='grid-template-rows')onExit()}}>
     <div className="skill-paper-fold">
@@ -39,9 +39,9 @@ function Evidence({item,index,count,exiting,onExit}) {
         style={{'--anchor-position':((index+.5)/count*100)+'%'}}>
         <strong>{item.name}</strong>
         <p>{note}</p>
-        {links.length>0&&<ul>{links.map(({project,label})=>
+        {(links.length>0||contextLink)&&<ul>{links.map(({project,label})=>
           <li key={project.variant}><a href={'#project/'+project.variant}>{label}</a></li>
-        )}</ul>}
+        )}{contextLink&&<li><a href={contextLink.href} {...(contextLink.href.startsWith('https://')?{target:'_blank',rel:'noopener noreferrer'}:{})}>{contextLink.label}</a></li>}</ul>}
       </aside>
     </div>
   </div>
@@ -86,7 +86,7 @@ export default function Skills() {
     activeButtons.current.get(selected)?.focus({preventScroll:true})
     setSelected(null)
   }
-  const [list,setList]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [list,setList]=useState(true)
   const [columns,setColumns]=useState(()=>columnsFor(Math.min(innerWidth*.88,1640)))
   const groups=useMemo(()=>visibleSkillGroups(project),[project])
   useLayoutEffect(()=>{
@@ -110,11 +110,10 @@ export default function Skills() {
       if(!node?.isConnected)return
       const delta=node.getBoundingClientRect().top-anchor.top
       if(Math.abs(delta)>.5){
-        node.dispatchEvent(new Event('portfolio:skills-anchor-adjust',{bubbles:true}))
         const before=scrollY
         window.scrollBy({top:delta,left:0,behavior:'instant'})
         // An intentional layout-anchor correction is not a user scroll.
-        // Keep the painted bamboo and its mist at the same viewport point.
+        // Keep the margin artwork at the same viewport point.
         const moved=scrollY-before
         if(moved){
           adjustedScroll=scrollY;lastScroll=scrollY;movePaint(moved)
@@ -187,9 +186,6 @@ export default function Skills() {
     if(!node?.isConnected)return
     const delta=node.getBoundingClientRect().top-anchor.top
     if(Math.abs(delta)>.5){
-      // If we just arrived via section navigation, its short post-arrival
-      // scroll correction must not undo this deliberate local anchor change.
-      node.dispatchEvent(new Event('portfolio:skills-anchor-adjust',{bubbles:true}))
       window.scrollBy({top:delta,left:0,behavior:'instant'})
     }
   })
@@ -242,7 +238,7 @@ export default function Skills() {
     setSelected(previous=>previous===name?null:name)
   }
   return <section id="skills" className="skill-section skill-grouped" aria-labelledby="skills-heading" onKeyDown={dismiss}>
-    <BrushScript name="craft" />
+    <InkLife scene="grove" />
     <div className="skill-section__inner">
       <header className="skill-section__header">
         <h2 id="skills-heading">Skills</h2>
@@ -277,10 +273,6 @@ export default function Skills() {
             </div>
           })}
         </section>)}
-        {list&&project==='all'&&<section className="skill-group skill-interests" aria-labelledby="skill-interests-heading">
-          <h3 id="skill-interests-heading" className="skill-group-heading">{interests.label}</h3>
-          <ul>{interests.items.map(item=><li key={item}>{item}</li>)}</ul>
-        </section>}
       </div>
     </div>
   </section>

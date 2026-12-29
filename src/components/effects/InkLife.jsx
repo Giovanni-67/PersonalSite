@@ -64,10 +64,10 @@ export default function InkLife({ scene, chapter }) {
     <div className={'ink-life ink-' + scene} ref={layer} aria-hidden="true">
       {!phone && scene === 'peaks' && <Monks />}
       {scene === 'pass' && <div className="workshop-light" />}
-      {scene === 'lake' && <><MagpieBridge /><MarkedBoat /></>}
       {scene === 'river' && Cameo && <Cameo />}
       {scene === 'grove' && <><Leaves /><ButterflyLovers /></>}
-      {['peaks', 'lake'].includes(scene) && <Flight />}
+      {scene === 'lake' && <><MagpieBridge /><MarkedBoat /></>}
+      {['peaks','lake'].includes(scene) && <Flight />}
     </div>
   )
 }

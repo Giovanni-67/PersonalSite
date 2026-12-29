@@ -46,15 +46,15 @@
   --mist: url('/assets/ink/mist.webp');
 }
 :root[data-theme='light'] {
-  --bone: #f6f4ec;
-  --bone-deep: #e6e7db;
+  --bone: #f6f6f2;
+  --bone-deep: #e9eae5;
   --ink: #242b2c;
   --ink-soft: #393e40;
   --muted: #505558;
   --line: #40574f45;
   --seal: #405e60;
   --river-tone: url(#river-pigment);
-  --lake-tone: saturate(.48) contrast(1.05);
+  --lake-tone: saturate(.82) brightness(1.025);
   --mountains: url('/assets/ink/ink-light.webp');
   --river: url('/assets/ink/panorama-light.webp');
 }
@@ -67,7 +67,7 @@
   --line: #b6d4c959;
   --seal: #bbd1d0;
   --river-tone: saturate(.9);
-  --lake-tone: saturate(.76);
+  --lake-tone: invert(1) hue-rotate(180deg) contrast(.82) saturate(.72);
   --mountains: url('/assets/ink/ink-dark.webp');
   --river: url('/assets/ink/panorama-dark.webp');
 }
@@ -278,7 +278,8 @@
   pointer-events: none;
 }
 [data-theme='light'] .painting.ink {
-  filter: saturate(.34) contrast(1.055);
+  /* The painting now has real local mineral and pine pigments on neutral paper. */
+  filter: saturate(1.08) contrast(1.025);
 }
 .painting.ink {
   background: var(--mountains) center / 100% 100% no-repeat;
@@ -317,7 +318,7 @@
 }
 #skills::before {
   inset: 0;
-  background: url('/assets/ink/bamboo.webp') right center / cover no-repeat;
+  background: url('/assets/ink/academy.webp') center top / 100% 100% no-repeat;
   opacity: .38;
 }
 [data-theme='dark'] #skills::before {
@@ -336,7 +337,7 @@
 }
 /* Vertical inscriptions read 作品 (works) and 技法 (techniques). */
 #work .brush-script,
-#skills .brush-script {
+#education .brush-script {
   content: '';
   position: absolute;
   z-index: -1;
@@ -349,25 +350,24 @@
   top: 36%;
   right: max(0.6%, (100% - 2440px) / 4);
 }
-#skills .brush-script {
+#education .brush-script {
+  z-index: 0;
   top: 33%;
   left: max(0.55%, (100% - 1860px) / 4);
 }
-[data-theme='dark'] :is(#skills, #work) .brush-script {
+[data-theme='dark'] :is(#education, #work) .brush-script {
   filter: invert(1) sepia(0.65);
 }
 @media (max-width: 900px) {
   #work .brush-script,
-  #skills .brush-script {
+  #education .brush-script {
     right: 6%;
     left: auto;
     top: 6.1rem;
     width: 2.1rem;
   }
-  @media (min-width: 721px) {
-    #skills .skill-section__header {
-      padding-right: 3.4rem;
-    }
+  #education .brush-script {
+    top: 5rem;
   }
   #work .brush-script {
     top: 7.1rem;
@@ -482,16 +482,19 @@
 #education {
   position: relative;
   isolation: isolate;
+  --education-paint-height: max(28rem, 50vw);
 }
 #education::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: clamp(5rem, 8vw, 8rem) 0 auto;
+  height: min(100%, var(--education-paint-height));
   pointer-events: none;
-  background: url('/assets/ink/academy.webp') center / 100% 100% no-repeat;
-  mask: var(--mist) center / 100% 100% no-repeat;
-  opacity: .56;
+  /* Four distinct scholar's tools, at their native 2:1 proportion. */
+  background: url('/assets/ink/scholar-treasures.webp') center / 100% auto no-repeat;
+  mask: linear-gradient(to bottom, transparent, black 90px, black calc(100% - 100px), transparent);
+  opacity: .58;
 }
 #education::after {
   content: '';
@@ -500,32 +503,32 @@
   inset: 0;
   pointer-events: none;
   background: linear-gradient(to right, transparent, var(--bone) max(10%, (100% - 1450px) / 2), var(--bone) min(90%, (100% + 1450px) / 2), transparent);
-  opacity: .84;
+  opacity: .62;
 }
 #education .academic__date {
   color: var(--seal);
 }
 #education .academic__sheet {
   position: relative;
+  z-index: 1;
 }
 .lake-world {
   position: relative;
   isolation: isolate;
   overflow: clip;
 }
-/* Neutralize the paper separately from the ink in the three margin paintings. */
-:is(#work, #education, #skills)::before {
+/* Neutralize the older paper paintings while retaining their local pigment. */
+:is(#work, #skills)::before {
   filter: url(#paper-balance) saturate(var(--art-saturation, 1));
 }
-[data-theme='dark'] :is(#work, #education, #skills)::before {
+[data-theme='dark'] :is(#work, #skills)::before {
   filter: url(#paper-balance) saturate(var(--art-saturation, 1)) invert(1) hue-rotate(180deg);
 }
-@media (max-width: 900px) {
-  #education::before {
-    background-size: auto 85%;
-    background-position: right center;
-    opacity: .32;
-  }
+:root[data-theme] #education.academic::before {
+  filter: url(#paper-balance) saturate(.8);
+}
+:root[data-theme=dark] #education.academic::before {
+  filter: url(#paper-balance) saturate(.8) invert(1) hue-rotate(180deg);
 }
 #skills,
 #contact {
@@ -688,7 +691,7 @@
   outline-offset: 3px;
 }
 #contact {
-  min-height: max(740px, 100svh);
+  min-height: clamp(28rem, 65svh, 44rem);
   display: flex;
   align-items: flex-start;
   padding: clamp(7rem, 10vw, 12rem) 0 0;
@@ -787,13 +790,19 @@
   }
   #contact {
     padding-top: 7rem;
-    min-height: max(700px, 96svh);
+    min-height: clamp(26rem, 60svh, 36rem);
   }
   #contact .lake {
     width: 164%;
     left: -32%;
     height: 76%;
     top: auto;
+    /* Leave a feathered shoreline at the true document edge, so the
+       painting meets the page/browser safe-area paper without a hard cut. */
+    --lake-edge-feather: max(52px, calc(env(safe-area-inset-bottom, 0px) + 42px));
+    mask: var(--mist) top/100% 165% no-repeat,
+      linear-gradient(to bottom, black 0, black calc(100% - var(--lake-edge-feather)), transparent 100%) center/100% 100% no-repeat;
+    mask-composite: intersect;
   }
   #contact .contact-options {
     flex-direction: row;

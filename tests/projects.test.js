@@ -1,3 +1,4 @@
+import { studyFor } from '../src/data/projectStudies.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { projects, courses, experience, education } from '../src/data/portfolio.js'
@@ -14,18 +15,21 @@ test('poster summaries distinguish real implementations, local verification and 
     assert.ok(project.description.length <= 190, project.title + ': concise poster copy')
   }
   assert.match(by('newton').description, /AI math tutor/)
-  assert.match(by('newton').description, /step-by-step answer checking for selected topics from arithmetic to Calculus I/)
+  assert.match(by('newton').details.join(' '), /local version/)
+  assert.match(by('newton').details.join(' '), /step-by-step answer checking for selected topics from arithmetic to Calculus I/)
   assert.match(by('exam').description, /students book exams and instructors manage sessions/)
   assert.match(by('exam').details.join(' '), /public demo is not deployed/)
   assert.equal(by('minecraft').title, 'WindPvP — Minecraft Server Development')
-  assert.match(by('minecraft').context, /Unpaid contributor/)
+  assert.match(by('minecraft').context, /Java contributor/)
   assert.match(by('minecraft').details.join(' '), /server founder/)
   assert.doesNotMatch(by('minecraft').description, /unpaid contributor/i)
+  assert.match(by('minecraft').description, /50\+ unique players/)
   assert.match(by('minecraft').description, /four character classes/)
   assert.match(by('slo').description, /Cal Poly clubs, research and competitions/)
   assert.equal(by('slo').status, undefined)
-  assert.equal(by('rewind').status, 'Design concept')
-  assert.match(by('rewind').description, /would redact sensitive input/)
+  assert.equal(by('rewind').status, 'Local prototype')
+  assert.match(by('rewind').description, /with consent/)
+  assert.match(by('rewind').details.join(' '), /would redact sensitive input/)
   assert.equal(by('redis').title, 'Redis-Inspired Network Service')
   assert.match(by('redis').description, /learn TCP networking, concurrency and persistence/)
   assert.match(by('redis').description, /saved across restarts/)
@@ -96,5 +100,14 @@ test('project descriptions reflect the confirmed contributions', () => {
   const exam = JSON.stringify(projects.find(project => project.variant === 'exam'))
   for (const detail of ['instructor/admin', 'student', 'frontend', 'Flask backend', 'PostgreSQL', 'Waterfall', 'Agile']) {
     assert.ok(exam.includes(detail), detail)
+  }
+})
+
+test('each study adds a distinct overview, problem and worked example', () => {
+  for (const project of projects) {
+    const { overview, problem, example, decision } = studyFor(project)
+    const parts = [project.description, overview, problem, example, decision]
+    for (const part of parts) assert.ok(part?.trim(), project.variant)
+    assert.equal(new Set(parts).size, parts.length, project.variant)
   }
 })

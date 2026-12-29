@@ -28,13 +28,14 @@ test('the project and skill selectors keep opaque matte surfaces in both themes'
 test('Exam Registration filter retains real painted marks in their source groups',async({page})=>{
   await page.goto('/#skills')
   const section=page.locator('#skills')
+  await section.getByRole('button',{name:'Lanterns',exact:true}).click()
   await expect(section.getByRole('button',{name:'Python'}).locator('canvas')).toHaveAttribute('data-painted','true')
   await section.getByRole('combobox',{name:'Skills by project'}).click()
   await page.getByRole('option',{name:'Exam Registration System'}).click()
-  await expect(section.locator('.skill-group-heading')).toHaveText(['Programming and Web','Frameworks and Data'])
-  await expect(section.locator('.skill-lantern-label')).toHaveText(['Python','SQL','Flask','PostgreSQL'])
-  await expect(section.locator('.skill-lantern canvas[data-painted=true]')).toHaveCount(4)
-  await expect(section.locator('.skill-gold-cord')).toHaveCount(2)
+  await expect(section.locator('.skill-group-heading')).toHaveText(['Programming and Web','Frameworks and Data','Tools and Platforms'])
+  await expect(section.locator('.skill-lantern-label')).toHaveText(['Python','HTML/CSS','JavaScript','SQL','Flask','PostgreSQL','Git','GitHub'])
+  await expect(section.locator('.skill-lantern canvas[data-painted=true]')).toHaveCount(8)
+  await expect(section.locator('.skill-gold-cord')).toHaveCount(3)
   await expect(section.locator('.departures canvas')).toHaveCount(0)
 })
 

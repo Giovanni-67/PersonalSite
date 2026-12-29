@@ -13,7 +13,7 @@
   #education.academic{padding-top:clamp(2.5rem,5svh,3.5rem)}
   .career--settled .career__stage{padding-top:0;margin-top:1.5rem}
   .career--settled .career__mesh{display:none}
-  .career--settled .career__scroller{touch-action:pan-x pan-y pinch-zoom;scrollbar-width:none;overscroll-behavior-x:contain}
+  .career--settled .career__scroller{touch-action:pan-y pinch-zoom;scrollbar-width:none;overscroll-behavior-x:contain}
   .career--settled .career__tab{flex:0 0 100%;padding:1.25rem 0;scroll-snap-align:start;scroll-snap-stop:always}
   .career--settled .career__role{font-size:1.65rem}
   .career--settled .career__date{margin-bottom:.6rem}

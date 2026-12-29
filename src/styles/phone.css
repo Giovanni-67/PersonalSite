@@ -81,10 +81,34 @@
   #experience .river-mist { animation: none; }
   #experience .ink-river { animation: none; }
   #education::before {
-    bottom: auto;
-    height: 1050px;
+    inset: 6rem 0 auto;
+    height: 540px;
     background-size: auto 100%;
     background-position: right top;
+    opacity: .23;
+  }
+  /* Anchor the entire manuscript to the stable coursework header, never to
+     Education's changing bottom edge. The width-based offset preserves the
+     closed-list crop when mobile rows use more lines on narrow phones. */
+  #education::after { display: none; }
+  #education .academic__courses { position: relative; isolation: isolate; }
+  #education .academic__courses::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    top: clamp(7.5rem, calc(32rem - 100vw), 12.25rem);
+    inset-inline: -1.25rem;
+    height: 340px;
+    background: url('/assets/ink/bamboo-manuscript.webp') center / contain no-repeat;
+    mask: linear-gradient(to bottom, transparent, black 38px, black calc(100% - 38px), transparent);
+    opacity: .40;
+  }
+  #education:not([data-art-ready]) .academic__courses::before { background-image:none !important; }
+  :root[data-theme] #education.academic .academic__courses::before { filter:saturate(.88); }
+  :root[data-theme=dark] #education.academic .academic__courses::before {
+    filter:url(#bamboo-paper-cutout) saturate(.78);
+    opacity: .64;
   }
   :root[data-theme] :is(#work, #education, #skills)::before { filter: none; }
   :root[data-theme=dark] :is(#work, #education, #skills)::before {
@@ -106,7 +130,7 @@
     width: auto;
     height: auto;
     margin: 0;
-    border: solid #f6f5ef;
+    border: solid #f6f6f2;
     border-width: 0 4px;
     box-shadow: 0 10px 18px #261d1426;
   }

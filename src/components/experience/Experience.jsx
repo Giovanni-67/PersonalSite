@@ -11,6 +11,7 @@ export default function Experience() {
   const track = useRef(null)
   const eventRefs = useRef([]), gesture = useRef(null), suppressClick = useRef(false)
   const item = experience[selected]
+  const arrowPress = useRef(null)
   const scrollTimer = useRef(0)
   useLayoutEffect(() => () => clearTimeout(scrollTimer.current), [])
   useLayoutEffect(() => {
@@ -32,7 +33,8 @@ export default function Experience() {
   }
 
   function select(index, focus = false) {
-    const next = clamp(index, 0, experience.length - 1)
+    clearTimeout(scrollTimer.current)
+    const next = (index + experience.length) % experience.length
     setSelected(next)
     const row = track.current, tab = eventRefs.current[next]
     if (row && tab) {
@@ -43,7 +45,8 @@ export default function Experience() {
   }
 
   function start(event) {
-    if(!event.isPrimary||event.button!==0 || (event.pointerType==='touch' && matchMedia('(max-width: 899px)').matches))return
+    if(!event.isPrimary||event.button!==0)return
+    clearTimeout(scrollTimer.current)
     suppressClick.current=false
     gesture.current={id:event.pointerId,x:event.clientX,y:event.clientY,left:track.current.scrollLeft,index:selected,dragged:false}
   }
@@ -61,6 +64,8 @@ export default function Experience() {
   function release(event) {
     const drag=gesture.current
     if(!drag||drag.id!==event.pointerId)return
+    // Transferring implicit touch capture from a tab bubbles its loss to the row.
+    if(event.type==='lostpointercapture' && event.target!==track.current)return
     gesture.current=null
     delete track.current.dataset.scrubbing
     if(track.current.hasPointerCapture(event.pointerId))track.current.releasePointerCapture(event.pointerId)
@@ -78,7 +83,22 @@ export default function Experience() {
       <header className="career__header">
         <h2 id="experience-heading" className="academic-heading">Experience <span>/ Leadership</span></h2>
         <div className="career__controls">
-          {[-1,1].map(direction=><button className="gallery-arrow" type="button" key={direction} aria-label={direction<0?'Previous experience':'Next experience'} disabled={selected+direction<0||selected+direction>=experience.length} onClick={()=>select(selected+direction)}>
+          {[-1,1].map(direction=><button className="gallery-arrow" type="button" key={direction} aria-label={direction<0?'Previous experience':'Next experience'}
+            onPointerDown={e=>{
+              arrowPress.current=e.pointerType==='touch' && e.isPrimary ? e : null
+            }}
+            onPointerCancel={()=>{arrowPress.current=null}}
+            onPointerUp={e=>{
+              // A swipe can suppress the next synthesized click. Handle a stationary
+              // touch here and consume only its corresponding compatibility click.
+              const press=arrowPress.current
+              if(!press || press.pointerId!==e.pointerId)return
+              if(Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)<10)select(selected+direction)
+            }}
+            onClick={e=>{
+              if(!arrowPress.current || !e.detail)select(selected+direction)
+              arrowPress.current=null
+            }}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" style={{transform:direction<0?'rotate(180deg)':undefined}}><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>
           </button>)}
         </div>

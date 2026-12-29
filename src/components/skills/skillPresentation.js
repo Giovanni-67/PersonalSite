@@ -1,5 +1,6 @@
 import { projects } from '../../data/portfolio.js'
 import { skillCategories, neighbors, projectId } from './skillNetwork.js'
+import { skillEvidence } from './skillEvidence.js'
 
 // The four presentation groups follow the approved visual reference.
 // Paired HTML/CSS shares a lantern but both original skill identities remain.
@@ -8,7 +9,7 @@ const row = (label, names) => ({label, items:names.map(name => ({
 }))})
 export const groupedSkills = [
   row('Programming and Web',['Java','Python','HTML/CSS','JavaScript','SQL','TypeScript','C++']),
-  row('Frameworks and Data',['React','Next.js','Node.js','Flask','PostgreSQL','MySQL','GSAP','Vite']),
+  row('Frameworks and Data',['React','Next.js','Node.js','Flask','PostgreSQL','Vite']),
   row('Tools and Platforms',['Git','GitHub','Maven','Supabase','Vercel','Vitest','Playwright']),
   row('Project Integrations',['Groq','Qwen','Deepgram','Google OAuth','VLM integration']),
 ]
@@ -21,7 +22,7 @@ export const displaySkill = name => groupedSkills.flatMap(g=>g.items).find(item=
 const projectOnlyGroups = {
   'Velocity':'Frameworks and Data', 'JSON':'Frameworks and Data',
   'TCP sockets':'Tools and Platforms', 'Threading':'Tools and Platforms',
-  'Gemini':'Project Integrations',
+  'Gemini (proposed)':'Project Integrations',
 }
 const existingNames = new Set(listedSourceSkills)
 export function visibleSkillGroups(project='all') {
@@ -40,23 +41,20 @@ export function visibleSkillGroups(project='all') {
     return {...group,items}
   }).filter(group=>group.items.length)
 }
-const notes = {
-  Groq:'Hosts the Qwen model used to read handwritten equations.',
-  Qwen:'Transcribes handwritten algebra for students to review before the equation is checked.',
-  Deepgram:'Supports spoken hints in the local voice tutor.',
-  'Google OAuth':'Signs students in to access their learning history.',
-  'VLM integration':'Turns handwriting into a draft equation for student review.',
-  'C++':'Coursework in Computer Science II.',
-  Java:'Rebalanced four character classes on a live Minecraft server.',
-  Python:'Built the Flask registration service and a multithreaded TCP server.',
-  SQL:'Used transactional checks to protect exam capacity.',
-  TypeScript:'Built the Newton study companion with Next.js.',
-}
-// A pair links only projects with direct evidence for both members. Do not
-// infer project use by traversing the technology-to-technology graph.
+// Keep HTML/CSS a single badge. A direct HTML-only relationship is
+// explicitly identified, never presented as CSS use. Project filtering
+// still exposes only the matching member(s).
 export function evidenceFor(item) {
-  const links=neighbors(item.members[0]).filter(node=>node.project &&
-    item.members.every(member=>neighbors(member).some(peer=>peer.id===node.id)))
-  const note=notes[item.name] || (links.length ? 'Used in' : 'No linked project recorded.')
-  return {note,links}
+  const links=projects.flatMap(project=>{
+    const id=projectId(project)
+    const matches=item.members.filter(member=>neighbors(member).some(peer=>peer.id===id))
+    if(!matches.length)return []
+    const node=neighbors(matches[0]).find(peer=>peer.id===id)
+    return [{...node,members:matches,label:matches.length===item.members.length?node.label:node.label+' ('+matches.join('/')+' only)'}]
+  })
+  const record=skillEvidence[item.name]
+  const note=item.name==='HTML/CSS'
+    ? 'Built responsive interfaces and HTML fixtures for browser replay.'
+    : record.note
+  return {note,links,context:record?.context}
 }

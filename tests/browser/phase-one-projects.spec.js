@@ -39,7 +39,9 @@ for (const [width, height, theme] of [[1440, 900, 'dark'], [820, 1024, 'light'],
       const title = regions.nth(0), architecture = regions.nth(1), notes = regions.nth(2)
       await expect(title.locator('h2')).toHaveText(project.title)
       await expect(title).toContainText(project.context || project.status)
-      await expect(title).toContainText(project.description)
+      await expect(page.locator('.work-wall .poster-description')).toContainText(project.description)
+      await expect(title).toContainText(study.overview)
+      await expect(title).not.toContainText(project.description)
       await expect(title.locator('img')).toHaveCount(project.variant === 'newton' ? 1 : 0)
       if (project.variant === 'newton') await title.locator('img').evaluate(img => img.decode())
       if (project.variant === 'slo') {
@@ -55,6 +57,11 @@ for (const [width, height, theme] of [[1440, 900, 'dark'], [820, 1024, 'light'],
         { newton: 'Case Study', minecraft: 'Professional Experience' }[project.variant] || 'Project Details'
       )
       await expect(notes).toContainText(study.problem)
+      await expect(notes).toContainText(study.example)
+      if (project.variant === 'newton') {
+        await expect(notes.getByRole('link', { name: /The Primer/ })).toHaveAttribute('href', 'https://www.ycombinator.com/rfs/')
+        await expect(notes).not.toContainText('not a Y Combinator project')
+      }
       await expect(notes.locator('li')).toHaveText(project.details)
       await expect(title).toContainText(study.decision)
       await expect(title.locator('.study-links a svg')).toHaveCount(0)

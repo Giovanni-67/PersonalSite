@@ -1,4 +1,4 @@
-import InkLife from '../effects/InkLife'
+import BrushScript from '../effects/BrushScript'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { education } from '../../data/portfolio'
 import Coursework from './Coursework'
@@ -134,7 +134,23 @@ export default function Education() {
   }, [])
 
   return <section id="education" className="academic" aria-labelledby="education-heading">
-    <InkLife scene="grove" />
+    {/* Key out the near-neutral paper using both warmth and luminance, then
+        dim the remaining original pigment. Unlike a negative image, the
+        bamboo faces stay warmer and brighter than their ink bindings. */}
+    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+      <filter id="bamboo-paper-cutout" colorInterpolationFilters="sRGB">
+        <feColorMatrix values="1 0 0 0 0
+                               0 1 0 0 0
+                               0 0 1 0 0
+                               2.5024 -1.0013 -2.9011 1.4 -.18" />
+        <feComponentTransfer>
+          <feFuncR type="linear" slope=".48" />
+          <feFuncG type="linear" slope=".48" />
+          <feFuncB type="linear" slope=".48" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
+    <BrushScript name="craft" />
     <div className="academic-width academic__sheet" ref={sheet}>
       <h2 id="education-heading" className="academic-heading">Education</h2>
       <div className="academic__columns">

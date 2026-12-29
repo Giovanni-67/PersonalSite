@@ -1,4 +1,5 @@
 import { projects, skills } from '../../data/portfolio.js'
+import { skillsForProject } from './skillEvidence.js'
 
 export const skillCategories = skills.filter(group => group.label !== 'Spoken languages')
 const [languages, frameworks, tools, interests] = skillCategories
@@ -6,12 +7,6 @@ const graphCategories = new Map(skillCategories.flatMap(group => group.items.map
 const projectLabels = {
   newton: 'Newton', exam: 'Exam Registration', minecraft: 'WindPvP',
   slo: 'SLO Opportunities', rewind: 'Rewind', redis: 'Redis-inspired Service',
-}
-const stackAliases = { 'Git/GitHub': ['Git', 'GitHub'], 'JavaScript SDK': ['JavaScript'] }
-// These links come from each project's written description and implementation notes.
-const projectDetails = {
-  newton: ['Groq', 'Qwen', 'VLM integration', 'Google OAuth', 'Deepgram'],
-  exam: ['SQL'], minecraft: [], slo: [], rewind: [], redis: [],
 }
 const projectInterests = {
   newton: ['Artificial intelligence and machine learning'],
@@ -25,7 +20,7 @@ const projectInterests = {
 const technologyPairs = [
   ['Python', 'Flask'], ['Java', 'Maven'], ['JavaScript', 'React'], ['TypeScript', 'Next.js'],
   ['React', 'Next.js'], ['JavaScript', 'Node.js'], ['TypeScript', 'JavaScript'],
-  ['SQL', 'MySQL'], ['SQL', 'PostgreSQL'], ['Supabase', 'PostgreSQL'], ['Git', 'GitHub'],
+  ['SQL', 'PostgreSQL'], ['Supabase', 'PostgreSQL'], ['Git', 'GitHub'],
   ['Groq', 'Qwen'], ['Qwen', 'VLM integration'], ['HTML', 'CSS'],
 ]
 export const projectId = project => 'project-' + project.variant
@@ -35,8 +30,7 @@ export const graphEdges = []
 for (const project of projects) {
   const id = projectId(project)
   graphNodes.set(id, { id, label: projectLabels[project.variant], category: 'Projects', project })
-  const stack = project.stack.flatMap(name => stackAliases[name] || [name])
-  for (const name of new Set([...stack, ...projectDetails[project.variant], ...projectInterests[project.variant]])) {
+  for (const name of new Set([...skillsForProject(project.variant), ...projectInterests[project.variant]])) {
     if (!graphNodes.has(name)) graphNodes.set(name, { id: name, label: name, category: 'Project technologies' })
     graphEdges.push({ source: id, target: name })
   }

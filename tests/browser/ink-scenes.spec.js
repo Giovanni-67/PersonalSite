@@ -2,12 +2,16 @@ import { test, expect } from '@playwright/test'
 
 test('each section keeps its own painting across themes', async ({ page }) => {
   await page.goto('/#work')
+  await expect(page.locator('#skills .ink-grove .ink-butterfly')).toHaveCount(2)
+  await expect(page.locator('#education .ink-grove')).toHaveCount(0)
+  await expect(page.locator('#skills .ink-grove')).toHaveAttribute('aria-hidden','true')
+  await expect(page.locator('#skills .ink-grove')).toHaveCSS('pointer-events','none')
   const art = [
     ['#about .painting.ink', null, 'ink-'],
     ['#work', '::before', 'workshop.'],
     ['#experience .river', '::before', 'panorama-'],
-    ['#education', '::before', 'academy.'],
-    ['#skills', '::before', 'bamboo.'],
+    ['#education', '::before', 'scholar-treasures.'],
+    ['#skills', '::before', 'academy.'],
   ]
   for (const theme of ['light', 'dark']) {
     if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click()
@@ -35,7 +39,7 @@ test('About keeps the mountain print intact under the pointer in both themes', a
   }
 })
 
-test('the three monks shift in place and the skiff leaves the splash behind', async ({page}) => {
+test('the three monks shift in place without changing their initial pose', async ({page}) => {
   await page.goto('/#about')
   const seek = (scene, time) => scene.evaluate((el, ms) => {
     for (const animation of el.getAnimations({subtree:true})) {
@@ -64,25 +68,11 @@ test('the three monks shift in place and the skiff leaves the splash behind', as
   expect((await poses()).map((p, i) => p !== before[i])).toEqual([true,true,true])
   await seek(monks, 38650)
   expect(await poses()).toEqual(before)
-  const boat = page.locator('.boat-tale')
-  await boat.scrollIntoViewIfNeeded()
-  await seek(boat, 5750)
-  const skiff = boat.locator('.skiff')
-  const position = async () => (await skiff.boundingBox()).x
-  const splash = boat.locator('.sword-ring').first()
-  const center = async () => { const r = await splash.boundingBox(); return r.x + r.width / 2 }
-  const start = await position(), drop = await center()
-  await expect(splash).toHaveCSS('opacity', '0.95')
-  await seek(boat, 7600)
-  expect(await center()).toBeCloseTo(drop, 1)
-  await seek(boat, 17000)
-  expect(await position()).toBeGreaterThan(start + 60)
-  await expect(skiff.locator('.boat-notch')).toHaveCSS('opacity', '1')
-  await expect(skiff.locator('.lost-sword')).toHaveCSS('opacity', '0')
 })
 
 test('a dragged lantern swings independently of its label without selecting it', async ({ page }) => {
   await page.goto('/#skills')
+  await page.locator('#skills').getByRole('button',{name:'Lanterns',exact:true}).click()
   const button = page.locator('.skill-lantern[aria-label="Python"]')
   await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.evaluate(() => document.fonts.ready)
@@ -132,11 +122,88 @@ for (const theme of ['light', 'dark']) {
   })
 }
 
+for(const width of [1440,390,320])for(const theme of ['light','dark'])test('Contact uses a living painted lake at '+width+' '+theme,async({page})=>{
+  await page.setViewportSize({width,height:width===320?670:844})
+  await page.addInitScript(value=>localStorage.setItem('portfolio-theme-choice',value),theme)
+  const requests=[]
+  page.on('request',request=>requests.push(request.url()))
+  await page.goto('/#contact')
+  const contact=page.locator('#contact'),lake=contact.locator('canvas.lake')
+  await expect.poll(()=>lake.evaluate(el=>el.getContext('2d').getImageData(el.width/2,el.height/2,1,1).data[3])).toBeGreaterThan(0)
+  expect(requests.some(url=>url.includes('lake-ink-scroll.webp'))).toBe(true)
+  expect(requests.some(url=>/lake-(light|dark)\.webp/.test(url))).toBe(false)
+  await expect(contact.locator('.lake-painted-skiff')).toHaveCount(0)
+  const motion=contact.locator('.ink-life.ink-lake')
+  const boat=motion.locator('.boat-tale')
+  await expect(boat).toHaveCount(1)
+  await expect(boat).toHaveAttribute('viewBox','0 0 280 68')
+  await expect(motion).toHaveAttribute('data-playing','')
+  await expect(motion).toHaveCSS('pointer-events','none')
+  await expect(motion).toHaveAttribute('aria-hidden','true')
+  await expect(contact.locator('.magpie-bridge')).toHaveCount(1)
+  await expect(contact.locator('.ink-flight')).toHaveCount(1)
+  await expect(boat).toBeInViewport()
+  const crossing=boat.locator('.skiff')
+  await expect(crossing).toHaveCSS('animation-duration','23s')
+  const pose=()=>crossing.evaluate(el=>getComputedStyle(el).transform)
+  const first=await pose()
+  await expect.poll(pose).not.toBe(first)
+  // The inner portion of the old baked-in boat is replaced by the same
+  // neighbouring water pixels: only the original animated SVG remains.
+  const difference=await lake.evaluate(el=>{
+    const scale=Math.max(el.width/1600,el.height/800),x=(el.width-1600*scale)/2,y=el.height-800*scale
+    const ctx=el.getContext('2d'),size=Math.max(2,Math.round(12*scale))
+    const sample=(u,v)=>ctx.getImageData(Math.round(x+u*scale),Math.round(y+v*scale),size,size).data
+    const a=sample(490,625),b=sample(700,625)
+    return a.reduce((sum,c,i)=>sum+Math.abs(c-b[i]),0)/a.length
+  })
+  expect(difference).toBeLessThan(5)
+  await expect(lake).toHaveAttribute('aria-hidden','true')
+  if(theme==='dark')await expect(lake).toHaveCSS('filter',/invert\(1\)/)
+  await expect(contact.locator('#contact-title')).toBeVisible()
+  await expect(contact.locator('#contact-title')).toHaveText("Let’s Connect")
+  const links=contact.getByRole('link')
+  await expect(links).toHaveCount(3)
+  await expect(links.nth(0)).toHaveAttribute('href','mailto:giovannipeila67@gmail.com')
+  await expect(links.nth(1)).toHaveAttribute('href','https://linkedin.com/in/giovanni-p-60a9973a5')
+  await expect(links.nth(2)).toHaveAttribute('href','https://github.com/Giovanni-67')
+  for(const link of await links.all()){
+    await link.scrollIntoViewIfNeeded()
+    await expect.poll(()=>link.evaluate(el=>{
+      const b=el.getBoundingClientRect()
+      return b.left>=0&&b.right<=innerWidth+1&&document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('a')===el
+    })).toBe(true)
+  }
+})
+
+test('water interaction leaves the cleared lake plate unchanged and honors reduced motion',async({page})=>{
+  await page.goto('/#contact')
+  const lake=page.locator('canvas.lake')
+  await expect.poll(()=>lake.evaluate(el=>el.getContext('2d').getImageData(el.width/2,el.height/2,1,1).data[3])).toBeGreaterThan(0)
+  const painting=()=>lake.evaluate(el=>el.toDataURL())
+  const r=await lake.boundingBox()
+  const s=Math.max(r.width/1600,r.height/800),w=1600*s,h=800*s,dx=(r.width-w)/2,dy=r.height-h
+  await page.mouse.move(r.x+dx+w*.31,r.y+dy+h*.55)
+  const before=await painting()
+  await page.mouse.move(r.x+dx+w*.31,r.y+dy+h*.80)
+  await page.waitForTimeout(450)
+  expect(await painting()).toBe(before)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(page.locator('.ink-life.ink-lake')).not.toHaveAttribute('data-playing','')
+  await expect(page.locator('.boat-tale .skiff')).toHaveCSS('transform','matrix(1, 0, 0, 1, 125, 36)')
+  await expect(page.locator('.boat-tale .skiff')).toBeVisible()
+  await expect(page.locator('.boat-tale .skiff')).toHaveCSS('animation-name','none')
+  await page.mouse.move(r.x+r.width*.9,r.y+r.height*.62)
+  await page.mouse.move(r.x+r.width*.9,r.y+r.height*.85)
+  await page.waitForTimeout(450)
+  expect(await painting()).toBe(before)
+})
+
 test('the background stories pause out of view and respect motion changes', async ({ page }) => {
   await page.goto('/#about')
   const scenes = page.locator('.ink-life')
   await expect(scenes).toHaveCount(5)
-  for (const id of ['about', 'work', 'experience', 'education', 'contact']) {
+  for (const id of ['about', 'work', 'experience', 'skills','contact']) {
     const scene = page.locator('#' + id + ' .ink-life')
     await scene.evaluate(el => el.scrollIntoView({behavior: 'instant', block: 'center'}))
     if (id === 'experience') {
@@ -155,13 +222,56 @@ test('the background stories pause out of view and respect motion changes', asyn
     el.getAnimations({ subtree: true }).every(a => a.playState === 'paused')
   )).toBe(true)
   await page.emulateMedia({reducedMotion: 'reduce'})
-  await expect(page.locator('.ink-life:visible')).toHaveCount(0)
+  await expect(page.locator('.ink-life:not(.ink-lake):visible')).toHaveCount(0)
+  await expect(page.locator('.ink-lake .boat-tale')).toBeVisible()
+  await expect(page.locator('.ink-lake .magpie-bridge')).toBeHidden()
+  await expect(page.locator('.ink-lake .ink-flight')).toBeHidden()
   await page.emulateMedia({reducedMotion: 'no-preference'})
   await page.locator('#experience .handscroll').evaluate(el => el.scrollIntoView({behavior: 'instant', block: 'center'}))
   const tail = page.locator('#experience .tiger-tail')
   const pose = () => tail.evaluate(el => getComputedStyle(el).transform)
   const initial = await pose()
   await expect.poll(pose).not.toBe(initial)
+})
+
+test('the painted lake tells both tales and pauses all decorative motion away from Contact',async({page})=>{
+  await page.goto('/#contact')
+  const contact=page.locator('#contact')
+  const scene=contact.locator('.ink-life.ink-lake')
+  await expect(scene).toHaveAttribute('data-playing','')
+  const boat=scene.locator('.boat-tale')
+  const pose=async time=>boat.evaluate((el,ms)=>{
+    for(const a of el.getAnimations({subtree:true})){a.pause();a.currentTime=ms}
+    const css=s=>getComputedStyle(el.querySelector(s))
+    const ring=el.querySelector('.sword-ring').getBoundingClientRect()
+    const hull=el.querySelector('.skiff').getBoundingClientRect()
+    return {cross:hull.x,rock:css('.skiff-rock').transform,gesture:css('.boatman').transform,splash:css('.sword-ring').opacity,notch:css('.boat-notch').opacity,sword:css('.lost-sword').opacity,ring:ring.x+ring.width/2}
+  },time)
+  const before=await pose(2500),drop=await pose(5750),after=await pose(17000)
+  expect(drop.cross).toBeGreaterThan(before.cross)
+  expect(after.cross).toBeGreaterThan(drop.cross+60)
+  expect(drop.rock).not.toEqual(before.rock)
+  expect(drop.gesture).not.toEqual(before.gesture)
+  expect(Number(drop.splash)).toBeGreaterThan(.3)
+  expect((await pose(7600)).ring).toBeCloseTo(drop.ring,1)
+  expect(Number(after.notch)).toBeGreaterThan(.5)
+  expect(Number(after.splash)).toBe(0)
+  expect(Number(after.sword)).toBe(0)
+  const bridge=contact.locator('.magpie-bridge')
+  const qixi=async time=>bridge.evaluate((el,ms)=>{
+    for(const a of el.getAnimations({subtree:true})){a.pause();a.currentTime=ms}
+    return getComputedStyle(el.querySelector('.qixi-pair')).opacity
+  },time)
+  expect(Number(await qixi(0))).toBe(0)
+  expect(Number(await qixi(7000))).toBeGreaterThan(.8)
+  // Reload after manipulating the animation objects so the actual CSS
+  // observation/visibility state controls the native animation clocks.
+  await page.reload()
+  await expect(scene).toHaveAttribute('data-playing','')
+  await expect.poll(()=>scene.evaluate(el=>el.getAnimations({subtree:true}).some(a=>a.playState==='running'))).toBe(true)
+  await page.locator('#about').evaluate(el=>el.scrollIntoView({behavior:'instant'}))
+  await expect(scene).not.toHaveAttribute('data-playing','')
+  await expect.poll(()=>scene.evaluate(el=>el.getAnimations({subtree:true}).every(a=>a.playState==='paused'))).toBe(true)
 })
 
 for (const width of [320, 1440]) {
@@ -182,8 +292,11 @@ for (const width of [320, 1440]) {
       await painting.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
       await expect(story).toBeInViewport({ ratio: .95 })
     }
-    await expect(page.getByRole('button', { name: 'Next experience' })).toBeDisabled()
-    await page.keyboard.press('Home')
+    await page.keyboard.press('ArrowRight')
+    await expect(tabs.first()).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await expect(tabs.last()).toBeFocused()
+    await page.getByRole('button', { name: 'Next experience' }).click()
     await expect(story).toHaveClass('stump-tale')
   })
 }
@@ -217,4 +330,88 @@ test('Experience artwork identity survives reordering and removing a timeline en
     await painting.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
     await expect(story).toBeInViewport({ ratio: .95 })
   }
+})
+
+test('the craft inscription belongs to Education and remains decorative',async({page})=>{
+  for(const width of [1440,390,320]){
+    await page.setViewportSize({width,height:844})
+    await page.goto('/#education')
+    const script=page.locator('#education .brush-script')
+    await expect(script).toHaveCount(1)
+    await expect(script).toHaveAttribute('aria-hidden','true')
+    await expect(script.locator('image')).toHaveAttribute('href',/craft\.svg$/)
+    await expect(script).toHaveCSS('pointer-events','none')
+    await expect(page.locator('#skills .brush-script')).toHaveCount(0)
+    await expect(page.locator('#work .brush-script image')).toHaveAttribute('href',/works\.svg$/)
+    await expect(script).toBeInViewport()
+    const bounds=await script.boundingBox()
+    expect(bounds.x).toBeGreaterThanOrEqual(0)
+    expect(bounds.x+bounds.width).toBeLessThanOrEqual(width+1)
+  }
+})
+
+for(const width of [390,320])for(const theme of ['light','dark'])test('the mobile lake fades into the true end of the page at '+width+' '+theme,async({page})=>{
+  await page.setViewportSize({width,height:width===390?844:670})
+  await page.addInitScript(value=>localStorage.setItem('portfolio-theme-choice',value),theme)
+  await page.goto('/#contact')
+  const lake=page.locator('canvas.lake')
+  await expect.poll(()=>lake.evaluate(el=>{
+    const data=el.getContext('2d').getImageData(el.width/2,el.height/2,1,1).data
+    return data[3]
+  })).toBeGreaterThan(0)
+  await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}))
+  await expect.poll(()=>page.evaluate(()=>Math.abs(document.documentElement.scrollHeight-innerHeight-scrollY))).toBeLessThan(1)
+  const edge=await lake.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight))
+  expect(edge).toBeLessThan(1)
+  await page.waitForTimeout(500)
+  // Sample the screenshot actually painted/composited by the browser, not the
+  // lake's pre-mask canvas pixels. The final row approaches theme paper;
+  // the preceding rows retain increasingly visible water instead of a stripe.
+  const png=(await page.screenshot()).toString('base64')
+  const paper=theme==='light'?[246,246,242]:[28,29,33]
+  const tones=await page.evaluate(async({png,paper})=>{
+    const img=new Image();img.src='data:image/png;base64,'+png;await img.decode()
+    const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0)
+    return [2,14,35,58,78].map(offset=>{
+      const data=ctx.getImageData(0,img.height-offset,img.width,1).data
+      let total=0
+      for(let x=0;x<data.length;x+=4)
+        for(let c=0;c<3;c++)total+=Math.abs(data[x+c]-paper[c])
+      return total/(img.width*3)
+    })
+  },{png,paper})
+  expect(tones[0]).toBeLessThan(5)
+  expect(tones[2]).toBeGreaterThan(tones[1]+2)
+  expect(tones[3]).toBeGreaterThan(tones[0]+8)
+})
+
+for(const width of [1440,390,320])for(const theme of ['light','dark'])test('scholar brushes and mobile bamboo manuscript preserve their proportions at '+width+' '+theme,async({page})=>{
+  await page.setViewportSize({width,height:844})
+  await page.emulateMedia({colorScheme:theme,reducedMotion:'reduce'})
+  await page.goto('/#education')
+  const education=page.locator('#education')
+  await expect.poll(()=>education.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('scholar-treasures.webp')
+  const art=await education.evaluate(el=>[el,el.querySelector('.academic__courses')].map(target=>{
+    const paint=getComputedStyle(target,'::before')
+    return {image:paint.backgroundImage,size:paint.backgroundSize,position:paint.backgroundPosition,animation:paint.animationName,pointer:paint.pointerEvents,filter:paint.filter}
+  }))
+  expect(art[0].animation).toBe('none')
+  expect(art[0].pointer).toBe('none')
+  if(width<=720){
+    expect(art[0].size).toBe('auto 100%')
+    expect(art[0].position).toMatch(/^100% 0(?:px|%)$/)
+    expect(art[1].image).toContain('bamboo-manuscript.webp')
+    expect(art[1].size).toBe('contain')
+    expect(art[1].position).toBe('50% 50%')
+    expect(art[1].pointer).toBe('none')
+    if(theme==='dark') expect(art[1].filter).toContain('bamboo-paper-cutout')
+  }else{
+    expect(art[0].size).toBe('100% auto')
+    expect(art[1].image).not.toContain('bamboo-manuscript.webp')
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0)
+  await expect(education.getByRole('heading',{name:'Education',exact:true})).toBeVisible()
+  await expect(education.getByRole('heading',{name:'Relevant Coursework'})).toBeVisible()
+  await expect(education.locator('.coursework button')).toHaveCount(8)
 })

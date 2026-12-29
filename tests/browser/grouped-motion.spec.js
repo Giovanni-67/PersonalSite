@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test'
 test('grouped lanterns release actual shells and reattach without stale targets', async ({page})=>{
   await page.goto('/#skills')
   const skills=page.locator('#skills')
+  await skills.getByRole('button',{name:'Lanterns',exact:true}).click()
   const lanterns=skills.locator('.skill-lantern')
   await expect(lanterns.first().locator('canvas')).toHaveAttribute('data-painted','true')
   for(const label of [/Minecraft Server/,/Rewind/,/Newton/]){

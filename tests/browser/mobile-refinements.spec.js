@@ -12,12 +12,16 @@ test('mobile uses plain theme controls, readable headings and reliable native sw
  await page.locator('.phone-theme').tap()
  await page.keyboard.press('Escape')
  await expect(page.locator('html')).not.toHaveAttribute('data-theme',initial)
+ const previous=page.getByRole('button',{name:'Previous experience'})
+ await previous.tap()
+ await expect(tabs.last()).toHaveAttribute('aria-selected','true',{timeout:1500})
+ await page.getByRole('button',{name:'Next experience'}).tap()
  const client=await context.newCDPSession(page)
  await expect(tabs).toHaveCount(4)
  await expect(tabs.first()).toHaveAttribute('aria-selected','true')
  await tabs.first().press('Home')
  await expect.poll(()=>row.evaluate(el=>el.scrollLeft)).toBe(0)
- for(let index=1;index<await tabs.count();index++){
+ for(let index=1;index<=await tabs.count();index++){
   await row.scrollIntoViewIfNeeded()
   const b=await row.boundingBox(), y=b.y+b.height/2
   await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width*.85,y}]})
@@ -26,10 +30,12 @@ test('mobile uses plain theme controls, readable headings and reliable native sw
    await page.waitForTimeout(20)
   }
   await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
-  await expect(tabs.nth(index)).toHaveAttribute('aria-selected','true')
-  await expect.poll(()=>row.evaluate((el,i)=>Math.abs(el.scrollLeft-el.children[i].offsetLeft),index)).toBeLessThan(2)
+  await expect(tabs.nth(index % 4)).toHaveAttribute('aria-selected','true')
+  await expect.poll(()=>row.evaluate((el,i)=>Math.abs(el.scrollLeft-el.children[i].offsetLeft),index % 4)).toBeLessThan(2)
  }
- await expect(page.getByRole('button',{name:'Next experience'})).toBeDisabled()
+ await client.detach()
+ await previous.tap()
+ await expect(tabs.last()).toHaveAttribute('aria-selected','true')
  await expect(page.locator('.career__detail>div')).toBeHidden()
  expect(await page.locator('.career__detail').evaluate(el=>el.offsetHeight)).toBeLessThan(150)
  await page.screenshot({path:'.local/mobile-experience-fixed.png'})

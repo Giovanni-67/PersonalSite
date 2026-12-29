@@ -42,11 +42,42 @@
 }
 .ink-peaks .ink-flight { top: 45%; }
 .ink-lake .ink-flight {
-  top: 61%;
-  left: 29%;
-  width: clamp(112px, 12vw, 220px);
+  top: 57%;
+  left: 20%;
+  width: clamp(92px, 9vw, 165px);
   animation-duration: 26s;
+  filter: blur(.25px);
+  color: #4f6060;
 }
+[data-theme='dark'] .ink-lake .ink-flight { color: #a0b5ae; }
+/* Keep the Qixi tale as a distant, fine brush vignette rather than a
+   saturated cartoon laid across the new painting. */
+.ink-lake .magpie-bridge {
+  width: clamp(205px, 24vw, 385px);
+  top: 22%;
+  left: auto;
+  right: 7%;
+  opacity: .58;
+  color: #65716d;
+  --robe: #697975;
+  --silk: #a98777;
+  --skin: #c2b6a5;
+  filter: blur(.2px);
+}
+[data-theme='dark'] .ink-lake .magpie-bridge {
+  color: #bcc8bd;
+  --robe: #a1b2ab;
+  --silk: #b99b88;
+  --skin: #c7c1b1;
+}
+.ink-lake .magpie-bridge > g:nth-child(-n+2) { animation: ink-star 6s ease-in-out infinite alternate; }
+.ink-lake .magpie-bridge > g:nth-child(2) { animation-delay: -2.5s; }
+@keyframes ink-star { from { opacity: .34; } to { opacity: .9; } }
+@media (max-width:680px) {
+  .ink-lake .magpie-bridge { top: 44%; right: 7%; width: min(62%, 245px); }
+  .ink-lake .ink-flight { top: 64%; left: 19%; }
+}
+
 .ink-pass, .ink-grove {
   z-index: -1;
 }
@@ -386,4 +417,10 @@
 @media (prefers-reduced-motion: reduce) {
   .ink-life { display: none; }
   .ink-life * { animation: none; }
+  /* Retain the familiar boat as a stationary illustration, with no
+     flying birds, sword drop, twinkle, or other motion in this mode. */
+  .ink-life.ink-lake { display: block; }
+  .ink-lake > :not(.boat-tale) { display: none; }
+  .ink-lake .skiff { transform: translate(125px, 36px); opacity: 1; }
+  .ink-lake :is(.sword-ring,.boat-notch,.lost-sword) { opacity: 0; }
 }

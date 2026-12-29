@@ -7,26 +7,13 @@ export function useActiveSection(sectionIds) {
   useEffect(() => {
     const sections = ['top', ...sectionIds].map(id => document.getElementById(id)).filter(Boolean)
     let destination = null
-    let settleUntil = 0
     let frame = 0
     const select = section => setActive(section && section.id !== 'top' ? section.id : '')
     const update = () => {
       frame = 0
       const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
-      if (settleUntil && performance.now() >= settleUntil) { settleUntil = 0; destination = null }
+      if (animation) return
       if (destination) {
-        if (settleUntil) {
-          const top = destination.getBoundingClientRect().top
-          const margin = parseFloat(getComputedStyle(destination).scrollMarginTop) || 0
-          const targetY = Math.min(document.documentElement.scrollHeight - innerHeight, scrollY + top - margin)
-          if (performance.now() < settleUntil && Math.abs(scrollY - targetY) > 2) {
-            // A browser-driven control focus/scroll may arrive after the last
-            // animation frame. Preserve the explicit navigation destination.
-            window.scrollTo({top:targetY,behavior:'instant'})
-            return
-          }
-          return
-        }
         const remaining = destination.getBoundingClientRect().top
         if (Math.abs(remaining) > 2 && !(atBottom && remaining > 0)) return
         destination = null
@@ -48,7 +35,6 @@ export function useActiveSection(sectionIds) {
       if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.hasAttribute('download') || (link.target && link.target !== '_self')) return
       const target = sections.find(section => `#${section.id}` === link.getAttribute('href'))
       if (!target) return
-      settleUntil = 0
       destination = target
       select(target)
       schedule()
@@ -58,20 +44,21 @@ export function useActiveSection(sectionIds) {
       cancelAnimationFrame(animation)
       const target = sections.find(section => section.id === id)
       if (!target) return
-      settleUntil = 0
       destination = target
       select(target)
       const from = scrollY
-      const to = Math.min(document.documentElement.scrollHeight - innerHeight,
-        from + target.getBoundingClientRect().top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0))
+      const end = () => Math.min(document.documentElement.scrollHeight - innerHeight,
+        scrollY + target.getBoundingClientRect().top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0))
       const start = performance.now()
       const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 :
-        Math.min(980, 440 + Math.sqrt(Math.abs(to-from))*7)
+        Math.min(980, 440 + Math.sqrt(Math.abs(end()-from))*7)
       const step = now => {
         const t = duration ? Math.max(0, Math.min(1,(now-start)/duration)) : 1
-        window.scrollTo({top: from + (to-from)*t*t*(6-8*t+3*t*t), behavior:'instant'})
+        // Follow reflow during travel. Release scroll ownership on the last frame.
+        const eased = t*t*t*(10+t*(6*t-15))
+        window.scrollTo({top: from + (end()-from)*eased, behavior:'instant'})
         if (t < 1) animation = requestAnimationFrame(step)
-        else { animation = 0; settleUntil = now + 1200; destination = target }
+        else { animation = 0; destination = null; schedule() }
       }
       step(start)
     }
@@ -81,7 +68,6 @@ export function useActiveSection(sectionIds) {
       // Stop the native smooth scroll before handing control back to user input.
       if (destination && Math.abs(destination.getBoundingClientRect().top) > 2) window.scrollTo({ top: window.scrollY, behavior: 'instant' })
       destination = null
-      settleUntil = 0
       schedule()
     }
     const onWheel = event => {
@@ -91,7 +77,6 @@ export function useActiveSection(sectionIds) {
         // Chromium can consume the first wheel delta while aborting an anchor animation.
         const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1
         destination = null
-        settleUntil = 0
         event.preventDefault()
         window.scrollBy({ top: event.deltaY * unit, behavior: 'instant' })
         schedule()
@@ -113,15 +98,12 @@ export function useActiveSection(sectionIds) {
       }
     }
     const resetTouch = () => { touchOrigin = null }
-    const onSkillsAnchor = event => {
-      // Only an intentional Skills layout-anchor adjustment may release the
-      // already-arrived Skills settle lock. Do not interrupt active travel,
-      // impose a new scroll, or alter any other section's navigation.
-      if (event.target.closest?.('#skills') && destination?.id === 'skills' && settleUntil && !animation) {
-        destination = null
-        settleUntil = 0
-        schedule()
-      }
+    // The browser can reveal a focused control using an earlier viewport
+    // position after our last frame. Reuse the same interruptible journey.
+    const alignGallery = event => {
+      if (animation || location.hash !== '#work') return
+      const work = event.target.closest?.('#work .work-tools')?.closest('#work')
+      if (work && Math.abs(work.getBoundingClientRect().top) > 2) travel.current('work')
     }
     const onPointerDown = event => {
       // Clicking a control during the journey is not a scroll gesture.
@@ -136,7 +118,7 @@ export function useActiveSection(sectionIds) {
     }
     // Record the selected link before the browser starts scrolling.
     document.addEventListener('click', navigate, true)
-    document.addEventListener('portfolio:skills-anchor-adjust', onSkillsAnchor)
+    document.addEventListener('click', alignGallery, true)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', cancel)
     window.addEventListener('wheel', onWheel, { passive: false })
@@ -154,7 +136,7 @@ export function useActiveSection(sectionIds) {
       handoff.disconnect()
       cancelAnimationFrame(frame)
       document.removeEventListener('click', navigate, true)
-      document.removeEventListener('portfolio:skills-anchor-adjust', onSkillsAnchor)
+      document.removeEventListener('click', alignGallery, true)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', cancel)
       window.removeEventListener('wheel', onWheel)

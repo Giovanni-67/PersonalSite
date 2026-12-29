@@ -78,7 +78,7 @@
   min-height:68px; color:var(--ink); cursor:pointer; font:inherit;
 }
 .skill-list-item[aria-pressed=true] { border-color:var(--seal); background:var(--bone-deep); }
-.skill-list-item img { width:32px; height:32px; object-fit:contain; background:#fff6df; padding:4px; border-radius:50%; }
+.skill-list-item img { width:32px; height:32px; object-fit:contain; background:#f6f6f2; padding:4px; border-radius:50%; }
 #skills .skill-proof.skill-evidence {
   /* Real paper beneath its lane. The enclosing grid folds without clipping
      neighboring controls, and never leaves an empty reserved gap. */
@@ -115,30 +115,56 @@
   .skill-chooser .portfolio-trigger svg { transition:transform .18s cubic-bezier(.2,.8,.2,1); }
   .skill-chooser .portfolio-trigger[data-open] svg { transform:rotate(180deg); }
 }
-/* Paint at a stable responsive scale, never at the height of the currently
-   filtered inventory. The original image and mist stay aligned to the section. */
-#skills.skill-grouped { --skill-paint-height:max(100svh,1550px); }
+/* Reuse the scholar's window and blossoming branches. Their scale and
+   vertical origin stay stable while cards and filtered rows fold. */
+#skills.skill-grouped { --skill-paint-height:max(760px,100svh); }
+#skills.skill-grouped .skill-section__inner { position:relative; z-index:1; }
+#skills.skill-grouped .ink-grove { bottom:auto; height:var(--skill-paint-height); }
 :root[data-theme] #skills.skill-grouped::before {
-  opacity:.21; background-size:max(100%,calc(2 * var(--skill-paint-height))) auto;
-  background-position:right var(--skill-art-offset,0px);
-  mask-image:var(--mist),linear-gradient(to bottom,#000 calc(100% - var(--section-gap)),transparent);
-  mask-size:100% var(--skill-paint-height),100% 100%;
-  mask-position:center var(--skill-art-offset,0px),center;
+  opacity:.52; background-size:max(100%,calc(var(--skill-paint-height) * 2)) var(--skill-paint-height);
+  background-position:center var(--skill-art-offset,0px);
+  /* Normalize the original parchment first, then recover its peach blossoms
+     and olive leaves. The lower pink painting keeps its own quieter palette. */
+  filter:url(#skills-upper-pigment);
+  mask-image:linear-gradient(90deg,#000,#000 5%,transparent 35%,transparent 65%,#000 95%,#000),linear-gradient(to bottom,transparent,#000 95px,#000 calc(100% - 95px),transparent);
+  mask-size:100% var(--skill-paint-height);
+  mask-position:center var(--skill-art-offset,0px);
+  mask-repeat:no-repeat;
   mask-composite:intersect;
 }
-:root[data-theme=dark] #skills.skill-grouped::before { opacity:.18; }
-@media(min-width:901px) {
-  #skills.skill-grouped .brush-script { top:calc(.33 * var(--skill-paint-height) + var(--skill-art-offset,0px)); }
+:root[data-theme=dark] #skills.skill-grouped::before {
+  opacity:.46; filter:url(#skills-upper-pigment) invert(1) hue-rotate(180deg);
 }
-@media(max-width:1005px) {
-  #skills.skill-grouped { --skill-paint-height:max(100svh,1800px); }
+/* The lower blossom is a second, independently composed margin painting.
+   It keeps its native 2:1 proportion and never scales to the full inventory
+   height. A filtered selection is compact and needs only the upper scene. */
+:root[data-theme] #skills.skill-grouped[data-art-ready]:has(.skill-groups[data-project-filter='all'])::after {
+  content:'';
+  position:absolute; z-index:-1; pointer-events:none;
+  inset:auto 0 0;
+  height:min(52%,var(--skill-paint-height));
+  background:url('/assets/ink/skills-lower-blossom.webp') left bottom/auto 100% no-repeat;
+  opacity:.44; filter:url(#paper-balance);
+  mask-image:linear-gradient(90deg,#000,#000 6%,transparent 38%),linear-gradient(to bottom,transparent,#000 110px,#000 calc(100% - 80px),transparent);
+  mask-size:100% 100%; mask-repeat:no-repeat; mask-composite:intersect;
 }
-@media(max-width:900px) { #skills.skill-grouped .brush-script {top:calc(6.1rem + var(--skill-art-offset,0px));} }
+:root[data-theme=dark] #skills.skill-grouped[data-art-ready]:has(.skill-groups[data-project-filter='all'])::after {
+  opacity:.38; filter:url(#paper-balance) invert(1) hue-rotate(180deg);
+}
 @media(max-width:720px) {
-  #skills.skill-grouped { --skill-paint-height:max(100svh,2100px); }
-  :root[data-theme] #skills.skill-grouped::before {background-position:91% var(--skill-art-offset,0px);}
+  :root[data-theme] #skills.skill-grouped[data-art-ready]:has(.skill-groups[data-project-filter='all'])::after {
+    opacity:.34;
+    mask-image:linear-gradient(90deg,#000,#000 7%,transparent 65%),linear-gradient(to bottom,transparent,#000 90px,#000 calc(100% - 75px),transparent);
+  }
+  :root[data-theme=dark] #skills.skill-grouped[data-art-ready]:has(.skill-groups[data-project-filter='all'])::after {opacity:.36;}
 }
-.skill-interests ul { display:flex; gap:.5rem 1.4rem; flex-wrap:wrap; list-style:none; padding:0; margin:0; color:var(--skill-soft); }
+@media(max-width:720px) {
+  :root[data-theme] #skills.skill-grouped::before {
+    opacity:.39; background-position:right var(--skill-art-offset,0px);
+    mask-image:linear-gradient(90deg,transparent 38%,#000 95%),linear-gradient(to bottom,transparent,#000 85px,#000 calc(100% - 95px),transparent);
+  }
+  :root[data-theme=dark] #skills.skill-grouped::before {opacity:.36;}
+}
 @media(max-width:1005px) {
   .skill-groups { --lantern-size:calc(.91 * min(clamp(86px,12vw,128px),calc(100cqi / var(--lane-limit) - 4px))); }
 }
@@ -146,7 +172,7 @@
   .skill-section__inner,.liquid-contact__inner { width:calc(100% - 2rem); }
   #skills .skill-section__header { gap:1rem; margin-bottom:2rem; padding-right:0; }
   .skill-views { flex:0 0 100%; gap:.5rem .9rem; }
-  .skill-views .phone-select { flex:1; min-width:110px; width:auto; }
+  .skill-views .phone-select { flex:1 1 110px; min-width:0; max-width:100%; width:auto; }
   .skill-group-heading { margin-bottom:.65rem; }
   .skill-groups { --lantern-size:calc(.91 * min(clamp(76px,24vw,105px),calc(100cqi / var(--lane-limit) - 4px))); }
   #skills .skill-group { margin-bottom:1.2rem; padding-bottom:.55rem; }
@@ -155,6 +181,10 @@
   .skill-lantern-label,.skill-list-item span { font-size:.9rem; line-height:1.26; }
   #skills .skill-proof.skill-evidence { margin-top:.6rem; }
   
+}
+@media(max-width:350px) {
+  /* Long native options must not push the filter beyond the phone edge. */
+  #skills .skill-views .phone-select { flex:0 0 100%; min-width:0; max-width:100%; width:100%; }
 }
 .skill-groups {position:relative;isolation:isolate}
 .skill-groups[data-phase=lift] .skill-lantern:not([data-hooked]) :is(.skill-lantern-thread,.skill-lantern-label) {visibility:hidden}

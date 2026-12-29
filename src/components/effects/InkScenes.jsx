@@ -3,12 +3,43 @@ import { useEffect, useRef } from 'react'
 
 const base = import.meta.env.BASE_URL + 'assets/ink/'
 
-// Waterline in image coordinates, including the rocky near bank.
-function shore(x, night) {
-  if (night) return x < 0.78 ? 0.695 : 0.706
-  return 0.727 + 0.067 * Math.min(1, Math.max(0, (x - 0.63) / 0.09))
+// Follow the painted shore in native image coordinates.
+const bank = [[0,.72],[.24,.72],[.25,.86],[.37,.86],[.385,.72],[.58,.71],[.72,.755],[1,.76]]
+function shore(u) {
+  const x=Math.max(0,Math.min(1,u))
+  for(let i=1;i<bank.length;i++){
+    const [x0,y0]=bank[i-1], [x1,y1]=bank[i]
+    if(x<=x1)return y0+(y1-y0)*(x-x0)/(x1-x0)
+  }
+  return bank.at(-1)[1]
 }
 
+function coverPainting(image,width,height) {
+  const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight)
+  const w=image.naturalWidth*scale, h=image.naturalHeight*scale
+  return {x:(width-w)/2,y:height-h,w,h}
+}
+// Keep the new wash but remove its baked-in skiff: the original animated
+// boat occupies the lake instead. This feathered water plate is prepared
+// once and never redrawn per animation frame.
+const skiffBox = { x: 400, y: 586, w: 200, h: 126 }
+function featherCrop(canvas, image, x, y) {
+  const { w, h } = skiffBox
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  ctx.drawImage(image, x, y, w, h, 0, 0, w, h)
+  ctx.globalCompositeOperation = 'destination-in'
+  for (const [dx, dy] of [[w, 0], [0, h]]) {
+    const g = ctx.createLinearGradient(0, 0, dx, dy)
+    for (const [at, alpha] of [[0, 0], [.09, 1], [.91, 1], [1, 0]]) {
+      g.addColorStop(at, `rgba(0,0,0,${alpha})`)
+    }
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+  }
+  ctx.globalCompositeOperation = 'source-over'
+}
 function ripple(ctx, { x, y, clearance }, age, width) {
   const radius = (10 + 190 * age) * Math.min(1, width / 800)
   const depth = Math.min(0.38, clearance / (radius + 3))
@@ -21,40 +52,14 @@ function ripple(ctx, { x, y, clearance }, age, width) {
     ctx.globalAlpha = (1 - age) ** 1.5 * (1 - i * 0.23)
     ctx.beginPath()
     ctx.arc(0, 0, r, 0, Math.PI * 2)
-    ctx.lineWidth = 4
-    ctx.strokeStyle = '#1721269a'
+    ctx.lineWidth = 2.8
+    ctx.strokeStyle = '#3c515374'
     ctx.stroke()
-    ctx.lineWidth = 1.9
-    ctx.strokeStyle = '#fff4d6'
+    ctx.lineWidth = 1.5
+    ctx.strokeStyle = '#f3f5f2'
     ctx.stroke()
   }
   ctx.restore()
-}
-
-// Clear a narrow lane for the moving skiff on the daytime lake. Blend
-// neighbouring strips of mist and water at the same height as the old wake.
-function openWater(ctx, image, width, height) {
-  const lane = document.createElement('canvas')
-  lane.width = Math.ceil(width * .12)
-  lane.height = Math.ceil(height * .15)
-  const x = Math.floor(width * .334), y = Math.floor(height * .67)
-  const pen = lane.getContext('2d')
-  pen.drawImage(image, -x + lane.width, -y)
-  const fade = (vertical, stops) => {
-    const g = pen.createLinearGradient(0, 0, vertical ? 0 : lane.width, vertical ? lane.height : 0)
-    for (const [at, color] of stops) g.addColorStop(at, color)
-    pen.fillStyle = g
-    pen.fillRect(0, 0, lane.width, lane.height)
-  }
-  pen.globalCompositeOperation = 'destination-out'
-  fade(false, [[0, 'transparent'], [1, 'black']])
-  pen.globalCompositeOperation = 'destination-over'
-  pen.drawImage(image, -x - lane.width, -y)
-  pen.globalCompositeOperation = 'destination-in'
-  const feather = [[0,'transparent'], [.15,'black'], [.85,'black'], [1,'transparent']]
-  fade(false, feather)
-  fade(true, feather)
-  ctx.drawImage(lane, x, y)
 }
 
 function LakeSurface() {
@@ -66,6 +71,7 @@ function LakeSurface() {
     // Scale once after load or resize. Restoring from the same bitmap prevents
     // changes in resampling as the browser switches between GPU and CPU paths.
     const original = document.createElement('canvas')
+    const clearWater = document.createElement('canvas')
     const enabled = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
     let photo,
       frame,
@@ -73,20 +79,23 @@ function LakeSurface() {
       marks = [],
       width = 0,
       height = 0
-    let dirty,
+    let dirty, placement,
       previous = 0
+    const waterline=x=>placement.y+shore((x-placement.x)/placement.w)*placement.h
     const draw = (now) => {
       frame = 0
       if (!photo?.naturalWidth || !width || !height) return
       if (marks.length && now - previous < 15) return queue()
       previous = now
-      const night = document.documentElement.dataset.theme === 'dark'
-      if (original.width !== width || original.height !== height) {
+      if (!placement || original.width !== width || original.height !== height) {
         original.width = width
         original.height = height
         const background = original.getContext('2d')
-        background.drawImage(photo, 0, 0, width, height)
-        if (!night) openWater(background, original, width, height)
+        placement=coverPainting(photo,width,height)
+        background.drawImage(photo,placement.x,placement.y,placement.w,placement.h)
+        const {x,y,w,h}=skiffBox, scale=placement.w/photo.naturalWidth
+        const sx=placement.x+x*scale,sy=placement.y+y*scale
+        background.drawImage(clearWater,sx,sy,w*scale,h*scale)
         ctx.drawImage(original, 0, 0)
         dirty = null
       }
@@ -108,8 +117,8 @@ function LakeSurface() {
       ctx.save()
       ctx.beginPath()
       ctx.moveTo(0, height)
-      for (const u of [0, 0.63, 0.72, 0.779, 0.78, 1])
-        ctx.lineTo(u * width, shore(u, night) * height)
+      const shoreXs=[0,...bank.map(([u])=>placement.x+u*placement.w).filter(x=>x>0&&x<width),width]
+      for(const x of shoreXs)ctx.lineTo(x,waterline(x))
       ctx.lineTo(width, height)
       ctx.clip()
       for (const m of marks) ripple(ctx, m, Math.max(0, now - m.time) / ttl, width)
@@ -126,15 +135,16 @@ function LakeSurface() {
       if (w === width && h === height) return
       width = canvas.width = w
       height = canvas.height = h
+      placement=null
       marks = []
       queue()
     }
     const move = (e) => {
-      if (!active || !enabled.matches || e.pointerType === 'touch') return
+      if (!active || !placement || !enabled.matches || e.pointerType === 'touch') return
       const rect = canvas.getBoundingClientRect()
       const x = ((e.clientX - rect.left) * width) / rect.width,
         y = ((e.clientY - rect.top) * height) / rect.height
-      const clearance = y - height * shore(x / width, document.documentElement.dataset.theme === 'dark')
+      const clearance = y - waterline(x)
       if (x < 0 || x > width || y < 0 || y > height || clearance <= 0) return
       const last = marks.at(-1),
         time = performance.now()
@@ -150,19 +160,18 @@ function LakeSurface() {
     }
     const load = () => {
       if (!active) return
-      const url = base + 'lake-' + document.documentElement.dataset.theme + '.webp'
+      const url = base + 'lake-ink-scroll.webp'
       if (photo?.getAttribute('src') === url) return
       if (photo) photo.onload = null
       marks = []
       photo = new Image()
       photo.onload = () => {
+        featherCrop(clearWater,photo,skiffBox.x+210,skiffBox.y)
         original.width = 0
         queue()
       }
       photo.src = url
     }
-    const theme = new MutationObserver(load)
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     const size = new ResizeObserver(layout)
     size.observe(canvas)
     const visible = new IntersectionObserver(
@@ -179,7 +188,6 @@ function LakeSurface() {
       if (photo) photo.onload = null
       cancelAnimationFrame(frame)
       area.removeEventListener('pointermove', move)
-      theme.disconnect()
       size.disconnect()
       visible.disconnect()
     }

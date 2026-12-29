@@ -2,9 +2,10 @@ export function mountName(canvas, scene) {
   const ctx = canvas.getContext('2d')
   const mask = document.createElement('canvas')
   const w = mask.width = 1800, h = mask.height = 270
-  canvas.width = w * 2
-  canvas.height = h * 2
-  ctx.scale(2,2)
+  const scale = Math.min(2, Math.ceil(innerWidth * devicePixelRatio / 900) / 2)
+  canvas.width = w * scale
+  canvas.height = h * scale
+  ctx.scale(scale,scale)
   const pen = mask.getContext('2d')
   pen.font = 'italic 252px Georgia, serif'
   pen.textAlign = 'center'
@@ -65,7 +66,7 @@ export function mountName(canvas, scene) {
     if (!motion.matches && (points.length || Math.abs(shade - (document.documentElement.dataset.theme==='light'?20:249)) > .5)) schedule()
   }
   function schedule(){if(!frame && visible && !document.hidden)frame=requestAnimationFrame(draw)}
-  const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()})
+  const observer=new IntersectionObserver(([e])=>{if(visible!==e.isIntersecting){visible=e.isIntersecting;schedule()}})
   observer.observe(scene)
   const theme=new MutationObserver(schedule)
   theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
