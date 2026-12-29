@@ -61,7 +61,8 @@
 @media (max-width: 720px) {
   #about .painting.ink {
     background-position: 80% center;
-    mask: linear-gradient(to bottom, transparent, #0002 20%, #0002 72%, #0005 calc(100% - 27px), #0003 calc(100% - 10px), transparent) center/100% 100% no-repeat, var(--mountain-fiber-edge) center/100% 100% no-repeat;
+    filter: saturate(1.35);
+    mask: linear-gradient(to bottom, transparent, #0004 20%, #0004 72%, #0005 calc(100% - 27px), #0003 calc(100% - 10px), transparent) center/100% 100% no-repeat, var(--mountain-fiber-edge) center/100% 100% no-repeat;
     mask-composite: intersect;
   }
   :root[data-theme] #work::before {

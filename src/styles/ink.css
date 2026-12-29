@@ -278,7 +278,8 @@
   pointer-events: none;
 }
 [data-theme='light'] .painting.ink {
-  filter: saturate(.34) contrast(1.055);
+  /* The painting now has real local mineral and pine pigments on neutral paper. */
+  filter: saturate(1.08) contrast(1.025);
 }
 .painting.ink {
   background: var(--mountains) center / 100% 100% no-repeat;

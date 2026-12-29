@@ -20,6 +20,7 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
           gap:w.getBoundingClientRect().top-a.getBoundingClientRect().bottom,
           mountain:mountain.backgroundImage,
           mountainSize:mountain.backgroundSize,
+          mountainFilter:mountain.filter,
           workshop:workshop.backgroundImage,
           workshopSize:workshop.backgroundSize,
           workshopPosition:workshop.backgroundPosition,
@@ -41,6 +42,8 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
       expect(Math.abs(scene.gap)).toBeLessThan(1)
       expect(scene.mountain).toContain('ink-'+theme+'.webp')
       expect(scene.mountainSize).toBe('cover')
+      if(viewport.width<=720) expect(scene.mountainFilter).toContain('saturate(1.35)')
+      else if(theme==='light') expect(scene.mountainFilter).toContain('saturate(1.08)')
       expect(scene.workshop).toContain('workshop.webp')
       expect(scene.workshopSize).toBe('auto 116%')
       expect(scene.workshopPosition.endsWith('100%')).toBe(true)
