@@ -116,6 +116,17 @@ test('a gallery activation recovers either side of a displaced Work landing', as
   await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
   const work = page.locator('#work')
   for (const offset of [-220, 48]) {
+    // Wait for the previous journey to release its final frames before displacing it.
+    await page.waitForFunction(async () => {
+      const work = document.querySelector('#work')
+      const top = work.getBoundingClientRect().top
+      if (Math.abs(top) >= 2) return false
+      for (let frame = 0; frame < 6; frame++) {
+        await new Promise(requestAnimationFrame)
+        if (work.getBoundingClientRect().top !== top) return false
+      }
+      return true
+    })
     // Model a scroll-to-expose already applied by the browser before activation.
     await work.evaluate((el,delta)=>window.scrollBy({top:el.getBoundingClientRect().top+delta,behavior:'instant'}),offset)
     expect(Math.abs((await work.boundingBox()).y + offset)).toBeLessThan(2)
