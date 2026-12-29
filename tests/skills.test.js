@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { skills, projects } from '../src/data/portfolio.js'
 import { groupedSkills, listedSourceSkills, visibleSkillGroups, evidenceFor } from '../src/components/skills/skillPresentation.js'
 import { neighbors, projectId } from '../src/components/skills/skillNetwork.js'
+import { skillEvidence, skillsForProject } from '../src/components/skills/skillEvidence.js'
 
 test('skills use topic groups rather than implied proficiency tiers', () => {
   assert.deepEqual(skills.map(group => group.label), [
@@ -51,11 +52,33 @@ test('every source-backed project filter and evidence link uses direct graph mem
     for(const item of shown) {
       const proof=evidenceFor(item)
       assert.ok(proof.links.some(link=>link.id===id),item.name)
-      assert.ok(proof.links.every(link=>item.members.every(member=>neighbors(member).some(n=>n.id===link.id))))
+      assert.ok(proof.links.every(link=>link.members.length && link.members.every(member=>item.members.includes(member)&&neighbors(member).some(n=>n.id===link.id))))
     }
   }
   const paired=groupedSkills[0].items.find(item=>item.name==='HTML/CSS')
-  assert.deepEqual(evidenceFor(paired).links.map(n=>n.project.variant),['slo'])
+  assert.deepEqual(evidenceFor(paired).links.map(n=>n.project.variant),['newton','exam','slo','rewind'])
+  assert.deepEqual(evidenceFor(paired).links.find(n=>n.project.variant==='rewind').members,['HTML'])
+  assert.match(evidenceFor(paired).links.find(n=>n.project.variant==='rewind').label,/HTML only/)
   const mysql=groupedSkills[1].items.find(item=>item.name==='MySQL')
-  assert.equal(evidenceFor(mysql).links.length,0)
+  assert.deepEqual(evidenceFor(mysql).links.map(n=>n.project.variant),['exam'])
+  assert.match(evidenceFor(mysql).note,/original.*migrated/i)
+})
+
+test('all 27 selectable cards have audited use or accurate coursework/portfolio context',()=>{
+  const cards=groupedSkills.flatMap(group=>group.items)
+  assert.equal(cards.length,27)
+  for(const item of cards){
+    const {note,links,context}=evidenceFor(item)
+    assert.ok(note.length>25,item.name)
+    assert.doesNotMatch(note,/No linked project|^Used in$/i)
+    assert.ok(links.length||context,item.name)
+    for(const member of item.members)assert.ok(skillEvidence[member],member)
+  }
+  assert.deepEqual(cards.filter(item=>!evidenceFor(item).links.length).map(item=>item.name),['C++','GSAP','Vite'])
+  assert.deepEqual(skillsForProject('newton').filter(name=>['React','Node.js','Vitest','Vercel','Playwright'].includes(name)),['React','Node.js','Vercel','Vitest','Playwright'])
+  assert.match(skillEvidence.GSAP.note,/earlier.*no longer/i)
+  assert.match(skillEvidence['Gemini (proposed)'].note,/proposed.*without a model/i)
+  assert.equal(skillEvidence['C++'].context.href,'#education')
+  assert.equal(skillEvidence.Vite.context.href,'https://github.com/Giovanni-67/PersonalSite')
+  assert.ok(!skillsForProject('rewind').includes('GitHub'))
 })

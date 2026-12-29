@@ -259,17 +259,17 @@ test('fresh Skills uses the list without interests or yellow badges and switches
   const filter=section.getByRole('combobox',{name:'Skills by project'})
   await filter.click()
   await page.getByRole('option',{name:'Exam Registration System'}).click()
-  await expect(section.locator('.skill-list-item')).toHaveCount(4)
+  await expect(section.locator('.skill-list-item')).toHaveCount(9)
   const python=section.getByRole('button',{name:'Python',exact:true})
   await python.press('Enter')
   await expect(python).toHaveAttribute('aria-pressed','true')
   await lanterns.click()
-  await expect(section.locator('.skill-lantern')).toHaveCount(4)
-  await expect(section.locator('.skill-lantern canvas[data-painted=true]')).toHaveCount(4)
+  await expect(section.locator('.skill-lantern')).toHaveCount(9)
+  await expect(section.locator('.skill-lantern canvas[data-painted=true]')).toHaveCount(9)
   await expect(python).toHaveAttribute('aria-pressed','true')
   await expect(section.locator('.skill-list-item')).toHaveCount(0)
   await list.click()
-  await expect(section.locator('.skill-list-item')).toHaveCount(4)
+  await expect(section.locator('.skill-list-item')).toHaveCount(9)
   await expect(python).toHaveAttribute('aria-pressed','true')
   await lanterns.click()
   await expect(lanterns).toHaveAttribute('aria-pressed','true')
@@ -277,6 +277,70 @@ test('fresh Skills uses the list without interests or yellow badges and switches
   await expect(list).toHaveAttribute('aria-pressed','true')
   await expect(section.locator('.skill-list-item')).toHaveCount(27)
   await expect(section.getByRole('heading',{name:'Areas Of Interest'})).toHaveCount(0)
+})
+
+const expectedEvidence={
+  Java:['minecraft'],Python:['exam','redis'],'HTML/CSS':['newton','exam','slo','rewind'],
+  JavaScript:['newton','exam','slo','rewind'],SQL:['newton','exam'],TypeScript:['newton','rewind'],'C++':['#education'],
+  React:['newton'],'Next.js':['newton'],'Node.js':['newton','slo','rewind'],Flask:['exam'],
+  PostgreSQL:['newton','exam'],MySQL:['exam'],
+  GSAP:['https://github.com/Giovanni-67/PersonalSite/blob/b61951d/src/components/Hero.jsx'],
+  Vite:['https://github.com/Giovanni-67/PersonalSite'],
+  Git:['newton','exam','minecraft','slo','rewind'],GitHub:['newton','exam','minecraft','slo'],
+  Maven:['minecraft'],Supabase:['newton'],Vercel:['newton'],Vitest:['newton'],Playwright:['newton','slo','rewind'],
+  Groq:['newton'],Qwen:['newton'],Deepgram:['newton'],'Google OAuth':['newton'],'VLM integration':['newton'],
+}
+for(const [width,view] of [[1440,'List'],[1440,'Lanterns'],[320,'List'],[320,'Lanterns']])
+test('every one of 27 skills opens meaningful linked evidence in '+view+' at '+width,async({page})=>{
+  await page.setViewportSize({width,height:844})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/#skills')
+  const section=page.locator('#skills')
+  await section.getByRole('button',{name:view,exact:true}).click()
+  const buttons=section.locator(view==='List'?'.skill-list-item':'.skill-lantern')
+  await expect(buttons).toHaveCount(27)
+  for(const [name,targets] of Object.entries(expectedEvidence)){
+    const button=section.getByRole('button',{name,exact:true})
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed','true')
+    const card=section.locator('#skill-evidence')
+    await expect(card).toBeVisible()
+    await expect(card.locator('strong')).toHaveText(name)
+    expect((await card.locator('p').innerText()).length).toBeGreaterThan(25)
+    await expect(card).not.toContainText(/No linked project recorded|^Used in$/i)
+    expect(await card.locator('a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual(targets.map(target=>target.startsWith('#')||target.startsWith('https:')?target:'#project/'+target))
+    const fit=await card.evaluate(el=>{
+      const box=el.getBoundingClientRect()
+      return box.left>=-1&&box.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1&&
+        [...el.querySelectorAll('a,p')].every(a=>a.scrollWidth<=a.clientWidth+1)
+    })
+    expect(fit,name).toBeTruthy()
+    if(name==='HTML/CSS')await expect(card.getByRole('link',{name:'Rewind (HTML only)'})).toHaveAttribute('href','#project/rewind')
+    if(name==='MySQL')await expect(card).toContainText(/original.*migrated/i)
+    if(name==='GSAP')await expect(card).toContainText(/earlier.*no longer/i)
+    if(name==='Vitest')await expect(card).toContainText(/unit tests/)
+    if(name==='C++')await expect(card).toContainText(/coursework/)
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+})
+
+test('all six audited project links open their matching case-study dialog',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  for(const [skill,slug,title] of [
+    ['Vitest','newton','Newton — AI Study Companion'],
+    ['MySQL','exam','Exam Registration System'],
+    ['Java','minecraft','WindPvP — Minecraft Server Development'],
+    ['HTML/CSS','slo','SLO Opportunities'],
+    ['TypeScript','rewind','Rewind'],
+    ['Python','redis','Redis-Inspired Network Service'],
+  ]){
+    await page.goto('/#skills')
+    await page.locator('#skills').getByRole('button',{name:skill,exact:true}).click()
+    await page.locator('#skill-evidence a[href="#project/'+slug+'"]').click()
+    await expect(page.getByRole('dialog')).toHaveAccessibleName(title)
+    await page.getByRole('button',{name:'Back To Projects'}).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
 })
 
 for(const width of [1440,390,320])test('the lower blossom stays proportionate and belongs to the full skills inventory at '+width,async({page})=>{

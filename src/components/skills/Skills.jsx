@@ -14,7 +14,7 @@ function mark(name) {
   const i=listedSourceSkills.indexOf(name)
   const [w,h,body]=marks[i] || [100,100,
     '<text x="50" y="64" text-anchor="middle" font-family="Arial" font-size="42" font-weight="bold" fill="#185898">'+
-    ({Threading:'TH',Velocity:'V',Gemini:'G',JSON:'{ }','TCP sockets':'TCP'}[name]||name.split(' ')[0])+'</text>']
+    ({Threading:'TH',Velocity:'V','Gemini (proposed)':'G',JSON:'{ }','TCP sockets':'TCP'}[name]||name.split(' ')[0])+'</text>']
   return {w:w||256,h:h||256,body}
 }
 function icon(item) {
@@ -29,7 +29,7 @@ function icon(item) {
 // One paper slip in the selected row. Its intrinsic grid track opens and
 // closes smoothly, so neighboring labels remain genuinely visible and usable.
 function Evidence({item,index,count,exiting,onExit}) {
-  const {note,links}=evidenceFor(item)
+  const {note,links,context}=evidenceFor(item)
   return <div className="skill-paper-shell" data-phase={exiting?'exit':'enter'}
     onTransitionEnd={event=>{if(exiting&&event.target===event.currentTarget&&event.propertyName==='grid-template-rows')onExit()}}>
     <div className="skill-paper-fold">
@@ -39,9 +39,9 @@ function Evidence({item,index,count,exiting,onExit}) {
         style={{'--anchor-position':((index+.5)/count*100)+'%'}}>
         <strong>{item.name}</strong>
         <p>{note}</p>
-        {links.length>0&&<ul>{links.map(({project,label})=>
+        {(links.length>0||context)&&<ul>{links.map(({project,label})=>
           <li key={project.variant}><a href={'#project/'+project.variant}>{label}</a></li>
-        )}</ul>}
+        )}{context&&<li><a href={context.href} {...(context.href.startsWith('https://')?{target:'_blank',rel:'noopener noreferrer'}:{})}>{context.label}</a></li>}</ul>}
       </aside>
     </div>
   </div>
