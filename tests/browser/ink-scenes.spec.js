@@ -122,7 +122,7 @@ for (const theme of ['light', 'dark']) {
   })
 }
 
-for(const width of [1440,390,320])for(const theme of ['light','dark'])test('Contact uses a painted lake without mismatched overlays at '+width+' '+theme,async({page})=>{
+for(const width of [1440,390,320])for(const theme of ['light','dark'])test('Contact uses a living painted lake at '+width+' '+theme,async({page})=>{
   await page.setViewportSize({width,height:width===320?670:844})
   await page.addInitScript(value=>localStorage.setItem('portfolio-theme-choice',value),theme)
   const requests=[]
@@ -132,7 +132,21 @@ for(const width of [1440,390,320])for(const theme of ['light','dark'])test('Cont
   await expect.poll(()=>lake.evaluate(el=>el.getContext('2d').getImageData(el.width/2,el.height/2,1,1).data[3])).toBeGreaterThan(0)
   expect(requests.some(url=>url.includes('lake-ink-scroll.webp'))).toBe(true)
   expect(requests.some(url=>/lake-(light|dark)\.webp/.test(url))).toBe(false)
-  await expect(contact.locator('.ink-life,.boat-tale,.magpie-bridge,.ink-flight')).toHaveCount(0)
+  await expect(contact.locator('.boat-tale')).toHaveCount(0)
+  const motion=contact.locator('.lake-motion')
+  await expect(motion).toHaveAttribute('data-ready','')
+  await expect(motion).toHaveAttribute('data-playing','')
+  await expect(motion).toHaveCSS('pointer-events','none')
+  await expect(motion).toHaveAttribute('aria-hidden','true')
+  await expect(contact.locator('.magpie-bridge')).toHaveCount(1)
+  await expect(contact.locator('.ink-flight')).toHaveCount(1)
+  const painted=motion.locator('.lake-painted-skiff')
+  await expect(painted).toBeInViewport()
+  expect(await painted.evaluate(el=>[el.width,el.height])).toEqual([200,126])
+  const crossing=motion.locator('.lake-painted-crossing')
+  const pose=()=>crossing.evaluate(el=>getComputedStyle(el).transform)
+  const first=await pose()
+  await expect.poll(pose).not.toBe(first)
   await expect(lake).toHaveAttribute('aria-hidden','true')
   if(theme==='dark')await expect(lake).toHaveCSS('filter',/invert\(1\)/)
   await expect(contact.locator('#contact-title')).toBeVisible()
@@ -151,7 +165,7 @@ for(const width of [1440,390,320])for(const theme of ['light','dark'])test('Cont
   }
 })
 
-test('water interaction leaves the integrated painted skiff unchanged and honors reduced motion',async({page})=>{
+test('water interaction leaves the painted skiff unchanged and honors reduced motion',async({page})=>{
   await page.goto('/#contact')
   const lake=page.locator('canvas.lake')
   await expect.poll(()=>lake.evaluate(el=>el.getContext('2d').getImageData(el.width/2,el.height/2,1,1).data[3])).toBeGreaterThan(0)
@@ -164,6 +178,9 @@ test('water interaction leaves the integrated painted skiff unchanged and honors
   await page.waitForTimeout(450)
   expect(await painting()).toBe(before)
   await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(page.locator('.lake-motion')).not.toHaveAttribute('data-playing','')
+  await expect(page.locator('.lake-painted-crossing')).toHaveCSS('transform','none')
+  await expect(page.locator('.lake-painted-skiff')).toBeVisible()
   await page.mouse.move(r.x+r.width*.9,r.y+r.height*.62)
   await page.mouse.move(r.x+r.width*.9,r.y+r.height*.85)
   await page.waitForTimeout(450)
@@ -173,8 +190,8 @@ test('water interaction leaves the integrated painted skiff unchanged and honors
 test('the background stories pause out of view and respect motion changes', async ({ page }) => {
   await page.goto('/#about')
   const scenes = page.locator('.ink-life')
-  await expect(scenes).toHaveCount(4)
-  for (const id of ['about', 'work', 'experience', 'skills']) {
+  await expect(scenes).toHaveCount(5)
+  for (const id of ['about', 'work', 'experience', 'skills','contact']) {
     const scene = page.locator('#' + id + ' .ink-life')
     await scene.evaluate(el => el.scrollIntoView({behavior: 'instant', block: 'center'}))
     if (id === 'experience') {
@@ -200,6 +217,42 @@ test('the background stories pause out of view and respect motion changes', asyn
   const pose = () => tail.evaluate(el => getComputedStyle(el).transform)
   const initial = await pose()
   await expect.poll(pose).not.toBe(initial)
+})
+
+test('the painted lake tells both tales and pauses all decorative motion away from Contact',async({page})=>{
+  await page.goto('/#contact')
+  const contact=page.locator('#contact')
+  const scene=contact.locator('.lake-motion')
+  await expect(scene).toHaveAttribute('data-playing','')
+  await expect(scene).toHaveAttribute('data-ready','')
+  const pose=async time=>scene.evaluate((el,ms)=>{
+    for(const a of el.getAnimations({subtree:true})){a.pause();a.currentTime=ms}
+    const css=s=>getComputedStyle(el.querySelector(s))
+    return {cross:css('.lake-painted-crossing').transform,rock:css('.lake-painted-skiff').transform,gesture:css('.lake-boatman-gesture').transform,splash:css('.lake-story-splash').opacity,notch:css('.lake-hull-notch').opacity}
+  },time)
+  const before=await pose(0),drop=await pose(6500),after=await pose(13000)
+  expect(drop.cross).not.toEqual(before.cross)
+  expect(after.cross).not.toEqual(drop.cross)
+  expect(drop.rock).not.toEqual(before.rock)
+  expect(drop.gesture).not.toEqual(before.gesture)
+  expect(Number(drop.splash)).toBeGreaterThan(.3)
+  expect(Number(after.notch)).toBeGreaterThan(.5)
+  expect(Number(after.splash)).toBe(0)
+  const bridge=contact.locator('.magpie-bridge')
+  const qixi=async time=>bridge.evaluate((el,ms)=>{
+    for(const a of el.getAnimations({subtree:true})){a.pause();a.currentTime=ms}
+    return getComputedStyle(el.querySelector('.qixi-pair')).opacity
+  },time)
+  expect(Number(await qixi(0))).toBe(0)
+  expect(Number(await qixi(7000))).toBeGreaterThan(.8)
+  // Reload after manipulating the animation objects so the actual CSS
+  // observation/visibility state controls the native animation clocks.
+  await page.reload()
+  await expect(scene).toHaveAttribute('data-playing','')
+  await expect.poll(()=>scene.evaluate(el=>el.getAnimations({subtree:true}).some(a=>a.playState==='running'))).toBe(true)
+  await page.locator('#about').evaluate(el=>el.scrollIntoView({behavior:'instant'}))
+  await expect(scene).not.toHaveAttribute('data-playing','')
+  await expect.poll(()=>scene.evaluate(el=>el.getAnimations({subtree:true}).every(a=>a.playState==='paused'))).toBe(true)
 })
 
 for (const width of [320, 1440]) {

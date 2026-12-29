@@ -3,8 +3,8 @@ import { useEffect, useRef } from 'react'
 
 const base = import.meta.env.BASE_URL + 'assets/ink/'
 
-// Follow the new painted shore in native image coordinates. Leave the
-// integrated skiff and its reflection clear of the interactive water marks.
+// Follow the painted shore in native image coordinates; the animated
+// skiff and its reflection use a separate, lightweight compositor layer.
 const bank = [[0,.72],[.24,.72],[.25,.86],[.37,.86],[.385,.72],[.58,.71],[.72,.755],[1,.76]]
 function shore(u) {
   const x=Math.max(0,Math.min(1,u))
@@ -19,6 +19,27 @@ function coverPainting(image,width,height) {
   const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight)
   const w=image.naturalWidth*scale, h=image.naturalHeight*scale
   return {x:(width-w)/2,y:height-h,w,h}
+}
+// Reuse the original brushwork rather than putting a vector cartoon over
+// the wash. The feathered neighbouring water restores the exposed pond.
+// These tiny bitmaps are prepared only once, not per animation frame.
+const skiffBox = { x: 400, y: 586, w: 200, h: 126 }
+function featherCrop(canvas, image, x, y) {
+  const { w, h } = skiffBox
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  ctx.drawImage(image, x, y, w, h, 0, 0, w, h)
+  ctx.globalCompositeOperation = 'destination-in'
+  for (const [dx, dy] of [[w, 0], [0, h]]) {
+    const g = ctx.createLinearGradient(0, 0, dx, dy)
+    for (const [at, alpha] of [[0, 0], [.09, 1], [.91, 1], [1, 0]]) {
+      g.addColorStop(at, `rgba(0,0,0,${alpha})`)
+    }
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+  }
+  ctx.globalCompositeOperation = 'source-over'
 }
 function ripple(ctx, { x, y, clearance }, age, width) {
   const radius = (10 + 190 * age) * Math.min(1, width / 800)
@@ -43,7 +64,7 @@ function ripple(ctx, { x, y, clearance }, age, width) {
 }
 
 function LakeSurface() {
-  const ref = useRef(null)
+  const ref = useRef(null), motionRef = useRef(null), skiffRef = useRef(null)
   useEffect(() => {
     const canvas = ref.current,
       area = canvas.parentElement
@@ -51,6 +72,18 @@ function LakeSurface() {
     // Scale once after load or resize. Restoring from the same bitmap prevents
     // changes in resampling as the browser switches between GPU and CPU paths.
     const original = document.createElement('canvas')
+    const clearWater = document.createElement('canvas')
+    const motionLayer = motionRef.current, skiff = skiffRef.current
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let motionVisible = false
+    const updateMotion = () => motionLayer.toggleAttribute('data-playing', motionVisible && !document.hidden && !motion.matches)
+    const motionObserver = new IntersectionObserver(([entry]) => {
+      motionVisible = entry.isIntersecting
+      updateMotion()
+    })
+    motionObserver.observe(motionLayer)
+    motion.addEventListener('change', updateMotion)
+    document.addEventListener('visibilitychange', updateMotion)
     const enabled = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
     let photo,
       frame,
@@ -72,6 +105,14 @@ function LakeSurface() {
         const background = original.getContext('2d')
         placement=coverPainting(photo,width,height)
         background.drawImage(photo,placement.x,placement.y,placement.w,placement.h)
+        const {x,y,w,h}=skiffBox, scale=placement.w/photo.naturalWidth
+        const sx=placement.x+x*scale,sy=placement.y+y*scale
+        background.drawImage(clearWater,sx,sy,w*scale,h*scale)
+        for(const [name,value] of Object.entries({
+          '--boat-x': `${100*sx/width}%`, '--boat-y': `${100*sy/height}%`,
+          '--boat-w': `${100*w*scale/width}%`, '--boat-h': `${100*h*scale/height}%`,
+        }))motionLayer.style.setProperty(name,value)
+        motionLayer.setAttribute('data-ready','')
         ctx.drawImage(original, 0, 0)
         dirty = null
       }
@@ -142,6 +183,8 @@ function LakeSurface() {
       marks = []
       photo = new Image()
       photo.onload = () => {
+        featherCrop(skiff,photo,skiffBox.x,skiffBox.y)
+        featherCrop(clearWater,photo,skiffBox.x+210,skiffBox.y)
         original.width = 0
         queue()
       }
@@ -165,11 +208,32 @@ function LakeSurface() {
       area.removeEventListener('pointermove', move)
       size.disconnect()
       visible.disconnect()
+      motionObserver.disconnect()
+      motion.removeEventListener('change',updateMotion)
+      document.removeEventListener('visibilitychange',updateMotion)
     }
   }, [])
-  return <canvas className="painting lake" aria-hidden="true" ref={ref} />
+  return <>
+    <canvas className="painting lake" aria-hidden="true" ref={ref} />
+    <div className="painting lake lake-motion" aria-hidden="true" ref={motionRef}>
+      <div className="lake-story-lane">
+        <div className="lake-painted-crossing">
+          <canvas className="lake-painted-skiff" ref={skiffRef}/>
+          <svg className="lake-ink-boatman" viewBox="0 0 18 24">
+            <g className="lake-boatman-gesture" fill="#515950">
+              <path d="M3 8Q4 3 8 4Q11 6 10 9L13 15L15 19L9 19L7 15L5 21L2 21L3 15Z"/>
+              <path d="M1 6Q5 1 8 2L13 5Q10 7 1 6" fill="#827461"/>
+              <path className="lake-boatman-arm" d="M9 10Q13 11 14 16L17 17" fill="none" stroke="#5d6258" strokeWidth="1.6" strokeLinecap="round"/>
+            </g>
+          </svg>
+          <span className="lake-hull-notch"/>
+        </div>
+        <span className="lake-falling-sword"/><span className="lake-story-splash"/>
+      </div>
+    </div>
+  </>
 }
-export const Lake = () => <LakeSurface />
+export const Lake = () => <><LakeSurface /><InkLife scene="lake" /></>
 export const InkWash = () => <><div className="painting ink" aria-hidden="true" /><InkLife scene="peaks" /></>
 
 export function Handscroll({ index, count, select, experienceId }) {
