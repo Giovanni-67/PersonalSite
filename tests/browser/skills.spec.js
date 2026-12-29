@@ -63,7 +63,7 @@ test('reduced-motion list and rapid switching preserve selection and accessible 
   await expect(section).not.toContainText(/Concepts explored|Currently expanding|Binary trees|TCP sockets|Multithreading|race conditions/i)
   const qwen=section.getByRole('button',{name:'Qwen'})
   await qwen.press('Enter')
-  await expect(section.locator('.skill-proof')).toContainText('Transcribes')
+  await expect(section.locator('.skill-proof')).toContainText('default Groq model for handwriting review')
   await expect(section.locator('.skill-proof a')).toHaveAttribute('href','#project/newton')
   const lanterns=section.getByRole('button',{name:'Lanterns',exact:true}),list=section.getByRole('button',{name:'List',exact:true})
   for(let i=0;i<2;i++){
@@ -311,7 +311,7 @@ test('every one of 25 skills opens meaningful linked evidence in '+view+' at '+w
     await expect(card).toBeVisible()
     await expect(card.locator('strong')).toHaveText(name)
     expect((await card.locator('p').innerText()).length).toBeGreaterThan(25)
-    await expect(card).not.toContainText(/No linked project recorded|^Used in$/i)
+    await expect(card).not.toContainText(/No linked project recorded|^Used in$|not runtime|not implied|when credentials are configured|local-only/i)
     expect(await card.locator('a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual(targets.map(target=>target.startsWith('#')||target.startsWith('https:')?target:'#project/'+target))
     const fit=await card.evaluate(el=>{
       const box=el.getBoundingClientRect()
@@ -320,7 +320,8 @@ test('every one of 25 skills opens meaningful linked evidence in '+view+' at '+w
     })
     expect(fit,name).toBeTruthy()
     if(name==='HTML/CSS')await expect(card.getByRole('link',{name:'Rewind (HTML only)'})).toHaveAttribute('href','#project/rewind')
-    if(name==='Vitest')await expect(card).toContainText(/unit tests/)
+    if(name==='Vitest')await expect(card).toContainText(/testing framework.*unit tests/i)
+    if(name==='Vercel')await expect(card).toContainText(/deploying web applications.*public Next.js study demo/i)
     if(name==='C++')await expect(card).toContainText(/coursework/)
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)

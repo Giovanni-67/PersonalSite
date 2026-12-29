@@ -54,7 +54,7 @@ export function evidenceFor(item) {
   })
   const record=skillEvidence[item.name]
   const note=item.name==='HTML/CSS'
-    ? 'Built responsive semantic interfaces; Rewind uses an unstyled HTML test fixture.'
+    ? 'HTML structures a webpage; CSS styles its layout. Built responsive interfaces and HTML fixtures for browser replay.'
     : record.note
   return {note,links,context:record?.context}
 }

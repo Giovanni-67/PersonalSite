@@ -80,14 +80,20 @@ test('all 25 selectable cards have audited use or accurate coursework/portfolio 
   assert.equal(cards.length,25)
   for(const item of cards){
     const {note,links,context}=evidenceFor(item)
-    assert.ok(note.length>25,item.name)
-    assert.doesNotMatch(note,/No linked project|^Used in$/i)
+    const wordCount=note.trim().split(/\s+/).length
+    assert.ok(wordCount>=12&&wordCount<=28,item.name)
+    assert.match(note,/\. [A-Z]/,item.name)
+    assert.doesNotMatch(note,/No linked project|^Used in$|not runtime|not implied|when credentials are configured|local-only/i)
     assert.ok(links.length||context,item.name)
     for(const member of item.members)assert.ok(skillEvidence[member],member)
   }
   assert.deepEqual(cards.filter(item=>!evidenceFor(item).links.length).map(item=>item.name),['C++','Vite'])
   assert.deepEqual(skillsForProject('newton').filter(name=>['React','Node.js','Vitest','Vercel','Playwright'].includes(name)),['React','Node.js','Vercel','Vitest','Playwright'])
-  assert.match(skillEvidence['Gemini (proposed)'].note,/proposed.*without a model/i)
+  assert.match(skillEvidence['Gemini (proposed)'].note,/planned AI-assisted analysis/i)
+  assert.match(skillEvidence.Deepgram.note,/voice prototype/i)
+  assert.match(skillEvidence.Qwen.note,/default Groq model/i)
+  assert.match(skillEvidence.Vercel.note,/public Next.js study demo/i)
+  assert.match(skillEvidence.Vitest.note,/testing framework.*unit tests/i)
   assert.equal(skillEvidence['C++'].context.href,'#education')
   assert.equal(skillEvidence.Vite.context.href,'https://github.com/Giovanni-67/PersonalSite')
   assert.ok(!skillsForProject('rewind').includes('GitHub'))
