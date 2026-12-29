@@ -138,6 +138,11 @@ for (const [width,height] of [[320,568],[390,640],[1280,650]]) {
   await page.evaluate(()=>document.fonts.ready)
   const link=page.locator('.work-wall a')
   await expect(link).toBeInViewport({ratio:1})
+  // Desktop replaces the fallback anchor with the projected link on canvas startup.
+  if(width===1280){
+    await expect(page.locator('.work-wall')).toHaveAttribute('data-ready','true')
+    await expect(link).toBeInViewport({ratio:1})
+  }
   const box=await link.boundingBox()
   await page.mouse.move(box.x+12,box.y+16)
   await page.mouse.down()
