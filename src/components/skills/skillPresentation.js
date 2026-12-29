@@ -9,7 +9,7 @@ const row = (label, names) => ({label, items:names.map(name => ({
 }))})
 export const groupedSkills = [
   row('Programming and Web',['Java','Python','HTML/CSS','JavaScript','SQL','TypeScript','C++']),
-  row('Frameworks and Data',['React','Next.js','Node.js','Flask','PostgreSQL','MySQL','GSAP','Vite']),
+  row('Frameworks and Data',['React','Next.js','Node.js','Flask','PostgreSQL','Vite']),
   row('Tools and Platforms',['Git','GitHub','Maven','Supabase','Vercel','Vitest','Playwright']),
   row('Project Integrations',['Groq','Qwen','Deepgram','Google OAuth','VLM integration']),
 ]

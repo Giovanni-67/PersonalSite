@@ -20,7 +20,7 @@ const projectInterests = {
 const technologyPairs = [
   ['Python', 'Flask'], ['Java', 'Maven'], ['JavaScript', 'React'], ['TypeScript', 'Next.js'],
   ['React', 'Next.js'], ['JavaScript', 'Node.js'], ['TypeScript', 'JavaScript'],
-  ['SQL', 'MySQL'], ['SQL', 'PostgreSQL'], ['Supabase', 'PostgreSQL'], ['Git', 'GitHub'],
+  ['SQL', 'PostgreSQL'], ['Supabase', 'PostgreSQL'], ['Git', 'GitHub'],
   ['Groq', 'Qwen'], ['Qwen', 'VLM integration'], ['HTML', 'CSS'],
 ]
 export const projectId = project => 'project-' + project.variant

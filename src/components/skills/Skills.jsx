@@ -4,15 +4,14 @@ import InkLife from '../effects/InkLife'
 import PortfolioSelect from '../navigation/PortfolioSelect'
 import Lantern from './Lanterns'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { listedSourceSkills, visibleSkillGroups, evidenceFor, projectOptions } from './skillPresentation'
+import { visibleSkillGroups, evidenceFor, projectOptions } from './skillPresentation'
 import marks from './skillMarks.json'
 import './Skills.css'
 
-// Keep original source atlas indices. A combined badge contains the actual
+// Marks use stable skill names, not mutable inventory positions. A combined badge contains the actual
 // HTML and CSS marks, not an invented replacement brand or missing skill.
 function mark(name) {
-  const i=listedSourceSkills.indexOf(name)
-  const [w,h,body]=marks[i] || [100,100,
+  const [w,h,body]=marks[name] || [100,100,
     '<text x="50" y="64" text-anchor="middle" font-family="Arial" font-size="42" font-weight="bold" fill="#185898">'+
     ({Threading:'TH',Velocity:'V','Gemini (proposed)':'G',JSON:'{ }','TCP sockets':'TCP'}[name]||name.split(' ')[0])+'</text>']
   return {w:w||256,h:h||256,body}

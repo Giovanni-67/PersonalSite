@@ -8,10 +8,10 @@ for(const theme of ['light','dark'])test('grouped equal lanterns and adjacent pr
   await section.getByRole('button',{name:'Lanterns',exact:true}).click()
   await expect(section.locator('.skill-group-heading')).toHaveText(headings)
   const lamps=section.locator('.skill-lantern')
-  await expect(lamps).toHaveCount(27)
-  await expect(lamps.locator('canvas[data-painted=true]')).toHaveCount(27,{timeout:20000})
+  await expect(lamps).toHaveCount(25)
+  await expect(lamps.locator('canvas[data-painted=true]')).toHaveCount(25,{timeout:20000})
   const rows=await section.locator('.skill-group').evaluateAll(groups=>groups.map(g=>g.querySelectorAll('.skill-lantern').length))
-  expect(rows).toEqual([7,8,7,5])
+  expect(rows).toEqual([7,6,7,5])
   const paint=await lamps.evaluateAll(nodes=>nodes.map(button=>{
     const canvas=button.querySelector('canvas'), label=button.querySelector('.skill-lantern-label'), c=getComputedStyle(canvas), l=getComputedStyle(label)
     return {width:c.width,filter:c.filter,opacity:c.opacity,size:l.fontSize,weight:l.fontWeight,color:l.color}
@@ -58,7 +58,7 @@ test('reduced-motion list and rapid switching preserve selection and accessible 
   const section=page.locator('#skills')
   await expect(section.getByRole('button',{name:'List',exact:true})).toHaveAttribute('aria-pressed','true')
   await expect(section.locator('.skill-group-heading')).toHaveText(headings)
-  await expect(section.locator('.skill-list-item')).toHaveCount(27)
+  await expect(section.locator('.skill-list-item')).toHaveCount(25)
   await expect(section.getByRole('heading',{name:'Areas Of Interest'})).toHaveCount(0)
   await expect(section).not.toContainText(/Concepts explored|Currently expanding|Binary trees|TCP sockets|Multithreading|race conditions/i)
   const qwen=section.getByRole('button',{name:'Qwen'})
@@ -68,11 +68,11 @@ test('reduced-motion list and rapid switching preserve selection and accessible 
   const lanterns=section.getByRole('button',{name:'Lanterns',exact:true}),list=section.getByRole('button',{name:'List',exact:true})
   for(let i=0;i<2;i++){
     await lanterns.click()
-    await expect(section.locator('.skill-lantern')).toHaveCount(27)
+    await expect(section.locator('.skill-lantern')).toHaveCount(25)
     await expect(section.locator('.skill-list-item')).toHaveCount(0)
     await expect(qwen).toHaveAttribute('aria-pressed','true')
     await list.click()
-    await expect(section.locator('.skill-list-item')).toHaveCount(27)
+    await expect(section.locator('.skill-list-item')).toHaveCount(25)
     await expect(section.locator('.skill-lantern')).toHaveCount(0)
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
@@ -91,6 +91,8 @@ for(const width of [320,390,720])test('phone skill filters preserve group member
   const fit=async()=>{
     const lamps=section.locator('.skill-lantern')
     await expect(lamps.first()).toBeVisible()
+    await expect(section.getByRole('button',{name:'GSAP',exact:true})).toHaveCount(0)
+    await expect(section.getByRole('button',{name:'MySQL',exact:true})).toHaveCount(0)
     const selectBox=await picker.boundingBox()
     expect(selectBox.x).toBeGreaterThanOrEqual(0)
     expect(selectBox.x+selectBox.width).toBeLessThanOrEqual(width+1)
@@ -253,29 +255,29 @@ test('fresh Skills uses the list without interests or yellow badges and switches
   const lanterns=section.getByRole('button',{name:'Lanterns',exact:true})
   await expect(list).toHaveAttribute('aria-pressed','true')
   await expect(section.locator('.skill-lantern')).toHaveCount(0)
-  await expect(section.locator('.skill-list-item')).toHaveCount(27)
+  await expect(section.locator('.skill-list-item')).toHaveCount(25)
   await expect(section.getByRole('heading',{name:'Areas Of Interest'})).toHaveCount(0)
   await expect(section.locator('.skill-list-item img').first()).toHaveCSS('background-color','rgb(246, 246, 242)')
   const filter=section.getByRole('combobox',{name:'Skills by project'})
   await filter.click()
   await page.getByRole('option',{name:'Exam Registration System'}).click()
-  await expect(section.locator('.skill-list-item')).toHaveCount(9)
+  await expect(section.locator('.skill-list-item')).toHaveCount(8)
   const python=section.getByRole('button',{name:'Python',exact:true})
   await python.press('Enter')
   await expect(python).toHaveAttribute('aria-pressed','true')
   await lanterns.click()
-  await expect(section.locator('.skill-lantern')).toHaveCount(9)
-  await expect(section.locator('.skill-lantern canvas[data-painted=true]')).toHaveCount(9)
+  await expect(section.locator('.skill-lantern')).toHaveCount(8)
+  await expect(section.locator('.skill-lantern canvas[data-painted=true]')).toHaveCount(8)
   await expect(python).toHaveAttribute('aria-pressed','true')
   await expect(section.locator('.skill-list-item')).toHaveCount(0)
   await list.click()
-  await expect(section.locator('.skill-list-item')).toHaveCount(9)
+  await expect(section.locator('.skill-list-item')).toHaveCount(8)
   await expect(python).toHaveAttribute('aria-pressed','true')
   await lanterns.click()
   await expect(lanterns).toHaveAttribute('aria-pressed','true')
   await page.reload()
   await expect(list).toHaveAttribute('aria-pressed','true')
-  await expect(section.locator('.skill-list-item')).toHaveCount(27)
+  await expect(section.locator('.skill-list-item')).toHaveCount(25)
   await expect(section.getByRole('heading',{name:'Areas Of Interest'})).toHaveCount(0)
 })
 
@@ -283,22 +285,24 @@ const expectedEvidence={
   Java:['minecraft'],Python:['exam','redis'],'HTML/CSS':['newton','exam','slo','rewind'],
   JavaScript:['newton','exam','slo','rewind'],SQL:['newton','exam'],TypeScript:['newton','rewind'],'C++':['#education'],
   React:['newton'],'Next.js':['newton'],'Node.js':['newton','slo','rewind'],Flask:['exam'],
-  PostgreSQL:['newton','exam'],MySQL:['exam'],
-  GSAP:['https://github.com/Giovanni-67/PersonalSite/blob/b61951d/src/components/Hero.jsx'],
+  PostgreSQL:['newton','exam'],
   Vite:['https://github.com/Giovanni-67/PersonalSite'],
   Git:['newton','exam','minecraft','slo','rewind'],GitHub:['newton','exam','minecraft','slo'],
   Maven:['minecraft'],Supabase:['newton'],Vercel:['newton'],Vitest:['newton'],Playwright:['newton','slo','rewind'],
   Groq:['newton'],Qwen:['newton'],Deepgram:['newton'],'Google OAuth':['newton'],'VLM integration':['newton'],
 }
-for(const [width,view] of [[1440,'List'],[1440,'Lanterns'],[320,'List'],[320,'Lanterns']])
-test('every one of 27 skills opens meaningful linked evidence in '+view+' at '+width,async({page})=>{
+for(const width of [1440,390,320])for(const view of ['List','Lanterns'])for(const theme of ['light','dark'])
+test('every one of 25 skills opens meaningful linked evidence in '+view+' at '+width+' '+theme,async({page})=>{
   await page.setViewportSize({width,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
+  await page.addInitScript(value=>localStorage.setItem('portfolio-theme-choice',value),theme)
   await page.goto('/#skills')
   const section=page.locator('#skills')
   await section.getByRole('button',{name:view,exact:true}).click()
   const buttons=section.locator(view==='List'?'.skill-list-item':'.skill-lantern')
-  await expect(buttons).toHaveCount(27)
+  await expect(buttons).toHaveCount(25)
+  await expect(section.getByRole('button',{name:'GSAP',exact:true})).toHaveCount(0)
+  await expect(section.getByRole('button',{name:'MySQL',exact:true})).toHaveCount(0)
   for(const [name,targets] of Object.entries(expectedEvidence)){
     const button=section.getByRole('button',{name,exact:true})
     await button.click()
@@ -316,8 +320,6 @@ test('every one of 27 skills opens meaningful linked evidence in '+view+' at '+w
     })
     expect(fit,name).toBeTruthy()
     if(name==='HTML/CSS')await expect(card.getByRole('link',{name:'Rewind (HTML only)'})).toHaveAttribute('href','#project/rewind')
-    if(name==='MySQL')await expect(card).toContainText(/original.*migrated/i)
-    if(name==='GSAP')await expect(card).toContainText(/earlier.*no longer/i)
     if(name==='Vitest')await expect(card).toContainText(/unit tests/)
     if(name==='C++')await expect(card).toContainText(/coursework/)
   }
@@ -328,7 +330,7 @@ test('all six audited project links open their matching case-study dialog',async
   await page.emulateMedia({reducedMotion:'reduce'})
   for(const [skill,slug,title] of [
     ['Vitest','newton','Newton — AI Study Companion'],
-    ['MySQL','exam','Exam Registration System'],
+    ['PostgreSQL','exam','Exam Registration System'],
     ['Java','minecraft','WindPvP — Minecraft Server Development'],
     ['HTML/CSS','slo','SLO Opportunities'],
     ['TypeScript','rewind','Rewind'],
@@ -359,7 +361,7 @@ for(const width of [1440,390,320])test('the lower blossom stays proportionate an
   expect(initial.lowerHeight/initial.sectionHeight).toBeLessThanOrEqual(.521)
   expect(initial.overflow).toBe(0)
   await section.getByRole('button',{name:'Lanterns',exact:true}).click()
-  await expect(section.locator('.skill-lantern')).toHaveCount(27)
+  await expect(section.locator('.skill-lantern')).toHaveCount(25)
   expect((await read()).size).toBe(initial.size)
   const filter=section.getByRole('combobox',{name:'Skills by project'})
   if(width<=720)await filter.selectOption({index:1})

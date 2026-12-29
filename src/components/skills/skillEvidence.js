@@ -1,5 +1,5 @@
 // Audited relationships, not inferred from a neighboring technology.
-// Historical use, test/build tooling, and proposed integrations are named
+// Test/build tooling and proposed integrations are named
 // explicitly instead of presented as application runtime dependencies.
 export const skillEvidence = {
   Java: { projects: ['minecraft'], note: 'Rebalanced four Java character classes on the WindPvP server.' },
@@ -15,8 +15,6 @@ export const skillEvidence = {
   'Node.js': { projects: ['newton','slo','rewind'], note: 'Runs Newton’s development/build tooling, SLO’s verification and Rewind’s local replay.' },
   Flask: { projects: ['exam'], note: 'Implemented booking routes, role checks and student/faculty workflows.' },
   PostgreSQL: { projects: ['newton','exam'], note: 'Stores Newton learning history and protects exam bookings with database constraints.' },
-  MySQL: { projects: ['exam'], note: 'Original exam-registration database; the current application migrated to PostgreSQL.' },
-  GSAP: { projects: [], note: 'Used ScrollTrigger and timelines in an earlier portfolio’s scroll-driven hero and project rail; no longer used in the current build.', context: { label: 'Earlier portfolio animation source', href: 'https://github.com/Giovanni-67/PersonalSite/blob/b61951d/src/components/Hero.jsx' } },
   Vite: { projects: [], note: 'Development server and production bundler for this React portfolio.', context: { label: 'PersonalSite repository', href: 'https://github.com/Giovanni-67/PersonalSite' } },
   Git: { projects: ['newton','exam','minecraft','slo','rewind'], note: 'Tracks project changes, review branches and reproducible local checkpoints.' },
   GitHub: { projects: ['newton','exam','minecraft','slo'], note: 'Hosts shared repositories, pull requests, automated verification and Pages publishing.' },
@@ -25,11 +23,11 @@ export const skillEvidence = {
   Vercel: { projects: ['newton'], note: 'Hosts Newton’s public Next.js demo; local-only features are not implied to be deployed.' },
   Vitest: { projects: ['newton'], note: 'Runs automated unit tests for the math checker and React workspace, not runtime tutoring.' },
   Playwright: { projects: ['newton','slo','rewind'], note: 'Verifies browser journeys in Newton/SLO and replays the local checkout bug in Rewind.' },
-  Groq: { projects: ['newton'], note: 'Hosts the Qwen model used to read handwritten equations.' },
-  Qwen: { projects: ['newton'], note: 'Transcribes handwritten algebra for students to review before the equation is checked.' },
+  Groq: { projects: ['newton'], note: 'Newton’s published server-side handwriting adapter uses Groq when credentials are configured.' },
+  Qwen: { projects: ['newton'], note: 'Transcribes handwriting for student review as the default model of Newton’s Groq adapter when configured.' },
   Deepgram: { projects: ['newton'], note: 'Supports spoken hints in the local voice tutor.' },
   'Google OAuth': { projects: ['newton'], note: 'Signs students in to access their learning history.' },
-  'VLM integration': { projects: ['newton'], note: 'Turns handwriting into a draft equation for student review.' },
+  'VLM integration': { projects: ['newton'], note: 'Turns whiteboard images into draft equations for review before deterministic checking.' },
   // Project-filter-only technologies already present in the case studies.
   Velocity: { projects: ['minecraft'], note: 'The Minecraft proxy plugin API used by the server command pack.' },
   'TCP sockets': { projects: ['redis'], note: 'Uses TCP connections to exchange commands and responses with clients.' },
