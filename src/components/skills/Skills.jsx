@@ -110,7 +110,6 @@ export default function Skills() {
       if(!node?.isConnected)return
       const delta=node.getBoundingClientRect().top-anchor.top
       if(Math.abs(delta)>.5){
-        node.dispatchEvent(new Event('portfolio:skills-anchor-adjust',{bubbles:true}))
         const before=scrollY
         window.scrollBy({top:delta,left:0,behavior:'instant'})
         // An intentional layout-anchor correction is not a user scroll.
@@ -187,9 +186,6 @@ export default function Skills() {
     if(!node?.isConnected)return
     const delta=node.getBoundingClientRect().top-anchor.top
     if(Math.abs(delta)>.5){
-      // If we just arrived via section navigation, its short post-arrival
-      // scroll correction must not undo this deliberate local anchor change.
-      node.dispatchEvent(new Event('portfolio:skills-anchor-adjust',{bubbles:true}))
       window.scrollBy({top:delta,left:0,behavior:'instant'})
     }
   })

@@ -75,7 +75,9 @@ export default function ProjectRail({ projects }) {
     dialogRef.current?.close()
     originRef.current?.focus({ preventScroll: true })
     history.replaceState(null, '', '#work')
-    if (!originRef.current || originRef.current.closest('.skill-proof')) {
+    const action = document.querySelector('.work-wall a')?.getBoundingClientRect()
+    const fromSkills = originRef.current?.closest('.skill-proof')
+    if (!originRef.current || fromSkills || !action || action.bottom > innerHeight || action.top < 0) {
       document.getElementById('work')?.scrollIntoView({behavior:'instant'})
       document.querySelector('.work-wall a')?.focus({preventScroll:true})
     }
