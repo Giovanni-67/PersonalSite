@@ -1,6 +1,7 @@
 import { capture, animateChange } from './skillFilterMotion'
 import usePhone from '../../hooks/usePhone'
 import BrushScript from '../effects/BrushScript'
+import InkLife from '../effects/InkLife'
 import PortfolioSelect from '../navigation/PortfolioSelect'
 import Lantern from './Lanterns'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -113,7 +114,7 @@ export default function Skills() {
         const before=scrollY
         window.scrollBy({top:delta,left:0,behavior:'instant'})
         // An intentional layout-anchor correction is not a user scroll.
-        // Keep the porcelain border at the same viewport point.
+        // Keep the margin artwork at the same viewport point.
         const moved=scrollY-before
         if(moved){
           adjustedScroll=scrollY;lastScroll=scrollY;movePaint(moved)
@@ -239,6 +240,7 @@ export default function Skills() {
   }
   return <section id="skills" className="skill-section skill-grouped" aria-labelledby="skills-heading" onKeyDown={dismiss}>
     <BrushScript name="craft" />
+    <InkLife scene="grove" />
     <div className="skill-section__inner">
       <header className="skill-section__header">
         <h2 id="skills-heading">Skills</h2>

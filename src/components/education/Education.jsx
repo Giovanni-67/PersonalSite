@@ -1,4 +1,3 @@
-import InkLife from '../effects/InkLife'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { education } from '../../data/portfolio'
 import Coursework from './Coursework'
@@ -134,7 +133,6 @@ export default function Education() {
   }, [])
 
   return <section id="education" className="academic" aria-labelledby="education-heading">
-    <InkLife scene="grove" />
     <div className="academic-width academic__sheet" ref={sheet}>
       <h2 id="education-heading" className="academic-heading">Education</h2>
       <div className="academic__columns">

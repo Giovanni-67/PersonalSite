@@ -2,12 +2,16 @@ import { test, expect } from '@playwright/test'
 
 test('each section keeps its own painting across themes', async ({ page }) => {
   await page.goto('/#work')
+  await expect(page.locator('#skills .ink-grove .ink-butterfly')).toHaveCount(2)
+  await expect(page.locator('#education .ink-grove')).toHaveCount(0)
+  await expect(page.locator('#skills .ink-grove')).toHaveAttribute('aria-hidden','true')
+  await expect(page.locator('#skills .ink-grove')).toHaveCSS('pointer-events','none')
   const art = [
     ['#about .painting.ink', null, 'ink-'],
     ['#work', '::before', 'workshop.'],
     ['#experience .river', '::before', 'panorama-'],
-    ['#education', '::before', 'academy.'],
-    ['#skills', '::before', 'qinghua.'],
+    ['#education', '::before', 'scholar-treasures.'],
+    ['#skills', '::before', 'academy.'],
   ]
   for (const theme of ['light', 'dark']) {
     if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click()
@@ -137,7 +141,7 @@ test('the background stories pause out of view and respect motion changes', asyn
   await page.goto('/#about')
   const scenes = page.locator('.ink-life')
   await expect(scenes).toHaveCount(5)
-  for (const id of ['about', 'work', 'experience', 'education', 'contact']) {
+  for (const id of ['about', 'work', 'experience', 'skills', 'contact']) {
     const scene = page.locator('#' + id + ' .ink-life')
     await scene.evaluate(el => el.scrollIntoView({behavior: 'instant', block: 'center'}))
     if (id === 'experience') {

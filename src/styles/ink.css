@@ -317,7 +317,7 @@
 }
 #skills::before {
   inset: 0;
-  background: url('/assets/ink/qinghua.svg') center top / 100% 100% no-repeat;
+  background: url('/assets/ink/academy.webp') center top / 100% 100% no-repeat;
   opacity: .38;
 }
 [data-theme='dark'] #skills::before {
@@ -489,7 +489,7 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: url('/assets/ink/academy.webp') center / 100% 100% no-repeat;
+  background: url('/assets/ink/scholar-treasures.webp') center / 100% 100% no-repeat;
   mask: var(--mist) center / 100% 100% no-repeat;
   opacity: .56;
 }
@@ -513,12 +513,15 @@
   isolation: isolate;
   overflow: clip;
 }
-/* Neutralize the paper separately from the ink in the three margin paintings. */
-:is(#work, #education, #skills)::before {
+/* Neutralize the older paper paintings while retaining their local pigment. */
+:is(#work, #skills)::before {
   filter: url(#paper-balance) saturate(var(--art-saturation, 1));
 }
-[data-theme='dark'] :is(#work, #education, #skills)::before {
+[data-theme='dark'] :is(#work, #skills)::before {
   filter: url(#paper-balance) saturate(var(--art-saturation, 1)) invert(1) hue-rotate(180deg);
+}
+[data-theme='dark'] #education::before {
+  filter: invert(1) hue-rotate(180deg);
 }
 @media (max-width: 900px) {
   #education::before {
