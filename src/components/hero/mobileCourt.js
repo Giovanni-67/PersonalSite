@@ -1,5 +1,5 @@
 // Leave the original canvas available if the worker cannot create a WebGL context.
-export function mobileCourt(original, root, motion, entered, fallback) {
+export function mobileCourt(original, root, motion, fallback) {
   const worker = new Worker(new URL('./court.worker.js', import.meta.url), {type:'module'})
   const canvas = original.cloneNode(false)
   const events = new AbortController()
@@ -37,7 +37,7 @@ export function mobileCourt(original, root, motion, entered, fallback) {
     if (data.ready) {
       root.dataset.sceneReady = root.dataset.courtReady = 'true'
     } else if (data.entered) {
-      entered()
+      root.dispatchEvent(new Event('introduction-complete'))
     } else if (['intro','resting'].includes(root.dataset.state)) {
       if (data.camera) root.dataset.camera = data.camera
       root.style.setProperty('--arrival',data.arrival)

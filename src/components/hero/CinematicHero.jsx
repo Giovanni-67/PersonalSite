@@ -263,7 +263,7 @@ export default function CinematicHero({ onComplete }) {
     setState('intro')
     const canvas = surface.current.querySelector('.terrain-view')
     if (canvas.transferControlToOffscreen && window.Worker) {
-      try { stopCourt = mobileCourt(canvas,root,motion,entered,fallback) }
+      try { stopCourt = mobileCourt(canvas,root,motion,fallback) }
       catch { fallback() }
     } else fallback()
     root.dataset.rendered = 'true'; root.dataset.progress = '0.00000'

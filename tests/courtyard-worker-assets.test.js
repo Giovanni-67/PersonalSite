@@ -29,7 +29,7 @@ test('mobile worker initial transferable message carries the owning page asset b
   for (const key of ['ResizeObserver', 'MutationObserver', 'IntersectionObserver']) setGlobal(key, Observer)
   setGlobal('document', { baseURI: rel, documentElement: { dataset: { theme: 'light' } }, hidden: false, addEventListener: noop })
   setGlobal('devicePixelRatio', 2)
-  const stop = mobileCourt(original, { dataset: { state: 'intro' }, addEventListener: noop }, { matches: false, addEventListener: noop }, noop, noop)
+  const stop = mobileCourt(original, { dataset: { state: 'intro' }, addEventListener: noop }, { matches: false, addEventListener: noop }, noop)
   assert.equal(sent.length, 1)
   assert.equal(sent[0].data.canvas, offscreen)
   assert.equal(sent[0].transfer[0], offscreen)
