@@ -182,8 +182,11 @@ for (const width of [320, 1440]) {
       await painting.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)))
       await expect(story).toBeInViewport({ ratio: .95 })
     }
-    await expect(page.getByRole('button', { name: 'Next experience' })).toBeDisabled()
-    await page.keyboard.press('Home')
+    await page.keyboard.press('ArrowRight')
+    await expect(tabs.first()).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await expect(tabs.last()).toBeFocused()
+    await page.getByRole('button', { name: 'Next experience' }).click()
     await expect(story).toHaveClass('stump-tale')
   })
 }
