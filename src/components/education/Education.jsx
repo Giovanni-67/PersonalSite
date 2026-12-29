@@ -1,3 +1,4 @@
+import BrushScript from '../effects/BrushScript'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { education } from '../../data/portfolio'
 import Coursework from './Coursework'
@@ -133,6 +134,7 @@ export default function Education() {
   }, [])
 
   return <section id="education" className="academic" aria-labelledby="education-heading">
+    <BrushScript name="craft" />
     <div className="academic-width academic__sheet" ref={sheet}>
       <h2 id="education-heading" className="academic-heading">Education</h2>
       <div className="academic__columns">

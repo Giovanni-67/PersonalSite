@@ -336,7 +336,7 @@
 }
 /* Vertical inscriptions read 作品 (works) and 技法 (techniques). */
 #work .brush-script,
-#skills .brush-script {
+#education .brush-script {
   content: '';
   position: absolute;
   z-index: -1;
@@ -349,25 +349,24 @@
   top: 36%;
   right: max(0.6%, (100% - 2440px) / 4);
 }
-#skills .brush-script {
+#education .brush-script {
+  z-index: 0;
   top: 33%;
   left: max(0.55%, (100% - 1860px) / 4);
 }
-[data-theme='dark'] :is(#skills, #work) .brush-script {
+[data-theme='dark'] :is(#education, #work) .brush-script {
   filter: invert(1) sepia(0.65);
 }
 @media (max-width: 900px) {
   #work .brush-script,
-  #skills .brush-script {
+  #education .brush-script {
     right: 6%;
     left: auto;
     top: 6.1rem;
     width: 2.1rem;
   }
-  @media (min-width: 721px) {
-    #skills .skill-section__header {
-      padding-right: 3.4rem;
-    }
+  #education .brush-script {
+    top: 5rem;
   }
   #work .brush-script {
     top: 7.1rem;
@@ -507,6 +506,7 @@
 }
 #education .academic__sheet {
   position: relative;
+  z-index: 1;
 }
 .lake-world {
   position: relative;

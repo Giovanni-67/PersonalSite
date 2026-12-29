@@ -1,6 +1,5 @@
 import { capture, animateChange } from './skillFilterMotion'
 import usePhone from '../../hooks/usePhone'
-import BrushScript from '../effects/BrushScript'
 import InkLife from '../effects/InkLife'
 import PortfolioSelect from '../navigation/PortfolioSelect'
 import Lantern from './Lanterns'
@@ -239,7 +238,6 @@ export default function Skills() {
     setSelected(previous=>previous===name?null:name)
   }
   return <section id="skills" className="skill-section skill-grouped" aria-labelledby="skills-heading" onKeyDown={dismiss}>
-    <BrushScript name="craft" />
     <InkLife scene="grove" />
     <div className="skill-section__inner">
       <header className="skill-section__header">

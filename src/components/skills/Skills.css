@@ -133,10 +133,6 @@
 :root[data-theme=dark] #skills.skill-grouped::before {
   opacity:.46; filter:url(#paper-balance) invert(1) hue-rotate(180deg);
 }
-@media(min-width:901px) {
-  #skills.skill-grouped .brush-script { top:calc(.33 * var(--skill-paint-height) + var(--skill-art-offset,0px)); }
-}
-@media(max-width:900px) { #skills.skill-grouped .brush-script {top:calc(6.1rem + var(--skill-art-offset,0px));} }
 @media(max-width:720px) {
   :root[data-theme] #skills.skill-grouped::before {
     opacity:.32; background-position:right var(--skill-art-offset,0px);

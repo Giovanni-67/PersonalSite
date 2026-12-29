@@ -226,3 +226,21 @@ test('Experience artwork identity survives reordering and removing a timeline en
     await expect(story).toBeInViewport({ ratio: .95 })
   }
 })
+
+test('the craft inscription belongs to Education and remains decorative',async({page})=>{
+  for(const width of [1440,390,320]){
+    await page.setViewportSize({width,height:844})
+    await page.goto('/#education')
+    const script=page.locator('#education .brush-script')
+    await expect(script).toHaveCount(1)
+    await expect(script).toHaveAttribute('aria-hidden','true')
+    await expect(script.locator('image')).toHaveAttribute('href',/craft\.svg$/)
+    await expect(script).toHaveCSS('pointer-events','none')
+    await expect(page.locator('#skills .brush-script')).toHaveCount(0)
+    await expect(page.locator('#work .brush-script image')).toHaveAttribute('href',/works\.svg$/)
+    await expect(script).toBeInViewport()
+    const bounds=await script.boundingBox()
+    expect(bounds.x).toBeGreaterThanOrEqual(0)
+    expect(bounds.x+bounds.width).toBeLessThanOrEqual(width+1)
+  }
+})
