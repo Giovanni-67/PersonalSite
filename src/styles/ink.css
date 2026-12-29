@@ -481,16 +481,19 @@
 #education {
   position: relative;
   isolation: isolate;
+  --education-paint-height: max(28rem, 50vw);
 }
 #education::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: clamp(5rem, 8vw, 8rem) 0 auto;
+  height: min(100%, var(--education-paint-height));
   pointer-events: none;
-  background: url('/assets/ink/scholar-treasures.webp') center / 100% 100% no-repeat;
-  mask: var(--mist) center / 100% 100% no-repeat;
-  opacity: .56;
+  /* Four distinct scholar's tools, at their native 2:1 proportion. */
+  background: url('/assets/ink/scholar-treasures.webp') center / 100% auto no-repeat;
+  mask: linear-gradient(to bottom, transparent, black 90px, black calc(100% - 100px), transparent);
+  opacity: .58;
 }
 #education::after {
   content: '';
@@ -499,7 +502,7 @@
   inset: 0;
   pointer-events: none;
   background: linear-gradient(to right, transparent, var(--bone) max(10%, (100% - 1450px) / 2), var(--bone) min(90%, (100% + 1450px) / 2), transparent);
-  opacity: .84;
+  opacity: .62;
 }
 #education .academic__date {
   color: var(--seal);
@@ -520,15 +523,11 @@
 [data-theme='dark'] :is(#work, #skills)::before {
   filter: url(#paper-balance) saturate(var(--art-saturation, 1)) invert(1) hue-rotate(180deg);
 }
-[data-theme='dark'] #education::before {
-  filter: invert(1) hue-rotate(180deg);
+:root[data-theme] #education.academic::before {
+  filter: url(#paper-balance) saturate(.8);
 }
-@media (max-width: 900px) {
-  #education::before {
-    background-size: auto 85%;
-    background-position: right center;
-    opacity: .32;
-  }
+:root[data-theme=dark] #education.academic::before {
+  filter: url(#paper-balance) saturate(.8) invert(1) hue-rotate(180deg);
 }
 #skills,
 #contact {

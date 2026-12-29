@@ -280,3 +280,29 @@ for(const width of [390,320])for(const theme of ['light','dark'])test('the mobil
   expect(tones[2]).toBeGreaterThan(tones[1]+2)
   expect(tones[3]).toBeGreaterThan(tones[0]+8)
 })
+
+for(const width of [1440,390,320])test('scholar tools preserve their proportions and separate margin crops at '+width,async({page})=>{
+  await page.setViewportSize({width,height:844})
+  await page.goto('/#education')
+  const education=page.locator('#education')
+  await expect.poll(()=>education.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('scholar-treasures.webp')
+  const art=await education.evaluate(el=>['::before','::after'].map(pseudo=>{
+    const paint=getComputedStyle(el,pseudo)
+    return {image:paint.backgroundImage,size:paint.backgroundSize,position:paint.backgroundPosition,animation:paint.animationName,pointer:paint.pointerEvents}
+  }))
+  expect(art[0].animation).toBe('none')
+  expect(art[0].pointer).toBe('none')
+  if(width<=720){
+    expect(art[0].size).toBe('auto 100%')
+    expect(art[0].position).toBe('100% 0%')
+    expect(art[1].image).toContain('scholar-treasures.webp')
+    expect(art[1].size).toBe('auto 100%')
+    expect(art[1].position).toBe('0% 100%')
+  }else{
+    expect(art[0].size).toBe('100% auto')
+    expect(art[1].image).not.toContain('scholar-treasures.webp')
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0)
+  await expect(education.getByRole('heading',{name:'Education',exact:true})).toBeVisible()
+  await expect(education.getByRole('heading',{name:'Relevant Coursework'})).toBeVisible()
+})
