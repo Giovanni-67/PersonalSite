@@ -46,8 +46,8 @@
   --mist: url('/assets/ink/mist.webp');
 }
 :root[data-theme='light'] {
-  --bone: #f6f4ec;
-  --bone-deep: #e6e7db;
+  --bone: #f6f6f2;
+  --bone-deep: #e9eae5;
   --ink: #242b2c;
   --ink-soft: #393e40;
   --muted: #505558;
