@@ -2,8 +2,10 @@ const records = {
   newton: {
     photo: 'newton.png', alt: 'Newton presentation cover asking what if every student had a personal tutor.',
     source: 'https://github.com/Giovanni-67/newton',
-    problem: 'A student can know where they got stuck without knowing how to describe the mistake to a tutor.',
-    decision: 'Keep recognition and verification separate. A student reviews the transcription before a deterministic checker evaluates the two sides using exact rational arithmetic.',
+    overview: 'At the Cal Poly AI Hackathon, my team built Newton around a student’s own handwritten work. I worked on the part that turns a line of algebra into a hint the student can act on.',
+    problem: 'Imagine writing 7(6k + 2) = 42k + 2. You multiplied the first term by 7. Instead of giving away the answer, Newton can ask, “What happens when you multiply the second term by 7?”',
+    example: 'That hint only makes sense if the student really wrote +2. If the handwriting model misread +14, the tutor would be correcting its own mistake. That’s why I put the student in charge of confirming the transcription before checking the math.',
+    decision: 'Qwen reads the handwriting. Once the student confirms the line, a separate checker expands both sides using exact arithmetic. The hint can then point to the term that differs.',
     limit: 'The deployed demo verifies supported distributive-property expansions. An expanded local checker supports selected tasks from arithmetic through Calculus I; broader handwriting accuracy is unmeasured. Voice tutoring runs locally. Signed-in learning history stores derived observations.',
     layers: [
       ['Whiteboard', 'Excalidraw supplies the handwritten input. A worksheet can sit alongside as a reference.'],
@@ -18,8 +20,10 @@ const records = {
   },
   exam: {
     photo: 'exam-registration.webp', alt: 'Students seated at desks in an examination room.', source: 'https://github.com/Giovanni-67/ExamRegistration',
-    problem: 'Students need to choose an available exam session while instructors manage sessions and capacity.',
-    decision: 'The registration route checks the student’s existing reservation and rechecks capacity under a database lock before inserting a new registration.',
+    overview: 'I built two views of the same exam schedule. Instructors create sessions and set capacity. Students can reserve a time, review their appointments and cancel a booking to free up a seat.',
+    problem: 'Two students open the same exam schedule. Both see one seat left, and both click Book. Even if each page showed the right count when it loaded, the second request may arrive while the first is still saving.',
+    example: 'I had to handle a second race too. One student could submit several requests at once and exceed the three-booking limit. Locking the student record lets the app check that limit in order, while locking the session protects the last seat across different students.',
+    decision: 'I moved the final availability check into the booking transaction. New and restored reservations both lock the session before counting seats, so the next request sees the previous booking.',
     limit: 'The example uses one fictional session and a local seat count. The full application requires sign-in and a configured database; the public demo is not deployed.',
     layers: [
       ['Student Portal', 'A signed-in student chooses an exam session from the available appointments.'],
@@ -35,8 +39,10 @@ const records = {
   },
   minecraft: {
     photo: 'minecraft.webp', alt: 'A Minecraft town with block-built streets and towers.',
-    problem: 'Small changes to kit behavior affect the balance of play on WindPvP. Contributions need to fit the founder’s existing Java codebase.',
-    decision: 'The Archer change scales hit damage with distance. This example isolates that contribution from the server’s other mechanics.',
+    overview: 'I worked directly with the server founder on a live Java update. My part was translating player feedback into specific rules for how characters deal damage, recover health and move.',
+    problem: 'A balance change can come down to a single block. If an Archer lands a shot from 24 blocks away and then from 25, those hits fall into different damage bands. The boundary matters as much as the damage value.',
+    example: 'Other classes had a different constraint. A Paladin could have the right abilities and still run out of room to use them. Combining two effects on one disc freed a hotbar slot while keeping both effects available.',
+    decision: 'For Archer, I tied damage to distance. The range comparison below lets you check the thresholds one shot at a time.',
     limit: 'This local range comparison covers the documented Archer distance bands. It omits the rest of the multiplayer combat system.',
     layers: [
       ['Player Action', 'An Archer lands a ranged hit at a given distance.'],
@@ -50,8 +56,10 @@ const records = {
   },
   slo: {
     photo: 'cal-poly-slo.webp', alt: 'Aerial view of the Cal Poly San Luis Obispo campus.', source: 'https://github.com/Giovanni-67/Cal-Poly-Opportunities',
-    problem: 'Club and research opportunities are spread across different campus sources. Students need a way to find options relevant to their interests.',
-    decision: 'Associate catalog entries with types, interests, majors, and official sources so a match can be explained and checked.',
+    overview: 'I built SLO Opportunities for students who have an interest in mind but don’t know which club, lab or event to search for. They can start with a major, combine interests or browse the whole catalog.',
+    problem: 'Suppose you want to build a robot. A club might offer weekly build sessions, a lab might need programming help, and a competition might be recruiting a team. Searching one campus directory at a time makes it easy to miss two of those paths.',
+    example: 'I wanted students to see why a suggestion appeared. A major can be a useful starting point, but it can also hide a good fit in another department. Students can remove that restriction, compare the reasons for each match and check the original listing before committing.',
+    decision: 'I tagged each entry by type, major and interest. The same tags that produce a match also explain it, and each result links back to its source.',
     limit: 'This example filters three catalog records. Schedules, openings, and participation details depend on the official source.',
     layers: [
       ['Source Catalog', 'Records contain an opportunity name, type, topic tags, and a link to a campus source.'],
@@ -65,9 +73,11 @@ const records = {
   },
   rewind: {
     photo: 'rewind.webp', alt: 'An illustration of a figure inspecting a display through a magnifying glass.',
-    problem: 'A bug report can leave developers without the sequence of events needed to reproduce a failure. Browser activity can also contain sensitive information.',
-    decision: 'The proposed SDK redacts sensitive input before a timeline is stored or sent for analysis. The planned analysis and reproduction steps consume that sanitized timeline.',
-    limit: 'Rewind is a design concept, not a released product. This example uses fictional events and a prewritten test illustration. It captures no visitor activity and calls no external model.',
+    overview: 'I built a local Playwright prototype to answer a narrow question. Can I reproduce a failed checkout without keeping the customer’s email address?',
+    problem: '“Checkout failed” could mean the cart was empty, the form rejected an address or the order never went through. A developer needs to know which actions led up to the failure. A raw recording of the form could also expose what the customer typed.',
+    example: 'In my test checkout, the useful fact is that someone filled the email field between adding an item and submitting the order. I replay those actions with a synthetic address and check for the same empty-cart error. A different error gets its own result so it can’t count as a successful reproduction.',
+    decision: 'The local runner accepts only a known sequence of actions and runs it offline. The interactive example below illustrates a proposed extension that would draft tests from sanitized events.',
+    limit: 'The local prototype covers one checkout flow. AI test generation is still a proposal. This example uses fictional events and a prewritten test illustration. It captures no visitor activity and calls no external model.',
     layers: [
       ['Browser Events', 'The planned SDK captures interactions and errors leading up to a failure.'],
       ['Privacy Filter', 'The proposed privacy filter would remove sensitive input before downstream storage or transmission.'],
@@ -81,8 +91,10 @@ const records = {
   },
   redis: {
     photo: 'redis.webp', alt: 'A diagram of network service data structures.',
-    problem: 'When multiple clients operate on the same key, the order in which requests are handled changes what each client observes.',
-    decision: 'A threaded TCP service accepts commands from multiple clients and persists data in JSON. This example varies the order of SET and GET on an initially empty key.',
+    overview: 'I built a Python server that several clients can connect to over TCP. Each client sends commands over its own connection, but they all read and write the same set of keys.',
+    problem: 'Imagine two clients sharing a scoreboard. One saves a score of 7 while another asks for the current score. If the key is new, the reader might get 7 or find nothing. The order in which the server handles the commands explains both results.',
+    example: 'The two command sequences show what each one can observe. Swapping the order of the read and write changes the reply even though the commands are identical. Restarting the server raises a separate question about which values survive after every connection closes.',
+    decision: 'I used Python threads to handle separate connections and a JSON file to keep values across restarts. The example below isolates how request order affects a read.',
     limit: 'This simplified Redis-inspired learning project is not Redis itself. The examples show two possible local request orders, with no guarantee about lock behavior or production throughput.',
     layers: [
       ['TCP Clients', 'Two clients submit commands that refer to the same key.'],

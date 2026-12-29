@@ -206,7 +206,7 @@ const contributions = {
   exam: 'Full-stack development and database migration',
   minecraft: 'Java gameplay balancing',
   slo: 'Opportunity search and matching',
-  rewind: 'SDK and test workflow design',
+  rewind: 'Local checkout replay',
   redis: 'TCP server and persistence',
 }
 
@@ -223,7 +223,7 @@ export default function ProjectArchitecture({ project, onClose }) {
         <div className="study-title">
           <h2 id="detail-title" tabIndex={-1}>{project.title}</h2>
           <p className="work-stack">{project.stack.join(' / ')}</p>
-          <p className="study-description">{project.description}</p>
+          <p className="study-description">{study.overview}</p>
           {project.context && <p className="study-context">{project.context}</p>}
           {project.status && <p className="study-context">{project.status}</p>}
           <p className="study-choice"><strong>{contributions[project.variant]}</strong><br />{study.decision}</p>
@@ -245,8 +245,10 @@ export default function ProjectArchitecture({ project, onClose }) {
       <section className="case-notes" aria-labelledby="case-title">
         <h3 id="case-title" tabIndex={-1}>{lastTitle}</h3>
         <div className="case-content">
-          <div className="case-item"><h4>{project.variant==='minecraft'?'Context':'Problem'}</h4><p>{study.problem}</p>
-            {project.variant==='newton' && <p>Y Combinator’s <a href="https://www.ycombinator.com/rfs/" target="_blank" rel="noreferrer">“The Primer” request for startups</a> identifies personalized AI tutoring as a broader opportunity. Newton explores a narrower part of it: helping students understand mistakes in their own handwritten algebra. This is independent work, not a Y Combinator project.</p>}
+          <div className="case-item"><h4>{project.variant==='minecraft'?'Context':'Problem'}</h4>
+            {project.variant==='newton' && <p>Y Combinator’s <a href="https://www.ycombinator.com/rfs/" target="_blank" rel="noreferrer">“The Primer”</a> got our team thinking about what a personal AI tutor should notice. We kept coming back to handwritten work. If you have to explain where you went wrong before you can ask for help, you’ve already done the hardest part.</p>}
+            <p>{study.problem}</p>
+            <p>{study.example}</p>
           </div>
           <div className="case-item"><h4>{project.variant==='rewind'?'Project Scope':project.variant==='minecraft'?'Contributions':'Project Work'}</h4><ul>{project.details.map(d=><li key={d}>{d}</li>)}</ul></div>
         </div>

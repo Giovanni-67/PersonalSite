@@ -1,3 +1,4 @@
+import { studyFor } from '../src/data/projectStudies.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { projects, courses, experience, education } from '../src/data/portfolio.js'
@@ -96,5 +97,14 @@ test('project descriptions reflect the confirmed contributions', () => {
   const exam = JSON.stringify(projects.find(project => project.variant === 'exam'))
   for (const detail of ['instructor/admin', 'student', 'frontend', 'Flask backend', 'PostgreSQL', 'Waterfall', 'Agile']) {
     assert.ok(exam.includes(detail), detail)
+  }
+})
+
+test('each study adds a distinct overview, problem and worked example', () => {
+  for (const project of projects) {
+    const { overview, problem, example, decision } = studyFor(project)
+    const parts = [project.description, overview, problem, example, decision]
+    for (const part of parts) assert.ok(part?.trim(), project.variant)
+    assert.equal(new Set(parts).size, parts.length, project.variant)
   }
 })
