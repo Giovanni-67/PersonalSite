@@ -100,6 +100,9 @@ test('a project control click during Work navigation does not strand the page; w
   await expect(page.getByRole('status')).toHaveText(/Exam Registration/)
   await expect.poll(() => work.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
   await expect(page.getByRole('link',{name:/^Click to view .+/})).toBeInViewport()
+  // A transient alignment before a pending focus scroll is not a landing.
+  await page.waitForTimeout(750)
+  expect(Math.abs((await work.boundingBox()).y)).toBeLessThan(2)
   // Reverse direction and assert actual wheel input takes ownership, not a late snap.
   await openNavLink(page,'About')
   await expect.poll(() => work.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(30)
@@ -107,6 +110,18 @@ test('a project control click during Work navigation does not strand the page; w
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)).toBeLessThan(2)
   await page.waitForTimeout(1000)
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)).toBeLessThan(2)
+})
+
+test('a gallery activation recovers either side of a displaced Work landing', async ({page}) => {
+  await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
+  const work = page.locator('#work')
+  for (const offset of [-220, 48]) {
+    // Model a scroll-to-expose already applied by the browser before activation.
+    await work.evaluate((el,delta)=>window.scrollBy({top:el.getBoundingClientRect().top+delta,behavior:'instant'}),offset)
+    expect(Math.abs((await work.boundingBox()).y + offset)).toBeLessThan(2)
+    await page.getByRole('button',{name:'Next project'}).press('Enter')
+    await expect.poll(async()=>Math.abs((await work.boundingBox()).y)).toBeLessThan(2)
+  }
 })
 
 test.describe('mobile fallback paper', () => {
