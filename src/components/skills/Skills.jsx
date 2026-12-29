@@ -29,6 +29,7 @@ function icon(item) {
 // closes smoothly, so neighboring labels remain genuinely visible and usable.
 function Evidence({item,index,count,exiting,onExit}) {
   const {note,links,context}=evidenceFor(item)
+  const contextLink=context?.showLink===false?null:context
   return <div className="skill-paper-shell" data-phase={exiting?'exit':'enter'}
     onTransitionEnd={event=>{if(exiting&&event.target===event.currentTarget&&event.propertyName==='grid-template-rows')onExit()}}>
     <div className="skill-paper-fold">
@@ -38,9 +39,9 @@ function Evidence({item,index,count,exiting,onExit}) {
         style={{'--anchor-position':((index+.5)/count*100)+'%'}}>
         <strong>{item.name}</strong>
         <p>{note}</p>
-        {(links.length>0||context)&&<ul>{links.map(({project,label})=>
+        {(links.length>0||contextLink)&&<ul>{links.map(({project,label})=>
           <li key={project.variant}><a href={'#project/'+project.variant}>{label}</a></li>
-        )}{context&&<li><a href={context.href} {...(context.href.startsWith('https://')?{target:'_blank',rel:'noopener noreferrer'}:{})}>{context.label}</a></li>}</ul>}
+        )}{contextLink&&<li><a href={contextLink.href} {...(contextLink.href.startsWith('https://')?{target:'_blank',rel:'noopener noreferrer'}:{})}>{contextLink.label}</a></li>}</ul>}
       </aside>
     </div>
   </div>

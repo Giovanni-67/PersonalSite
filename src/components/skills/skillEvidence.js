@@ -4,7 +4,7 @@
 export const skillEvidence = {
   Java: { projects: ['minecraft'], note: 'Rebalanced damage, healing and movement across four WindPvP classes.' },
   Python: { projects: ['exam','redis'], note: 'Built an exam-booking backend and a multithreaded TCP server.' },
-  'C++': { projects: [], note: 'Applied classes, pointers, templates and data structures in Computer Science II coursework.', context: { label: 'Computer Science II coursework', href: '#education' } },
+  'C++': { projects: [], note: 'Applied classes, pointers, templates and data structures in Computer Science II coursework.', context: { label: 'Computer Science II coursework', href: '#education', showLink: false } },
   JavaScript: { projects: ['newton','exam','slo','rewind'], note: 'Built browser features, bug replay scripts and asset tooling.' },
   TypeScript: { projects: ['newton','rewind'], note: 'Implemented Newton’s deterministic math checker and Rewind’s typed recorder SDK.' },
   SQL: { projects: ['newton','exam'], note: 'Used relational schemas for learning history and transactional exam reservations.' },
@@ -15,7 +15,7 @@ export const skillEvidence = {
   'Node.js': { projects: ['newton','slo','rewind'], note: 'A JavaScript runtime outside the browser. Ran development builds, automated verification and local bug replay.' },
   Flask: { projects: ['exam'], note: 'A lightweight Python web framework. Implemented student bookings, faculty sessions and role-protected routes.' },
   PostgreSQL: { projects: ['newton','exam'], note: 'A relational database system. Enforced exam-booking constraints and persisted Newton’s learning history.' },
-  Vite: { projects: [], note: 'A fast development server and web bundler. Builds and serves this interactive React portfolio.', context: { label: 'PersonalSite repository', href: 'https://github.com/Giovanni-67/PersonalSite' } },
+  Vite: { projects: [], note: 'A fast development server and web bundler. Builds and serves this interactive React portfolio.', context: { label: 'PersonalSite repository', href: 'https://github.com/Giovanni-67/PersonalSite', showLink: false } },
   Git: { projects: ['newton','exam','minecraft','slo','rewind'], note: 'Managed feature branches, reviewed changes and reproducible development checkpoints.' },
   GitHub: { projects: ['newton','exam','minecraft','slo'], note: 'Coordinated pull requests, automated checks and GitHub Pages publishing.' },
   Maven: { projects: ['minecraft'], note: 'A Java build and dependency-management tool. Compiled WindPvP plugin changes with managed Java dependencies.' },

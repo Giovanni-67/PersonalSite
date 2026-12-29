@@ -283,17 +283,17 @@ test('fresh Skills uses the list without interests or yellow badges and switches
 
 const expectedEvidence={
   Java:['minecraft'],Python:['exam','redis'],'HTML/CSS':['newton','exam','slo','rewind'],
-  JavaScript:['newton','exam','slo','rewind'],SQL:['newton','exam'],TypeScript:['newton','rewind'],'C++':['#education'],
+  JavaScript:['newton','exam','slo','rewind'],SQL:['newton','exam'],TypeScript:['newton','rewind'],'C++':[],
   React:['newton'],'Next.js':['newton'],'Node.js':['newton','slo','rewind'],Flask:['exam'],
   PostgreSQL:['newton','exam'],
-  Vite:['https://github.com/Giovanni-67/PersonalSite'],
+  Vite:[],
   Git:['newton','exam','minecraft','slo','rewind'],GitHub:['newton','exam','minecraft','slo'],
   Maven:['minecraft'],Supabase:['newton'],Vercel:['newton'],Vitest:['newton'],Playwright:['newton','slo','rewind'],
   Groq:['newton'],Qwen:['newton'],Deepgram:['newton'],'Google OAuth':['newton'],'VLM integration':['newton'],
 }
 const familiarSkills=new Set(['Java','Python','HTML/CSS','JavaScript','SQL','TypeScript','C++','Git','GitHub'])
 for(const width of [1440,390,320])for(const view of ['List','Lanterns'])for(const theme of ['light','dark'])
-test('every one of 25 skills opens meaningful linked evidence in '+view+' at '+width+' '+theme,async({page})=>{
+test('every one of 25 skills opens meaningful evidence in '+view+' at '+width+' '+theme,async({page})=>{
   await page.setViewportSize({width,height:844})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.addInitScript(value=>localStorage.setItem('portfolio-theme-choice',value),theme)
@@ -328,7 +328,10 @@ test('every one of 25 skills opens meaningful linked evidence in '+view+' at '+w
     if(name==='HTML/CSS')await expect(card.getByRole('link',{name:'Rewind (HTML only)'})).toHaveAttribute('href','#project/rewind')
     if(name==='Vitest')await expect(card).toContainText(/testing framework.*unit tests/i)
     if(name==='Vercel')await expect(card).toContainText(/deploying web applications.*public Next.js study demo/i)
-    if(name==='C++')await expect(card).toContainText(/coursework/)
+    if(name==='C++'||name==='Vite'){
+      await expect(card.locator('a,ul')).toHaveCount(0)
+      await expect(card.locator('p')).toContainText(name==='C++'?/Computer Science II coursework/:/Builds and serves this interactive React portfolio/)
+    }
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
 })

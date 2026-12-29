@@ -105,5 +105,6 @@ test('all 25 selectable cards have audited use or accurate coursework/portfolio 
   assert.match(skillEvidence.Vitest.note,/testing framework.*unit tests/i)
   assert.equal(skillEvidence['C++'].context.href,'#education')
   assert.equal(skillEvidence.Vite.context.href,'https://github.com/Giovanni-67/PersonalSite')
+  assert.deepEqual(Object.entries(skillEvidence).filter(([,record])=>record.context?.showLink===false).map(([name])=>name),['C++','Vite'])
   assert.ok(!skillsForProject('rewind').includes('GitHub'))
 })
