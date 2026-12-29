@@ -291,6 +291,7 @@ const expectedEvidence={
   Maven:['minecraft'],Supabase:['newton'],Vercel:['newton'],Vitest:['newton'],Playwright:['newton','slo','rewind'],
   Groq:['newton'],Qwen:['newton'],Deepgram:['newton'],'Google OAuth':['newton'],'VLM integration':['newton'],
 }
+const familiarSkills=new Set(['Java','Python','HTML/CSS','JavaScript','SQL','TypeScript','C++','Git','GitHub'])
 for(const width of [1440,390,320])for(const view of ['List','Lanterns'])for(const theme of ['light','dark'])
 test('every one of 25 skills opens meaningful linked evidence in '+view+' at '+width+' '+theme,async({page})=>{
   await page.setViewportSize({width,height:844})
@@ -310,7 +311,12 @@ test('every one of 25 skills opens meaningful linked evidence in '+view+' at '+w
     const card=section.locator('#skill-evidence')
     await expect(card).toBeVisible()
     await expect(card.locator('strong')).toHaveText(name)
-    expect((await card.locator('p').innerText()).length).toBeGreaterThan(25)
+    const note=await card.locator('p').innerText()
+    expect(note.length).toBeGreaterThan(25)
+    if(familiarSkills.has(name)){
+      expect(note).not.toMatch(/\. [A-Z]/)
+      expect(note).toMatch(/^(Rebalanced|Built|Applied|Implemented|Used|Managed|Coordinated) /)
+    }else expect(note).toMatch(/\. [A-Z]/)
     await expect(card).not.toContainText(/No linked project recorded|^Used in$|not runtime|not implied|when credentials are configured|local-only/i)
     expect(await card.locator('a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))).toEqual(targets.map(target=>target.startsWith('#')||target.startsWith('https:')?target:'#project/'+target))
     const fit=await card.evaluate(el=>{

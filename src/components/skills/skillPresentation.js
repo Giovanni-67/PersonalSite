@@ -54,7 +54,7 @@ export function evidenceFor(item) {
   })
   const record=skillEvidence[item.name]
   const note=item.name==='HTML/CSS'
-    ? 'HTML structures a webpage; CSS styles its layout. Built responsive interfaces and HTML fixtures for browser replay.'
+    ? 'Built responsive interfaces and HTML fixtures for browser replay.'
     : record.note
   return {note,links,context:record?.context}
 }

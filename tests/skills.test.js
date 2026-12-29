@@ -77,16 +77,25 @@ test('every source-backed project filter and evidence link uses direct graph mem
 
 test('all 25 selectable cards have audited use or accurate coursework/portfolio context',()=>{
   const cards=groupedSkills.flatMap(group=>group.items)
+  const familiar=new Set(['Java','Python','HTML/CSS','JavaScript','SQL','TypeScript','C++','Git','GitHub'])
   assert.equal(cards.length,25)
   for(const item of cards){
     const {note,links,context}=evidenceFor(item)
     const wordCount=note.trim().split(/\s+/).length
-    assert.ok(wordCount>=12&&wordCount<=28,item.name)
-    assert.match(note,/\. [A-Z]/,item.name)
+    if(familiar.has(item.name)){
+      assert.ok(wordCount>=7&&wordCount<=18,item.name)
+      assert.doesNotMatch(note,/\. [A-Z]/,item.name)
+      assert.match(note,/^(Rebalanced|Built|Applied|Implemented|Used|Managed|Coordinated) /,item.name)
+    }else{
+      assert.ok(wordCount>=12&&wordCount<=28,item.name)
+      assert.match(note,/\. [A-Z]/,item.name)
+    }
     assert.doesNotMatch(note,/No linked project|^Used in$|not runtime|not implied|when credentials are configured|local-only/i)
     assert.ok(links.length||context,item.name)
     for(const member of item.members)assert.ok(skillEvidence[member],member)
   }
+  assert.match(skillEvidence.HTML.note,/^Built /)
+  assert.match(skillEvidence.CSS.note,/^Styled /)
   assert.deepEqual(cards.filter(item=>!evidenceFor(item).links.length).map(item=>item.name),['C++','Vite'])
   assert.deepEqual(skillsForProject('newton').filter(name=>['React','Node.js','Vitest','Vercel','Playwright'].includes(name)),['React','Node.js','Vercel','Vitest','Playwright'])
   assert.match(skillEvidence['Gemini (proposed)'].note,/planned AI-assisted analysis/i)
