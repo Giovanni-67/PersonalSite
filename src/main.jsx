@@ -34,3 +34,4 @@ import './styles/phone.css'
 import './styles/review.css'
 
 import './styles/matte-controls.css'
+import './styles/scroll-continuity.css'

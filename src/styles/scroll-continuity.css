@@ -1,0 +1,56 @@
+/* About and Work are adjacent panels of the same painted scroll.
+   Their washes overlap at the seam rather than both vanishing into bare paper.
+   This only changes decorative layers; the content and scroll geometry stay put. */
+#about .painting.ink {
+  background-size: cover;
+  background-position: right center;
+  mask-image:
+    linear-gradient(to right, transparent 5%, #000 49%),
+    linear-gradient(to bottom, #0005, #000 12%, #000 76%, #000b 91%, transparent);
+  mask-size: 100% 100%;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
+#about .about-layout { z-index: 1; }
+/* Let the decorative wash cross the seam; still clip carousel overflow sideways. */
+#work { overflow-x: clip; overflow-y: visible; }
+:root[data-theme] #work::before {
+  --scroll-overlap: clamp(65px, 8vw, 120px);
+  inset: calc(-1 * var(--scroll-overlap)) 0 8%;
+  background-color: transparent;
+  background-blend-mode: normal;
+  background-size: cover;
+  background-position: center;
+  /* Keep the workshop's paper near bone while preserving its local pigment. */
+  filter: grayscale(.86) brightness(1.14);
+  opacity: .55;
+  mask: linear-gradient(to bottom, transparent, #0003 5%, #0009 13%, #000 22%, #000 82%, transparent);
+}
+:root[data-theme='dark'] #work::before {
+  filter: grayscale(.6) brightness(1.12) invert(1) hue-rotate(180deg);
+  opacity: .46;
+}
+@media (max-width: 900px) {
+  #about .painting.ink {
+    mask-image:
+      linear-gradient(to right, transparent 35%, #000 78%),
+      linear-gradient(to bottom, #0005, #000 12%, #000 76%, #000b 91%, transparent);
+  }
+  :root[data-theme] #work::before {
+    background-size: auto 100%;
+    background-position: left center;
+    opacity: .3;
+  }
+  :root[data-theme='dark'] #work::before { opacity: .32; }
+}
+@media (max-width: 720px) {
+  #about .painting.ink {
+    background-position: 80% center;
+    mask: linear-gradient(to bottom, transparent, #0002 20%, #0002 76%, #0005 91%, #0003 97%, transparent);
+  }
+  :root[data-theme] #work::before {
+    --scroll-overlap: 72px;
+    mask: linear-gradient(to bottom, transparent, #0005 5%, #000b 14%, #000 21%, #000 82%, transparent);
+  }
+}
