@@ -25,6 +25,7 @@ async function measure(page) {
       position: art.position,
       pointer: art.pointerEvents,
       height: art.height,
+      filter: art.filter,
       upper: {
         image: upper.backgroundImage, size: upper.backgroundSize,
         position: upper.backgroundPosition, top: upper.top,
@@ -43,6 +44,7 @@ function assertStable(base, current, phone) {
     expect(current.position).toBe('absolute')
     expect(current.pointer).toBe('none')
     expect(current.height).toBe('340px')
+    expect(current.filter).toBe(base.filter)
   } else {
     expect(current.image).not.toContain('bamboo-manuscript.webp')
   }
@@ -70,6 +72,13 @@ for (const viewport of [{ width: 320, height: 670 }, { width: 390, height: 844 }
           expect(baseline.image).toContain('bamboo-manuscript.webp')
           expect(baseline.inSection).toBeGreaterThan(0)
           expect(baseline.fromHeading).toBeGreaterThan(0)
+          if (theme === 'dark') {
+            expect(baseline.filter).toContain('bamboo-paper-cutout')
+            expect(baseline.filter).not.toContain('invert(')
+            expect(baseline.filter).not.toContain('hue-rotate(')
+          } else {
+            expect(baseline.filter).toBe('saturate(0.88)')
+          }
         }
         assertStable(baseline, baseline, phone)
 

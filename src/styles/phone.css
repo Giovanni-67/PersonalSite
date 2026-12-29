@@ -107,8 +107,8 @@
   #education:not([data-art-ready]) .academic__courses::before { background-image:none !important; }
   :root[data-theme] #education.academic .academic__courses::before { filter:saturate(.88); }
   :root[data-theme=dark] #education.academic .academic__courses::before {
-    filter:url(#bamboo-paper-cutout) invert(1) hue-rotate(180deg) saturate(.95) brightness(1.25);
-    opacity: .52;
+    filter:url(#bamboo-paper-cutout) saturate(.78);
+    opacity: .64;
   }
   :root[data-theme] :is(#work, #education, #skills)::before { filter: none; }
   :root[data-theme=dark] :is(#work, #education, #skills)::before {
