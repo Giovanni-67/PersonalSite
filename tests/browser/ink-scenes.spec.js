@@ -244,3 +244,39 @@ test('the craft inscription belongs to Education and remains decorative',async({
     expect(bounds.x+bounds.width).toBeLessThanOrEqual(width+1)
   }
 })
+
+for(const width of [390,320])for(const theme of ['light','dark'])test('the mobile lake fades into the true end of the page at '+width+' '+theme,async({page})=>{
+  await page.setViewportSize({width,height:width===390?844:670})
+  await page.addInitScript(value=>localStorage.setItem('portfolio-theme-choice',value),theme)
+  await page.goto('/#contact')
+  const lake=page.locator('canvas.lake')
+  await expect.poll(()=>lake.evaluate(el=>{
+    const data=el.getContext('2d').getImageData(el.width/2,el.height/2,1,1).data
+    return data[3]
+  })).toBeGreaterThan(0)
+  await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}))
+  await expect.poll(()=>page.evaluate(()=>Math.abs(document.documentElement.scrollHeight-innerHeight-scrollY))).toBeLessThan(1)
+  const edge=await lake.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight))
+  expect(edge).toBeLessThan(1)
+  await page.waitForTimeout(500)
+  // Sample the screenshot actually painted/composited by the browser, not the
+  // lake's pre-mask canvas pixels. The final row approaches theme paper;
+  // the preceding rows retain increasingly visible water instead of a stripe.
+  const png=(await page.screenshot()).toString('base64')
+  const paper=theme==='light'?[246,246,242]:[28,29,33]
+  const tones=await page.evaluate(async({png,paper})=>{
+    const img=new Image();img.src='data:image/png;base64,'+png;await img.decode()
+    const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0)
+    return [2,14,35,58,78].map(offset=>{
+      const data=ctx.getImageData(0,img.height-offset,img.width,1).data
+      let total=0
+      for(let x=0;x<data.length;x+=4)
+        for(let c=0;c<3;c++)total+=Math.abs(data[x+c]-paper[c])
+      return total/(img.width*3)
+    })
+  },{png,paper})
+  expect(tones[0]).toBeLessThan(5)
+  expect(tones[2]).toBeGreaterThan(tones[1]+2)
+  expect(tones[3]).toBeGreaterThan(tones[0]+8)
+})

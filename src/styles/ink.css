@@ -797,6 +797,12 @@
     left: -32%;
     height: 76%;
     top: auto;
+    /* Leave a feathered shoreline at the true document edge, so the
+       painting meets the page/browser safe-area paper without a hard cut. */
+    --lake-edge-feather: max(52px, calc(env(safe-area-inset-bottom, 0px) + 42px));
+    mask: var(--mist) top/100% 165% no-repeat,
+      linear-gradient(to bottom, black 0, black calc(100% - var(--lake-edge-feather)), transparent 100%) center/100% 100% no-repeat;
+    mask-composite: intersect;
   }
   #contact .contact-options {
     flex-direction: row;
