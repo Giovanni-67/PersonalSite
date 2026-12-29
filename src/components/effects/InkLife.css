@@ -78,38 +78,6 @@
   .ink-lake .ink-flight { top: 64%; left: 19%; }
 }
 
-/* An actual crop of the painted hull and its reflection travels as one
-   compositor layer. The quiet sword-drop ripple stays on the water later,
-   preserving the original 刻舟求剑 story without mismatched clip art. */
-.lake-motion:not([data-ready]) { visibility: hidden; }
-.lake-story-lane {
-  position:absolute; left:var(--boat-x); top:var(--boat-y);
-  width:var(--boat-w); height:var(--boat-h);
-  pointer-events:none;
-}
-.lake-painted-crossing { position:absolute; inset:0; animation:painted-crossing 46s ease-in-out infinite; }
-.lake-painted-skiff { display:block; width:100%; height:100%; animation:painted-rock 3.5s ease-in-out infinite alternate; }
-.lake-ink-boatman { position:absolute; left:62%; top:28%; width:8%; height:23%; opacity:.82; filter:blur(.22px); }
-.lake-boatman-gesture { transform-origin:50% 85%; animation:painted-look 46s ease-in-out infinite; }
-.lake-boatman-arm { transform-origin:55% 40%; animation:painted-reach 46s ease-in-out infinite; }
-.lake-hull-notch { position:absolute; left:73%; top:49%; width:2%; height:1.5%; background:#5c5b49; opacity:0; animation:painted-notch 46s linear infinite; }
-.lake-falling-sword { position:absolute; left:94%; top:35%; width:1.4%; height:9%; background:#5b6662; opacity:0; transform:rotate(23deg); animation:painted-drop 46s linear infinite; }
-.lake-story-splash { position:absolute; left:84%; top:53%; width:22%; height:10%; border:1px solid #84938d; border-radius:50%; opacity:0; animation:painted-splash 46s ease-out infinite; }
-.lake-motion:not([data-playing]) * { animation-play-state:paused; }
-@keyframes painted-crossing {
-  0%,100% { transform:translateX(0); }
-  14% { transform:translateX(15%); }
-  50% { transform:translateX(67%); }
-}
-@keyframes painted-rock { from { transform:rotate(-.45deg); } to { transform:rotate(.45deg); } }
-@keyframes painted-drop { 0%,10%,15%,100% { opacity:0; transform:translateY(0) rotate(23deg); } 11% { opacity:.72; } 13% { opacity:.67; transform:translateY(160%) rotate(62deg); } }
-@keyframes painted-splash { 0%,12%,23%,100% { opacity:0; transform:scale(.18); } 14% { opacity:.8; } 22% { opacity:0; transform:scale(1.3); } }
-@keyframes painted-notch { 0%,18%,88%,100% { opacity:0; } 19%,85% { opacity:.87; } }
-@keyframes painted-look { 0%,9%,32%,100% { transform:rotate(0); } 12%,20% { transform:rotate(16deg); } 26% { transform:rotate(9deg); } }
-@keyframes painted-reach { 0%,10%,31%,100% { transform:rotate(0); } 15%,20% { transform:rotate(18deg); } }
-@media(prefers-reduced-motion:reduce) {
-  .lake-motion * { animation:none; }
-}
 .ink-pass, .ink-grove {
   z-index: -1;
 }
@@ -449,4 +417,10 @@
 @media (prefers-reduced-motion: reduce) {
   .ink-life { display: none; }
   .ink-life * { animation: none; }
+  /* Retain the familiar boat as a stationary illustration, with no
+     flying birds, sword drop, twinkle, or other motion in this mode. */
+  .ink-life.ink-lake { display: block; }
+  .ink-lake > :not(.boat-tale) { display: none; }
+  .ink-lake .skiff { transform: translate(125px, 36px); opacity: 1; }
+  .ink-lake :is(.sword-ring,.boat-notch,.lost-sword) { opacity: 0; }
 }
