@@ -7,7 +7,7 @@ export function mobileCourt(original, root, motion, entered, fallback) {
   let visible = true, pointer = null
   function view() {
     return {
-      width:canvas.clientWidth, height:canvas.clientHeight, ratio:Math.min(devicePixelRatio,1),
+      width:canvas.clientWidth, height:canvas.clientHeight, ratio:Math.min(devicePixelRatio,canvas.clientWidth <= 680 ? 1 : 1.5),
       matches:motion.matches, theme:document.documentElement.dataset.theme,
       hidden:document.hidden || !visible || !['intro','resting'].includes(root.dataset.state),
     }
@@ -39,6 +39,7 @@ export function mobileCourt(original, root, motion, entered, fallback) {
     } else if (data.entered) {
       entered()
     } else if (['intro','resting'].includes(root.dataset.state)) {
+      if (data.camera) root.dataset.camera = data.camera
       root.style.setProperty('--arrival',data.arrival)
       root.style.setProperty('--name-x',data.x+'px')
       root.style.setProperty('--name-y',data.y+'px')

@@ -359,7 +359,7 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null, ass
     // The spectator stays grounded through the thrust. Character motion and
     // shaft extension provide the impact rather than translating/aiming the camera.
     if (remote) {
-      postMessage({ arrival:smooth(3.8,6.5,seconds), x:yaw*remote.width*.36, y:pitch*remote.height*.4 })
+      postMessage({ camera:host.dataset.camera, arrival:smooth(3.8,6.5,seconds), x:yaw*remote.width*.36, y:pitch*remote.height*.4 })
     } else {
       host.style.setProperty('--name-x',yaw*canvas.clientWidth*.36+'px')
       host.style.setProperty('--name-y',pitch*canvas.clientHeight*.4+'px')

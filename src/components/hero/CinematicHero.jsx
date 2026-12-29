@@ -262,7 +262,7 @@ export default function CinematicHero({ onComplete }) {
     }
     setState('intro')
     const canvas = surface.current.querySelector('.terrain-view')
-    if (matchMedia('(max-width: 680px)').matches && canvas.transferControlToOffscreen && window.Worker) {
+    if (canvas.transferControlToOffscreen && window.Worker) {
       try { stopCourt = mobileCourt(canvas,root,motion,entered,fallback) }
       catch { fallback() }
     } else fallback()

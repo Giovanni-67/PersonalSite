@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test'
 
 test('skipping the courtyard during shader preparation cancels rendering without an uncaught error', async ({ page }) => {
   await page.addInitScript(() => {
+    // Exercise the main-thread fallback where WebGL calls can be instrumented.
+    delete HTMLCanvasElement.prototype.transferControlToOffscreen
     // Force the real Three.js fallback polling path and hold its first check
     // until the visitor has left the courtyard. No renderer or shader is faked.
     const getExtension = WebGL2RenderingContext.prototype.getExtension

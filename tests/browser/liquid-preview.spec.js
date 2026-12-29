@@ -57,6 +57,8 @@ test('hero stops rendering WebGL when offscreen and stays retired on return', as
   const context = await browser.newContext()
   try {
     await context.addInitScript(() => {
+      // Exercise the main-thread fallback where WebGL calls can be instrumented.
+      delete HTMLCanvasElement.prototype.transferControlToOffscreen
       window.beamDraws = 0
       const prototype = WebGL2RenderingContext.prototype
       const draw = prototype.drawElements
