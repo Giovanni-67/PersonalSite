@@ -30,6 +30,8 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
           workPaper:section.backgroundImage,
           mask:workshop.maskImage,
           filter:workshop.filter,
+          workshopOpacity:workshop.opacity,
+          paperMatrix:document.querySelector('#workshop-paper-'+document.documentElement.dataset.theme+' feColorMatrix')?.getAttribute('values'),
           pointer:workshop.pointerEvents,
           horizontal:section.overflowX,
           vertical:section.overflowY,
@@ -51,7 +53,10 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
       expect(scene.aboutPaper).toContain('radial-gradient')
       expect(scene.workPaper).toContain('radial-gradient')
       expect(scene.mask).toContain('linear-gradient')
-      expect(scene.filter).toContain('grayscale')
+      expect(scene.filter).toContain('workshop-paper-'+theme)
+      expect(scene.paperMatrix).toBeTruthy()
+      expect(scene.filter).toContain('grayscale(0.05)')
+      expect(scene.workshopOpacity).toBe(theme==='dark' ? (viewport.width>900 ? '0.46':'0.32') : (viewport.width>900 ? '0.55':'0.3'))
       expect(scene.pointer).toBe('none')
       expect(scene.horizontal).toBe('clip')
       expect(scene.vertical).toBe('visible')

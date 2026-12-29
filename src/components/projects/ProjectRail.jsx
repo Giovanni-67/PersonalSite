@@ -84,6 +84,22 @@ export default function ProjectRail({ projects }) {
     setSelected(null)
   }
   return <>
+    {/* Correct the workshop's original yellow paper independently of its local pigments.
+       The dark map reverses luminance while preserving the sign of source chroma. */}
+    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+      <filter id="workshop-paper-light" colorInterpolationFilters="sRGB">
+        <feColorMatrix values=".8384 0 0 0 0
+                               0 1 0 0 0
+                               0 0 1.3061 0 0
+                               0 0 0 1 0" />
+      </filter>
+      <filter id="workshop-paper-dark" colorInterpolationFilters="sRGB">
+        <feColorMatrix values=".7252 -1.8023 -.2376 0 1.05
+                               -.4486 -.4023 -.2376 0 1.05
+                               -.4486 -1.8023 1.5909 0 1.05
+                               0 0 0 1 0" />
+      </filter>
+    </svg>
     <ProjectCylinder {...{projects, controller, active, setActive}} onOpen={enter} />
     {selected && <dialog ref={dialogRef} className="project-dialog" aria-labelledby="detail-title" onKeyDown={event => {
         // Browsers can force-close the dialog on a second native cancel.

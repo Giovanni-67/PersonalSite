@@ -33,14 +33,16 @@
   /* Crop the continuous horizontal ceiling beam entirely out of the join. */
   background-size: auto 116%;
   background-position: center bottom;
-  /* Keep the workshop's paper near bone while preserving its local pigment. */
-  filter: grayscale(.86) brightness(1.14);
+  /* Balance the source painting's paper independently in RGB. Unlike a blanket
+     grayscale, this removes its amber paper cast while preserving deeper wood,
+     cinnabar ties and celadon glaze. Geometry and luminance opacity are unchanged. */
+  filter: url(#workshop-paper-light) grayscale(.05) saturate(2.1) brightness(1.14);
   opacity: .55;
   mask: linear-gradient(to bottom, transparent, #0008 12px, #000 28px, #000 82%, transparent) center/100% 100% no-repeat, var(--workshop-fiber-edge) center/100% 100% no-repeat;
   mask-composite: intersect;
 }
 :root[data-theme='dark'] #work::before {
-  filter: grayscale(.6) brightness(1.12) invert(1) hue-rotate(180deg);
+  filter: url(#workshop-paper-dark) grayscale(.05) saturate(1.25);
   opacity: .46;
 }
 @media (max-width: 900px) {
