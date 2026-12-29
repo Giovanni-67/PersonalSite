@@ -83,6 +83,7 @@ test('the three monks shift in place and the skiff leaves the splash behind', as
 
 test('a dragged lantern swings independently of its label without selecting it', async ({ page }) => {
   await page.goto('/#skills')
+  await page.locator('#skills').getByRole('button',{name:'Lanterns',exact:true}).click()
   const button = page.locator('.skill-lantern[aria-label="Python"]')
   await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.evaluate(() => document.fonts.ready)

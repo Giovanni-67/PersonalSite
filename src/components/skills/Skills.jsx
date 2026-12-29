@@ -4,7 +4,7 @@ import BrushScript from '../effects/BrushScript'
 import PortfolioSelect from '../navigation/PortfolioSelect'
 import Lantern from './Lanterns'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { listedSourceSkills, visibleSkillGroups, evidenceFor, interests, projectOptions } from './skillPresentation'
+import { listedSourceSkills, visibleSkillGroups, evidenceFor, projectOptions } from './skillPresentation'
 import marks from './skillMarks.json'
 import './Skills.css'
 
@@ -86,7 +86,7 @@ export default function Skills() {
     activeButtons.current.get(selected)?.focus({preventScroll:true})
     setSelected(null)
   }
-  const [list,setList]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [list,setList]=useState(true)
   const [columns,setColumns]=useState(()=>columnsFor(Math.min(innerWidth*.88,1640)))
   const groups=useMemo(()=>visibleSkillGroups(project),[project])
   useLayoutEffect(()=>{
@@ -273,10 +273,6 @@ export default function Skills() {
             </div>
           })}
         </section>)}
-        {list&&project==='all'&&<section className="skill-group skill-interests" aria-labelledby="skill-interests-heading">
-          <h3 id="skill-interests-heading" className="skill-group-heading">{interests.label}</h3>
-          <ul>{interests.items.map(item=><li key={item}>{item}</li>)}</ul>
-        </section>}
       </div>
     </div>
   </section>

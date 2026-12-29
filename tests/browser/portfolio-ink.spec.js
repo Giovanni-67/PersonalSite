@@ -28,6 +28,7 @@ test('the project and skill selectors keep opaque matte surfaces in both themes'
 test('Exam Registration filter retains real painted marks in their source groups',async({page})=>{
   await page.goto('/#skills')
   const section=page.locator('#skills')
+  await section.getByRole('button',{name:'Lanterns',exact:true}).click()
   await expect(section.getByRole('button',{name:'Python'}).locator('canvas')).toHaveAttribute('data-painted','true')
   await section.getByRole('combobox',{name:'Skills by project'}).click()
   await page.getByRole('option',{name:'Exam Registration System'}).click()

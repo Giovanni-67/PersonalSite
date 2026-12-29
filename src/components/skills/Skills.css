@@ -78,7 +78,7 @@
   min-height:68px; color:var(--ink); cursor:pointer; font:inherit;
 }
 .skill-list-item[aria-pressed=true] { border-color:var(--seal); background:var(--bone-deep); }
-.skill-list-item img { width:32px; height:32px; object-fit:contain; background:#fff6df; padding:4px; border-radius:50%; }
+.skill-list-item img { width:32px; height:32px; object-fit:contain; background:#f6f6f2; padding:4px; border-radius:50%; }
 #skills .skill-proof.skill-evidence {
   /* Real paper beneath its lane. The enclosing grid folds without clipping
      neighboring controls, and never leaves an empty reserved gap. */
@@ -138,7 +138,6 @@
   #skills.skill-grouped { --skill-paint-height:max(100svh,2100px); }
   :root[data-theme] #skills.skill-grouped::before {opacity:.18; background-size:calc(100% + 94px) var(--skill-paint-height); background-position:center var(--skill-art-offset,0px);}
 }
-.skill-interests ul { display:flex; gap:.5rem 1.4rem; flex-wrap:wrap; list-style:none; padding:0; margin:0; color:var(--skill-soft); }
 @media(max-width:1005px) {
   .skill-groups { --lantern-size:calc(.91 * min(clamp(86px,12vw,128px),calc(100cqi / var(--lane-limit) - 4px))); }
 }
