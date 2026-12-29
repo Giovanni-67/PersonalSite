@@ -96,6 +96,7 @@
     mask: linear-gradient(to bottom, transparent, black 85px, black calc(100% - 90px), transparent);
     opacity: .20;
   }
+  #education:not([data-art-ready])::after { background-image:none !important; }
   :root[data-theme] #education.academic::after { filter:url(#paper-balance) saturate(.8); }
   :root[data-theme=dark] #education.academic::after {
     filter:url(#paper-balance) saturate(.8) invert(1) hue-rotate(180deg);

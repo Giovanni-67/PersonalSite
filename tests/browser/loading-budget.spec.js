@@ -36,3 +36,17 @@ test('mobile 3G uses the portrait film and reveals About after escape', async ({
   await expect(page.locator('#about-heading')).toBeInViewport()
   await expect(page.locator('#about-heading').locator('..')).toHaveCSS('opacity', '1')
 })
+
+test('phone opening defers both Education crops and the lower Skills blossom',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  const requests=[]
+  page.on('request',request=>requests.push(request.url()))
+  await page.goto('/')
+  await expect(page.locator('#top')).toHaveAttribute('data-state','intro')
+  await expect(page.locator('#education')).not.toHaveAttribute('data-art-ready','')
+  expect(await page.locator('#education').evaluate(el=>getComputedStyle(el,'::after').backgroundImage)).toBe('none')
+  expect(requests.some(url=>/scholar-treasures|skills-lower-blossom/.test(url))).toBe(false)
+  await page.goto('/#education')
+  await expect.poll(()=>requests.some(url=>url.includes('scholar-treasures.webp'))).toBe(true)
+  await expect.poll(()=>page.locator('#education').evaluate(el=>getComputedStyle(el,'::after').backgroundImage)).toContain('scholar-treasures.webp')
+})
