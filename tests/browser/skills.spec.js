@@ -239,13 +239,14 @@ for(const width of [1440,390,320])test('the lower blossom stays proportionate an
   const section=page.locator('#skills')
   const read=()=>section.evaluate(el=>{
     const p=getComputedStyle(el,'::after')
-    return {image:p.backgroundImage,size:p.backgroundSize,position:p.backgroundPosition,anim:p.animationName,overflow:document.documentElement.scrollWidth-innerWidth}
+    return {image:p.backgroundImage,size:p.backgroundSize,position:p.backgroundPosition,anim:p.animationName,lowerHeight:parseFloat(p.height),sectionHeight:el.getBoundingClientRect().height,overflow:document.documentElement.scrollWidth-innerWidth}
   })
   await expect.poll(async()=>(await read()).image).toContain('skills-lower-blossom.webp')
   const initial=await read()
   expect(initial.size).toBe('auto 100%')
   expect(initial.position).toBe('0% 100%')
   expect(initial.anim).toBe('none')
+  expect(initial.lowerHeight/initial.sectionHeight).toBeLessThanOrEqual(.521)
   expect(initial.overflow).toBe(0)
   await section.getByRole('button',{name:'Lanterns',exact:true}).click()
   await expect(section.locator('.skill-lantern')).toHaveCount(27)
