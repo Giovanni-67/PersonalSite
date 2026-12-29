@@ -22,9 +22,12 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
           mountainSize:mountain.backgroundSize,
           workshop:workshop.backgroundImage,
           workshopSize:workshop.backgroundSize,
+          workshopPosition:workshop.backgroundPosition,
           workshopTop:Number.parseFloat(workshop.top),
           mountainEdge:a.querySelector('.painting.ink').getBoundingClientRect().bottom-a.getBoundingClientRect().bottom,
           mountainMask:mountain.maskImage,
+          aboutPaper:getComputedStyle(a.querySelector(".about-aperture")).backgroundImage,
+          workPaper:section.backgroundImage,
           mask:workshop.maskImage,
           filter:workshop.filter,
           pointer:workshop.pointerEvents,
@@ -37,11 +40,16 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
       expect(scene.mountain).toContain('ink-'+theme+'.webp')
       expect(scene.mountainSize).toBe('cover')
       expect(scene.workshop).toContain('workshop.webp')
-      expect(['cover','auto 100%']).toContain(scene.workshopSize)
+      expect(scene.workshopSize).toBe('auto 116%')
+      expect(scene.workshopPosition.endsWith('100%')).toBe(true)
       expect(scene.workshopTop).toBe(0)
       expect(scene.mountainEdge).toBeLessThanOrEqual(1)
       expect(scene.mountainMask).toContain('linear-gradient')
       expect(scene.mountainMask).toContain('rgba(0, 0, 0, 0)')
+      expect(scene.mountainMask).toContain('data:image/svg+xml')
+      expect(scene.mask).toContain('data:image/svg+xml')
+      expect(scene.aboutPaper).toContain('radial-gradient')
+      expect(scene.workPaper).toContain('radial-gradient')
       expect(scene.mask).toContain('linear-gradient')
       expect(scene.filter).toContain('grayscale')
       expect(scene.pointer).toBe('none')
