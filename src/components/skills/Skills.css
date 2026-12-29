@@ -123,7 +123,9 @@
 :root[data-theme] #skills.skill-grouped::before {
   opacity:.52; background-size:max(100%,calc(var(--skill-paint-height) * 2)) var(--skill-paint-height);
   background-position:center var(--skill-art-offset,0px);
-  filter:url(#paper-balance);
+  /* Normalize the original parchment first, then recover its peach blossoms
+     and olive leaves. The lower pink painting keeps its own quieter palette. */
+  filter:url(#skills-upper-pigment);
   mask-image:linear-gradient(90deg,#000,#000 5%,transparent 35%,transparent 65%,#000 95%,#000),linear-gradient(to bottom,transparent,#000 95px,#000 calc(100% - 95px),transparent);
   mask-size:100% var(--skill-paint-height);
   mask-position:center var(--skill-art-offset,0px);
@@ -131,7 +133,7 @@
   mask-composite:intersect;
 }
 :root[data-theme=dark] #skills.skill-grouped::before {
-  opacity:.46; filter:url(#paper-balance) invert(1) hue-rotate(180deg);
+  opacity:.46; filter:url(#skills-upper-pigment) invert(1) hue-rotate(180deg);
 }
 /* The lower blossom is a second, independently composed margin painting.
    It keeps its native 2:1 proportion and never scales to the full inventory
@@ -158,7 +160,7 @@
 }
 @media(max-width:720px) {
   :root[data-theme] #skills.skill-grouped::before {
-    opacity:.32; background-position:right var(--skill-art-offset,0px);
+    opacity:.39; background-position:right var(--skill-art-offset,0px);
     mask-image:linear-gradient(90deg,transparent 38%,#000 95%),linear-gradient(to bottom,transparent,#000 85px,#000 calc(100% - 95px),transparent);
   }
   :root[data-theme=dark] #skills.skill-grouped::before {opacity:.36;}

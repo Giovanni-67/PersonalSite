@@ -75,6 +75,32 @@ export default function App() {
           <feFuncB type="linear" slope="1.34" />
         </feComponentTransfer>
       </filter>
+      <filter id="skills-upper-pigment" colorInterpolationFilters="sRGB">
+        {/* Desaturate the neutral support, then enrich only distinctly red or
+            green pigment using continuous chroma masks. Warm wood/paper does
+            not reach the blossom threshold. */}
+        <feComponentTransfer result="balanced">
+          <feFuncR type="linear" slope="1.06" />
+          <feFuncG type="linear" slope="1.20" />
+          <feFuncB type="linear" slope="1.56" />
+        </feComponentTransfer>
+        <feColorMatrix in="balanced" type="saturate" values=".42" result="neutral" />
+        <feColorMatrix in="balanced" values="0 0 0 0 0
+                                               0 0 0 0 0
+                                               0 0 0 0 0
+                                               6 -6 0 0 -.64" result="coral-mask" />
+        <feColorMatrix in="balanced" values="0 0 0 0 0
+                                               0 0 0 0 0
+                                               0 0 0 0 0
+                                               -7 9 -2 0 -.06" result="sage-mask" />
+        <feComposite in="coral-mask" in2="sage-mask" operator="arithmetic" k2="1" k3="1" result="pigment-mask" />
+        <feColorMatrix in="balanced" type="saturate" values="1.85" result="pigment" />
+        <feComposite in="pigment" in2="pigment-mask" operator="in" result="selected-pigment" />
+        <feMerge>
+          <feMergeNode in="neutral" />
+          <feMergeNode in="selected-pigment" />
+        </feMerge>
+      </filter>
       <filter id="river-pigment" colorInterpolationFilters="sRGB">
         <feColorMatrix values="1.38 -.55 0 0 .015
                                -.08 1.08 0 0 .015
