@@ -232,3 +232,30 @@ test('fresh Skills uses the list without interests or yellow badges and switches
   await expect(section.locator('.skill-list-item')).toHaveCount(27)
   await expect(section.getByRole('heading',{name:'Areas Of Interest'})).toHaveCount(0)
 })
+
+for(const width of [1440,390,320])test('the lower blossom stays proportionate and belongs to the full skills inventory at '+width,async({page})=>{
+  await page.setViewportSize({width,height:844})
+  await page.goto('/#skills')
+  const section=page.locator('#skills')
+  const read=()=>section.evaluate(el=>{
+    const p=getComputedStyle(el,'::after')
+    return {image:p.backgroundImage,size:p.backgroundSize,position:p.backgroundPosition,anim:p.animationName,overflow:document.documentElement.scrollWidth-innerWidth}
+  })
+  await expect.poll(async()=>(await read()).image).toContain('skills-lower-blossom.webp')
+  const initial=await read()
+  expect(initial.size).toBe('auto 100%')
+  expect(initial.position).toBe('0% 100%')
+  expect(initial.anim).toBe('none')
+  expect(initial.overflow).toBe(0)
+  await section.getByRole('button',{name:'Lanterns',exact:true}).click()
+  await expect(section.locator('.skill-lantern')).toHaveCount(27)
+  expect((await read()).size).toBe(initial.size)
+  const filter=section.getByRole('combobox',{name:'Skills by project'})
+  if(width<=720)await filter.selectOption({index:1})
+  else{
+    await filter.click()
+    await page.getByRole('option',{name:'Newton — AI Study Companion'}).click()
+  }
+  await expect.poll(async()=>(await read()).image).toBe('none')
+  expect(await section.locator('.skill-lantern').count()).toBeGreaterThan(0)
+})
