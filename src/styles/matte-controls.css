@@ -125,7 +125,7 @@
   color: #fff7df; font: 600 1rem/1.3 var(--sans);
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em;
 }
-:root[data-theme=light] #root:has(.cinematic-video:not([data-state=intro])) .skip-link { color:#292319; }
+:root[data-theme=light] #root:has(.cinematic-video[data-scene-ready]) .skip-link { color:#292319; }
 :root[data-theme] .skip-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 :root[data-theme] :is(#skills .skill-group-heading,#education #coursework-title,
   #education .academic__record h3,#experience .career__detail h3,

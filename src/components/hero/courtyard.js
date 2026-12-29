@@ -314,7 +314,7 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null, ass
     const dt=captureSeconds===null?Math.min(.08,clockDelta):1/60;last=now;elapsed=playback.seconds
     const before=playback.state
     if(!(remote ? remote.hidden : document.hidden)&&captureSeconds===null)playback.advance(clockDelta)
-    if(introductionOnly&&compiled)introSeconds=motion.matches?7:Math.min(7,introSeconds+clockDelta)
+    if(introductionOnly&&compiled)introSeconds=motion.matches?7:Math.min(7,introSeconds+clockDelta*1.85)
     const seconds=captureSeconds??(introductionOnly?introSeconds:playback.seconds)
     const progress=introductionOnly?0:performanceProgress(seconds)
     if(before==='playing'&&playback.state==='complete')complete()

@@ -278,7 +278,7 @@ export default function CinematicHero({ onComplete }) {
     <div className="landscape courtyard" ref={surface}>
       <canvas className="terrain-view" aria-hidden="true" />
       <div className="site-loader courtyard-loading" aria-live="polite">
-        <div className="site-loader__mark">GP</div>
+        <div className="site-loader__mark">Giovanni Peila</div>
         <div className="site-loader__line"><span /></div>
         <p>Loading portfolio</p>
       </div>
