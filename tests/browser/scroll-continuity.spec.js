@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:670}]) {
   for (const theme of ['light','dark']) {
-    test('About and Work share an overlapping painted seam at '+viewport.width+' '+theme, async ({page}) => {
+    test('About and Work use separate feathered panels at '+viewport.width+' '+theme, async ({page}) => {
       await page.setViewportSize(viewport)
       await page.emulateMedia({colorScheme:theme})
       await page.goto('/#about')
@@ -22,7 +22,9 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
           mountainSize:mountain.backgroundSize,
           workshop:workshop.backgroundImage,
           workshopSize:workshop.backgroundSize,
-          overlap:Number.parseFloat(workshop.top),
+          workshopTop:Number.parseFloat(workshop.top),
+          mountainEdge:a.querySelector('.painting.ink').getBoundingClientRect().bottom-a.getBoundingClientRect().bottom,
+          mountainMask:mountain.maskImage,
           mask:workshop.maskImage,
           filter:workshop.filter,
           pointer:workshop.pointerEvents,
@@ -36,7 +38,10 @@ for (const viewport of [{width:1440,height:900},{width:390,height:844},{width:32
       expect(scene.mountainSize).toBe('cover')
       expect(scene.workshop).toContain('workshop.webp')
       expect(['cover','auto 100%']).toContain(scene.workshopSize)
-      expect(scene.overlap).toBeLessThanOrEqual(-65)
+      expect(scene.workshopTop).toBe(0)
+      expect(scene.mountainEdge).toBeLessThanOrEqual(1)
+      expect(scene.mountainMask).toContain('linear-gradient')
+      expect(scene.mountainMask).toContain('rgba(0, 0, 0, 0)')
       expect(scene.mask).toContain('linear-gradient')
       expect(scene.filter).toContain('grayscale')
       expect(scene.pointer).toBe('none')
