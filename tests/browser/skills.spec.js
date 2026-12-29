@@ -84,15 +84,61 @@ for(const width of [320,390,720])test('phone skill filters preserve group member
   const picker=page.locator('#skills select'), section=page.locator('#skills')
   await section.getByRole('button',{name:'Lanterns',exact:true}).click()
   await expect(picker.locator('option')).toHaveCount(7)
-  for(const index of [1,2,3,4,5,6,0]){
-    await picker.selectOption({index})
+  // The old immediate assertion could sample a translating label while the
+  // catch animation deliberately hides it. Check every actually visible
+  // label during motion, plus exactly the same strict fit after each catch.
+  const settled=()=>expect(section.locator('[data-catching],[data-flight],[data-phase=lift]')).toHaveCount(0)
+  const fit=async()=>{
     const lamps=section.locator('.skill-lantern')
     await expect(lamps.first()).toBeVisible()
+    const selectBox=await picker.boundingBox()
+    expect(selectBox.x).toBeGreaterThanOrEqual(0)
+    expect(selectBox.x+selectBox.width).toBeLessThanOrEqual(width+1)
+    if(width===320)expect(selectBox.width).toBeGreaterThan(width-50)
     expect(await lamps.evaluateAll(nodes=>nodes.every(button=>{
       const a=button.querySelector('.skill-lantern-label'),box=a.getBoundingClientRect()
       return box.left>=-1&&box.right<=innerWidth+1&&a.scrollWidth<=a.clientWidth+1
     }))).toBeTruthy()
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+  }
+  await settled()
+  await section.evaluate(el=>{
+    const monitor=window.__skillsFitMotion={frames:0,visible:0,failures:[],frame:0}
+    const sample=()=>{
+      monitor.frames++
+      for(const a of el.querySelectorAll('.skill-lantern-label')){
+        const css=getComputedStyle(a)
+        if(css.visibility!=='visible'||Number(css.opacity)===0)continue
+        monitor.visible++
+        const box=a.getBoundingClientRect()
+        if((box.left < -1||box.right > innerWidth+1||a.scrollWidth>a.clientWidth+1)&&monitor.failures.length<20){
+          monitor.failures.push({name:a.textContent,left:box.left,right:box.right,scrollWidth:a.scrollWidth,clientWidth:a.clientWidth,filter:el.querySelector('.skill-groups').dataset.projectFilter,opacity:css.opacity})
+        }
+      }
+      monitor.frame=requestAnimationFrame(sample)
+    }
+    monitor.frame=requestAnimationFrame(sample)
+  })
+  try{
+    for(const index of [1,2,3,4,5,6,0]){
+      await picker.selectOption({index})
+      await settled()
+      await fit()
+    }
+    // Preserve the original rapid-selection stress as well; only settled
+    // labels get the all-label check, visible ones are sampled continuously.
+    for(const index of [1,2,3,4,5,6,0])await picker.selectOption({index})
+    await settled()
+    await fit()
+  }finally{
+    const motion=await section.evaluate(()=>{
+      const m=window.__skillsFitMotion
+      cancelAnimationFrame(m.frame);delete window.__skillsFitMotion
+      return {frames:m.frames,visible:m.visible,failures:m.failures}
+    })
+    expect(motion.frames).toBeGreaterThan(0)
+    expect(motion.visible).toBeGreaterThan(0)
+    expect(motion.failures).toEqual([])
   }
   await picker.selectOption({index:1})
   const qwen=section.getByRole('button',{name:'Qwen'})

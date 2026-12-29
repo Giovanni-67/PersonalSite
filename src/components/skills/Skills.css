@@ -170,7 +170,7 @@
   .skill-section__inner,.liquid-contact__inner { width:calc(100% - 2rem); }
   #skills .skill-section__header { gap:1rem; margin-bottom:2rem; padding-right:0; }
   .skill-views { flex:0 0 100%; gap:.5rem .9rem; }
-  .skill-views .phone-select { flex:1; min-width:110px; width:auto; }
+  .skill-views .phone-select { flex:1 1 110px; min-width:0; max-width:100%; width:auto; }
   .skill-group-heading { margin-bottom:.65rem; }
   .skill-groups { --lantern-size:calc(.91 * min(clamp(76px,24vw,105px),calc(100cqi / var(--lane-limit) - 4px))); }
   #skills .skill-group { margin-bottom:1.2rem; padding-bottom:.55rem; }
@@ -179,6 +179,10 @@
   .skill-lantern-label,.skill-list-item span { font-size:.9rem; line-height:1.26; }
   #skills .skill-proof.skill-evidence { margin-top:.6rem; }
   
+}
+@media(max-width:350px) {
+  /* Long native options must not push the filter beyond the phone edge. */
+  #skills .skill-views .phone-select { flex:0 0 100%; min-width:0; max-width:100%; width:100%; }
 }
 .skill-groups {position:relative;isolation:isolate}
 .skill-groups[data-phase=lift] .skill-lantern:not([data-hooked]) :is(.skill-lantern-thread,.skill-lantern-label) {visibility:hidden}
