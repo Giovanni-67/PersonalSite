@@ -392,8 +392,8 @@ for(const width of [1440,390,320])for(const theme of ['light','dark'])test('scho
   await page.goto('/#education')
   const education=page.locator('#education')
   await expect.poll(()=>education.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('scholar-treasures.webp')
-  const art=await education.evaluate(el=>['::before','::after'].map(pseudo=>{
-    const paint=getComputedStyle(el,pseudo)
+  const art=await education.evaluate(el=>[el,el.querySelector('.academic__courses')].map(target=>{
+    const paint=getComputedStyle(target,'::before')
     return {image:paint.backgroundImage,size:paint.backgroundSize,position:paint.backgroundPosition,animation:paint.animationName,pointer:paint.pointerEvents,filter:paint.filter}
   }))
   expect(art[0].animation).toBe('none')
