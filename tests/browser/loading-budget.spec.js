@@ -12,6 +12,28 @@ test('opening defers distant artwork and skipping avoids the encounter', async (
   expect(requests.some(url => url.includes('encounter-'))).toBe(false)
 })
 
+for(const [width,height,shape] of [[1440,900,'desktop'],[390,844,'portrait']])test('fast connection waits for explicit encounter intent at '+width,async({page})=>{
+  await page.setViewportSize({width,height})
+  await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g',saveData:false}}))
+  const requests=[]
+  page.on('request',request=>requests.push(request.url()))
+  await page.goto('/')
+  const hero=page.locator('#top')
+  await expect(hero).toHaveAttribute('data-state','resting',{timeout:30000})
+  // No source means neither metadata nor media byte ranges can begin
+  // during an idle visit, even if a browser ignores preload hints.
+  await page.waitForTimeout(1200)
+  await expect(hero.locator('video')).not.toHaveAttribute('src')
+  expect(requests.some(url=>/encounter-.*\.mp4/.test(url))).toBe(false)
+  expect(await page.evaluate(()=>performance.getEntriesByType('resource').some(entry=>/encounter-.*\.mp4/.test(entry.name)))).toBe(false)
+  await page.keyboard.press('PageDown')
+  await expect(hero.locator('video')).toHaveAttribute('src',new RegExp(shape+'\\.mp4'))
+  await expect.poll(()=>requests.some(url=>new RegExp('encounter-.*'+shape+'\\.mp4').test(url))).toBe(true)
+  await expect(hero).toHaveAttribute('data-state','playing',{timeout:20000})
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#about')).toBeInViewport({timeout:4000})
+})
+
 test('data saver waits for explicit playback at tablet width', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 800 })
   await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }))

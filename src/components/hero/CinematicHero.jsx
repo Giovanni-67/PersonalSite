@@ -218,13 +218,7 @@ export default function CinematicHero({ onComplete }) {
     window.addEventListener('scroll', () => {
       if (active() && scrollY > root.offsetTop + 12) finish(false)
     }, { ...options, passive: true })
-    // Metadata only, after the phone courtyard has rendered. Leave auto to the tap.
-    const scene = new MutationObserver(() => {
-      if (!root.dataset.sceneReady) return
-      scene.disconnect()
-      prepareFilm()
-    })
-    if (phone.matches) scene.observe(root, { attributes: true, attributeFilter: ['data-scene-ready'] })
+    // The recording is intentionally requested only by the user-initiated encounter.
     function prepareFilm() {
       if (motion.matches) {
         if (active()) finish()
@@ -235,8 +229,7 @@ export default function CinematicHero({ onComplete }) {
         }
         return
       }
-      const warm = state === 'resting' || (state === 'intro' && phone.matches && root.dataset.sceneReady)
-      if (active() || (warm && !limited && !document.hidden)) selectSource()
+      if (active()) selectSource()
     }
     motion.addEventListener('change', prepareFilm, options)
     portrait.addEventListener('change', prepareFilm, options)
@@ -246,7 +239,6 @@ export default function CinematicHero({ onComplete }) {
     const entered = () => {
       if (state !== 'intro') return
       setState('resting')
-      prepareFilm()
     }
     root.addEventListener('introduction-complete', entered, options)
     const fallback = () => {
@@ -269,7 +261,6 @@ export default function CinematicHero({ onComplete }) {
     root.dataset.rendered = 'true'; root.dataset.progress = '0.00000'
     return () => {
       cancelReveal()
-      scene.disconnect()
       disposed = true; stopCourt?.(); document.documentElement.removeAttribute('data-cinematic-handoff'); clearTimeout(timeout); cancelAnimationFrame(frame); events.abort(); theme.disconnect(); cancelAnimationFrame(nameFrame); stopName?.()
       film.pause(); film.removeAttribute('src'); film.load()
     }
@@ -282,7 +273,7 @@ export default function CinematicHero({ onComplete }) {
         <div className="site-loader__line"><span /></div>
         <p>Loading portfolio</p>
       </div>
-      <video ref={video} muted playsInline preload="metadata" aria-hidden="true" />
+      <video ref={video} muted playsInline preload="none" aria-hidden="true" />
       <h1 id="landscape-name"><span className="sr-only">Giovanni Peila</span><canvas ref={name} aria-hidden="true" /></h1>
     </div>
   </section>

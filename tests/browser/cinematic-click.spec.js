@@ -58,12 +58,12 @@ test('an intro wheel burst cannot carry into rest, even while a key repeats', as
   await expect(hero).toHaveAttribute('data-state', 'playing')
 })
 
-test('unavailable encounter preload goes straight to the About handoff', async ({ page }) => {
+test('unavailable requested encounter goes straight to the About handoff', async ({ page }) => {
   await page.route('**/encounter-*.mp4*', route => route.abort())
   await page.goto('./')
   const hero = page.locator('#top')
   await expect(hero).toHaveAttribute('data-state', 'resting', { timeout: 30000 })
-  await page.waitForFunction(() => Boolean(document.querySelector('#top video').error))
+  await expect(hero.locator('video')).not.toHaveAttribute('src')
   await page.keyboard.press('PageDown')
   await expect(page.locator('#about')).toBeInViewport({ timeout: 3000 })
   await expect(hero).toHaveAttribute('data-state', 'complete')
