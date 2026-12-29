@@ -2,7 +2,7 @@ import { navigate } from './controls'
 import { test, expect } from '@playwright/test'
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650 }, { width: 375, height: 812 }]) {
-  test(`sections fill the viewport without clipping at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+  test(`sections fit their content without clipping at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -14,7 +14,14 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650
       await expect(page).toHaveURL(new RegExp(`#${id}$`))
       await expect.poll(() => section.evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
       const sectionBox = await section.boundingBox()
-      if (['experience','education'].includes(id)) expect(sectionBox.height).toBeGreaterThanOrEqual(viewport.height - 1)
+      if (['experience','education'].includes(id)) {
+        const gap = await section.evaluate(el => {
+          const next = el.nextElementSibling.querySelector('h2')
+          const last = el.querySelector('.career__detail, .academic__columns')
+          return next.getBoundingClientRect().top - last.getBoundingClientRect().bottom
+        })
+        expect(Math.abs(gap - Math.min(144, Math.max(96, viewport.width / 10)))).toBeLessThan(1)
+      }
       const heading = section.getByRole('heading', {level: 2})
       await expect(heading).toHaveCSS('transform', 'none')
       const navbar = await page.locator('.nav-shell').boundingBox()
