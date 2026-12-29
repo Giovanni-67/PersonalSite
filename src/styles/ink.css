@@ -688,7 +688,7 @@
   outline-offset: 3px;
 }
 #contact {
-  min-height: max(740px, 100svh);
+  min-height: clamp(28rem, 65svh, 44rem);
   display: flex;
   align-items: flex-start;
   padding: clamp(7rem, 10vw, 12rem) 0 0;
@@ -787,7 +787,7 @@
   }
   #contact {
     padding-top: 7rem;
-    min-height: max(700px, 96svh);
+    min-height: clamp(26rem, 60svh, 36rem);
   }
   #contact .lake {
     width: 164%;

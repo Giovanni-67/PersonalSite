@@ -46,7 +46,10 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 650
     const contact = page.locator('#contact')
     await navigate(page, 'Contact')
     await expect(contact).toBeInViewport()
-    expect((await contact.boundingBox()).height).toBeGreaterThanOrEqual(viewport.height * 0.96 - 1)
+    expect((await contact.boundingBox()).height).toBeLessThan(viewport.height * .8)
+    const links = contact.getByRole('link')
+    await expect(links).toHaveCount(3)
+    for (const link of await links.all()) await expect(link).toBeInViewport({ratio: .99})
     const contentBounds = await contact.locator('h2, a, button').evaluateAll(elements =>
       elements.map(el => el.getBoundingClientRect()).map(({left, right}) => ({ left, right })))
     expect(contentBounds.length).toBeGreaterThan(1)
