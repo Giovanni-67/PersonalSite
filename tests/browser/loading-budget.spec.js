@@ -5,7 +5,7 @@ test('opening defers distant artwork and skipping avoids the encounter', async (
   page.on('request', request => requests.push(request.url()))
   await page.goto('/')
   await expect(page.locator('#top')).toHaveAttribute('data-state', 'intro')
-  expect(requests.some(url => /academy|scholar-treasures|skills-lower-blossom|panorama-|scroll-scenes/.test(url))).toBe(false)
+  expect(requests.some(url => /academy|scholar-treasures|skills-lower-blossom|lake-ink-scroll|panorama-|scroll-scenes/.test(url))).toBe(false)
   await page.getByRole('link', { name: 'Skip to Work' }).press('Enter')
   await expect(page.locator('#work')).toBeFocused()
   await expect.poll(() => requests.some(url => url.includes('scroll-scenes.webp'))).toBe(true)

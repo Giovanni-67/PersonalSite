@@ -1,6 +1,6 @@
 import usePhone from '../../hooks/usePhone'
 import { useEffect, useRef } from 'react'
-import { ButterflyLovers, LotusRider, MagpieBridge, MarkedBoat, Monks, WaitingFarmer } from './InkStories'
+import { ButterflyLovers, LotusRider, Monks, WaitingFarmer } from './InkStories'
 import { Panda, Tiger } from './RiverAnimals'
 import './InkLife.css'
 
@@ -64,10 +64,9 @@ export default function InkLife({ scene, chapter }) {
     <div className={'ink-life ink-' + scene} ref={layer} aria-hidden="true">
       {!phone && scene === 'peaks' && <Monks />}
       {scene === 'pass' && <div className="workshop-light" />}
-      {scene === 'lake' && <><MagpieBridge /><MarkedBoat /></>}
       {scene === 'river' && Cameo && <Cameo />}
       {scene === 'grove' && <><Leaves /><ButterflyLovers /></>}
-      {['peaks', 'lake'].includes(scene) && <Flight />}
+      {scene === 'peaks' && <Flight />}
     </div>
   )
 }

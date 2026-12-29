@@ -39,7 +39,7 @@ test('About keeps the mountain print intact under the pointer in both themes', a
   }
 })
 
-test('the three monks shift in place and the skiff leaves the splash behind', async ({page}) => {
+test('the three monks shift in place without changing their initial pose', async ({page}) => {
   await page.goto('/#about')
   const seek = (scene, time) => scene.evaluate((el, ms) => {
     for (const animation of el.getAnimations({subtree:true})) {
@@ -68,21 +68,6 @@ test('the three monks shift in place and the skiff leaves the splash behind', as
   expect((await poses()).map((p, i) => p !== before[i])).toEqual([true,true,true])
   await seek(monks, 38650)
   expect(await poses()).toEqual(before)
-  const boat = page.locator('.boat-tale')
-  await boat.scrollIntoViewIfNeeded()
-  await seek(boat, 5750)
-  const skiff = boat.locator('.skiff')
-  const position = async () => (await skiff.boundingBox()).x
-  const splash = boat.locator('.sword-ring').first()
-  const center = async () => { const r = await splash.boundingBox(); return r.x + r.width / 2 }
-  const start = await position(), drop = await center()
-  await expect(splash).toHaveCSS('opacity', '0.95')
-  await seek(boat, 7600)
-  expect(await center()).toBeCloseTo(drop, 1)
-  await seek(boat, 17000)
-  expect(await position()).toBeGreaterThan(start + 60)
-  await expect(skiff.locator('.boat-notch')).toHaveCSS('opacity', '1')
-  await expect(skiff.locator('.lost-sword')).toHaveCSS('opacity', '0')
 })
 
 test('a dragged lantern swings independently of its label without selecting it', async ({ page }) => {
@@ -137,11 +122,59 @@ for (const theme of ['light', 'dark']) {
   })
 }
 
+for(const width of [1440,390,320])for(const theme of ['light','dark'])test('Contact uses a painted lake without mismatched overlays at '+width+' '+theme,async({page})=>{
+  await page.setViewportSize({width,height:width===320?670:844})
+  await page.addInitScript(value=>localStorage.setItem('portfolio-theme-choice',value),theme)
+  const requests=[]
+  page.on('request',request=>requests.push(request.url()))
+  await page.goto('/#contact')
+  const contact=page.locator('#contact'),lake=contact.locator('canvas.lake')
+  await expect.poll(()=>lake.evaluate(el=>el.getContext('2d').getImageData(el.width/2,el.height/2,1,1).data[3])).toBeGreaterThan(0)
+  expect(requests.some(url=>url.includes('lake-ink-scroll.webp'))).toBe(true)
+  expect(requests.some(url=>/lake-(light|dark)\.webp/.test(url))).toBe(false)
+  await expect(contact.locator('.ink-life,.boat-tale,.magpie-bridge,.ink-flight')).toHaveCount(0)
+  await expect(lake).toHaveAttribute('aria-hidden','true')
+  if(theme==='dark')await expect(lake).toHaveCSS('filter',/invert\(1\)/)
+  await expect(contact.locator('#contact-title')).toBeVisible()
+  await expect(contact.locator('#contact-title')).toHaveText("Let’s Connect")
+  const links=contact.getByRole('link')
+  await expect(links).toHaveCount(3)
+  await expect(links.nth(0)).toHaveAttribute('href','mailto:giovannipeila67@gmail.com')
+  await expect(links.nth(1)).toHaveAttribute('href','https://linkedin.com/in/giovanni-p-60a9973a5')
+  await expect(links.nth(2)).toHaveAttribute('href','https://github.com/Giovanni-67')
+  for(const link of await links.all()){
+    await link.scrollIntoViewIfNeeded()
+    await expect.poll(()=>link.evaluate(el=>{
+      const b=el.getBoundingClientRect()
+      return b.left>=0&&b.right<=innerWidth+1&&document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('a')===el
+    })).toBe(true)
+  }
+})
+
+test('water interaction leaves the integrated painted skiff unchanged and honors reduced motion',async({page})=>{
+  await page.goto('/#contact')
+  const lake=page.locator('canvas.lake')
+  await expect.poll(()=>lake.evaluate(el=>el.getContext('2d').getImageData(el.width/2,el.height/2,1,1).data[3])).toBeGreaterThan(0)
+  const painting=()=>lake.evaluate(el=>el.toDataURL())
+  const r=await lake.boundingBox()
+  const s=Math.max(r.width/1600,r.height/800),w=1600*s,h=800*s,dx=(r.width-w)/2,dy=r.height-h
+  await page.mouse.move(r.x+dx+w*.31,r.y+dy+h*.55)
+  const before=await painting()
+  await page.mouse.move(r.x+dx+w*.31,r.y+dy+h*.80)
+  await page.waitForTimeout(450)
+  expect(await painting()).toBe(before)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.mouse.move(r.x+r.width*.9,r.y+r.height*.62)
+  await page.mouse.move(r.x+r.width*.9,r.y+r.height*.85)
+  await page.waitForTimeout(450)
+  expect(await painting()).toBe(before)
+})
+
 test('the background stories pause out of view and respect motion changes', async ({ page }) => {
   await page.goto('/#about')
   const scenes = page.locator('.ink-life')
-  await expect(scenes).toHaveCount(5)
-  for (const id of ['about', 'work', 'experience', 'skills', 'contact']) {
+  await expect(scenes).toHaveCount(4)
+  for (const id of ['about', 'work', 'experience', 'skills']) {
     const scene = page.locator('#' + id + ' .ink-life')
     await scene.evaluate(el => el.scrollIntoView({behavior: 'instant', block: 'center'}))
     if (id === 'experience') {

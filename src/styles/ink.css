@@ -54,7 +54,7 @@
   --line: #40574f45;
   --seal: #405e60;
   --river-tone: url(#river-pigment);
-  --lake-tone: saturate(.48) contrast(1.05);
+  --lake-tone: saturate(.82) brightness(1.025);
   --mountains: url('/assets/ink/ink-light.webp');
   --river: url('/assets/ink/panorama-light.webp');
 }
@@ -67,7 +67,7 @@
   --line: #b6d4c959;
   --seal: #bbd1d0;
   --river-tone: saturate(.9);
-  --lake-tone: saturate(.76);
+  --lake-tone: invert(1) hue-rotate(180deg) contrast(.82) saturate(.72);
   --mountains: url('/assets/ink/ink-dark.webp');
   --river: url('/assets/ink/panorama-dark.webp');
 }
