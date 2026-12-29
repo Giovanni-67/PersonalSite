@@ -317,7 +317,7 @@
 }
 #skills::before {
   inset: 0;
-  background: url('/assets/ink/bamboo.webp') right center / cover no-repeat;
+  background: url('/assets/ink/qinghua.svg') center top / 100% 100% no-repeat;
   opacity: .38;
 }
 [data-theme='dark'] #skills::before {

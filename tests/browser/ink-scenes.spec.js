@@ -7,7 +7,7 @@ test('each section keeps its own painting across themes', async ({ page }) => {
     ['#work', '::before', 'workshop.'],
     ['#experience .river', '::before', 'panorama-'],
     ['#education', '::before', 'academy.'],
-    ['#skills', '::before', 'bamboo.'],
+    ['#skills', '::before', 'qinghua.'],
   ]
   for (const theme of ['light', 'dark']) {
     if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.theme-switch').click()

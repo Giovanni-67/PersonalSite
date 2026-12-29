@@ -113,7 +113,7 @@ export default function Skills() {
         const before=scrollY
         window.scrollBy({top:delta,left:0,behavior:'instant'})
         // An intentional layout-anchor correction is not a user scroll.
-        // Keep the painted bamboo and its mist at the same viewport point.
+        // Keep the porcelain border at the same viewport point.
         const moved=scrollY-before
         if(moved){
           adjustedScroll=scrollY;lastScroll=scrollY;movePaint(moved)

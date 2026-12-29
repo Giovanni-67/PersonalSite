@@ -137,7 +137,7 @@ test('changing evidence keeps the activated lantern stable at '+scenario.width,a
     const p=getComputedStyle(el,'::before')
     return {size:p.backgroundSize,mask:p.maskSize,origin:el.getBoundingClientRect().top+parseFloat(p.backgroundPositionY)}
   })
-  const bamboo=await paint()
+  const qinghua=await paint()
   const motion=section.evaluate(el=>new Promise(resolve=>{
     const frames=[],start=performance.now()
     function sample(){
@@ -153,10 +153,10 @@ test('changing evidence keeps the activated lantern stable at '+scenario.width,a
   expect(frames.some(f=>f.count===2)).toBeTruthy()
   expect(frames.some(f=>f.opacity>0&&f.opacity<.98)).toBeTruthy()
   const afterPaint=await paint()
-  expect(afterPaint.size).toBe(bamboo.size);expect(afterPaint.mask).toBe(bamboo.mask)
-  expect(Math.abs(afterPaint.origin-bamboo.origin)).toBeLessThanOrEqual(2)
+  expect(afterPaint.size).toBe(qinghua.size);expect(afterPaint.mask).toBe(qinghua.mask)
+  expect(Math.abs(afterPaint.origin-qinghua.origin)).toBeLessThanOrEqual(2)
   await page.waitForTimeout(950)
-  expect(Math.abs((await paint()).origin-bamboo.origin)).toBeLessThanOrEqual(2)
+  expect(Math.abs((await paint()).origin-qinghua.origin)).toBeLessThanOrEqual(2)
   await expect(section.locator('#skill-evidence a')).toHaveAttribute('href','#project/newton')
   await checkActivation('Qwen',false)
   await checkActivation('Qwen',true)
