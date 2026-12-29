@@ -6,6 +6,8 @@ for(const width of [2500,1440,800,390])test(`Experience remains selectable at ${
  await page.goto('/#experience')
  const row=page.getByRole('tablist',{name:'Experience timeline'}),tabs=row.getByRole('tab')
  await expect(tabs).toHaveCount(4)
+ await expect(tabs.first()).toHaveAttribute('aria-selected','true')
+ await expect(tabs.first()).toContainText('Teaching Assistant')
  // Compare layout widths directly. Firefox rounds viewport coordinates differently after a horizontal scroll.
  const widths = () => tabs.evaluateAll(elements => elements.map(el => getComputedStyle(el).width))
  const sizes = await widths()
@@ -40,6 +42,8 @@ test('normal-motion drags settle on middle entries and rapid arrows stay in sync
  await page.addInitScript(()=>localStorage.setItem('portfolio-theme-choice','light'))
  await page.goto('/#experience')
  const row=page.getByRole('tablist',{name:'Experience timeline'}),tabs=row.getByRole('tab')
+ await expect(tabs.first()).toHaveAttribute('aria-selected','true')
+ await tabs.first().press('Home')
  for(const index of [1,2,3]){
   const bounds=await row.boundingBox(),x=bounds.x+bounds.width*.7,y=bounds.y+60
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x-150,y,{steps:8});await page.mouse.up()
@@ -52,7 +56,7 @@ test('normal-motion drags settle on middle entries and rapid arrows stay in sync
  }
  await page.getByRole('button',{name:'Previous experience'}).click({clickCount:2})
  await expect(tabs.nth(1)).toHaveAttribute('aria-selected','true')
- await expect(page.getByRole('tabpanel')).toContainText('theCoderSchool')
+ await expect(page.getByRole('tabpanel')).toContainText('Hack Club')
  await page.waitForTimeout(600)
  const activeBounds=await tabs.nth(1).boundingBox(),rowBounds=await row.boundingBox()
  expect(activeBounds.x).toBeGreaterThanOrEqual(rowBounds.x-1)

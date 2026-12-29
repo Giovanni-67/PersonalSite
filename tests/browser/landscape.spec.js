@@ -15,7 +15,7 @@ test('Chrome themes persist and every project opens from the cylinder', async ({
   for (let index = 0; index < 6; index++) {
     const title = await chooseProject(page, index)
     await expect(page.locator('.work-selected h3')).toHaveText(title)
-    await page.getByRole('link',{name:'Click To See More'}).click()
+    await page.getByRole('link',{name:/^Click to view .+/}).click()
     await expect(page.getByRole('dialog').getByRole('heading',{name:title,exact:true})).toBeVisible()
     await page.locator('.study-action').click()
     await expect(page.locator('.example-flow li[data-reached=true]')).toHaveCount(3)

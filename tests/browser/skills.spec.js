@@ -1,214 +1,196 @@
-import { test, expect } from '@playwright/test'
+import {test,expect} from '@playwright/test'
+const headings=['Programming and Web','Frameworks and Data','Tools and Platforms','Project Integrations']
+for(const theme of ['light','dark'])test('grouped equal lanterns and adjacent project evidence in '+theme,async({page})=>{
+  await page.setViewportSize({width:1440,height:900})
+  await page.addInitScript(value=>localStorage.setItem('portfolio-theme-choice',value),theme)
+  await page.goto('/#skills')
+  const section=page.locator('#skills')
+  await expect(section.locator('.skill-group-heading')).toHaveText(headings)
+  const lamps=section.locator('.skill-lantern')
+  await expect(lamps).toHaveCount(27)
+  await expect(lamps.locator('canvas[data-painted=true]')).toHaveCount(27,{timeout:20000})
+  const rows=await section.locator('.skill-group').evaluateAll(groups=>groups.map(g=>g.querySelectorAll('.skill-lantern').length))
+  expect(rows).toEqual([7,8,7,5])
+  const paint=await lamps.evaluateAll(nodes=>nodes.map(button=>{
+    const canvas=button.querySelector('canvas'), label=button.querySelector('.skill-lantern-label'), c=getComputedStyle(canvas), l=getComputedStyle(label)
+    return {width:c.width,filter:c.filter,opacity:c.opacity,size:l.fontSize,weight:l.fontWeight,color:l.color}
+  }))
+  expect(paint.every(a=>JSON.stringify(a)===JSON.stringify(paint[0])&&a.opacity==='1')).toBeTruthy()
+  if(theme==='light'){
+    const filter=section.getByRole('combobox',{name:'Skills by project'})
+    await filter.click()
+    const choices=page.locator('.skill-options[data-open]')
+    await expect(choices).toBeVisible()
+    const style=await choices.evaluate(el=>({transition:getComputedStyle(el).transitionProperty,glass:getComputedStyle(el).backdropFilter}))
+    expect(style.transition).toContain('opacity');expect(style.glass).toBe('none')
+    await page.keyboard.press('Escape')
+    await expect(choices).toHaveCount(0)
+    await expect(filter).toBeFocused()
+  }
+  const pair=section.getByRole('button',{name:'HTML/CSS',exact:true})
+  await pair.scrollIntoViewIfNeeded()
+  const before=await page.evaluate(()=>scrollY)
+  await pair.click()
+  await expect(pair).toHaveAttribute('aria-pressed','true')
+  const card=section.getByRole('complementary',{name:'HTML/CSS project evidence'})
+  await expect(card.getByRole('link',{name:'SLO Opportunities',exact:true})).toHaveAttribute('href','#project/slo')
+  const [buttonBox,cardBox]=await Promise.all([pair.boundingBox(),card.boundingBox()])
+  expect(cardBox.y-buttonBox.y-buttonBox.height).toBeGreaterThanOrEqual(0)
+  expect(cardBox.y-buttonBox.y-buttonBox.height).toBeLessThan(25)
+  expect(Math.abs(await page.evaluate(()=>scrollY)-before)).toBeLessThan(3)
+  await expect(card).not.toContainText(/[â†—â†‘]/)
+  await page.keyboard.press('Escape')
+  await expect(card).toHaveCount(0)
+  await expect(pair).toBeFocused()
+  await pair.press('Enter')
+  await expect(card).toBeVisible()
+  await card.getByRole('link',{name:'SLO Opportunities'}).click()
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('SLO Opportunities')
+  await page.getByRole('button',{name:'Back To Projects'}).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('#work-title')).toBeInViewport()
+})
 
-for (const viewport of [
-  { width: 1440, height: 900 },
-  { width: 375, height: 812 },
-]) {
-  test.describe(`skills at ${viewport.width}x${viewport.height}`, () => {
-    test.use({ viewport })
+test('reduced-motion list and rapid switching preserve selection and accessible rows',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/#skills')
+  const section=page.locator('#skills')
+  await expect(section.getByRole('button',{name:'List',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(section.locator('.skill-group-heading')).toHaveText([...headings,'Areas Of Interest'])
+  await expect(section.locator('.skill-list-item')).toHaveCount(27)
+  await expect(section).toContainText('System design')
+  await expect(section).not.toContainText(/Concepts explored|Currently expanding|Binary trees|TCP sockets|Multithreading|race conditions/i)
+  const qwen=section.getByRole('button',{name:'Qwen'})
+  await qwen.press('Enter')
+  await expect(section.locator('.skill-proof')).toContainText('Transcribes')
+  await expect(section.locator('.skill-proof a')).toHaveAttribute('href','#project/newton')
+  const lanterns=section.getByRole('button',{name:'Lanterns',exact:true}),list=section.getByRole('button',{name:'List',exact:true})
+  for(let i=0;i<2;i++){
+    await lanterns.click()
+    await expect(section.locator('.skill-lantern')).toHaveCount(27)
+    await expect(section.locator('.skill-list-item')).toHaveCount(0)
+    await expect(qwen).toHaveAttribute('aria-pressed','true')
+    await list.click()
+    await expect(section.locator('.skill-list-item')).toHaveCount(27)
+    await expect(section.locator('.skill-lantern')).toHaveCount(0)
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+})
 
-    test('defaults to the skills list for reduced motion without clipping or an extra divider', async ({
-      page,
-    }) => {
-      const errors = []
-      page.on('pageerror', (error) => errors.push(error.message))
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.goto('/#skills')
-      await page.evaluate(() => document.fonts.ready)
-      await expect(page).toHaveURL(/#skills$/)
-      const section = page.locator('#skills')
-      await expect
-        .poll(() => section.evaluate((element) => Math.abs(element.getBoundingClientRect().top)))
-        .toBeLessThan(1)
-      await expect(section.getByRole('button', { name: 'List', exact: true })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      )
-      await expect(section.locator('.mark-list img')).toHaveCount(28)
-      await expect(section.locator('.skill-map, .skill-filters')).toHaveCount(0)
-      await expect(section).toContainText('System design')
-      await expect(section).not.toContainText('Systems and networking')
-      expect(
-        await page.locator('#contact').evaluate((element) => getComputedStyle(element, '::before').content),
-      ).toBe('none')
-      await expect(section.locator('h3')).toHaveText([
-        'Programming & Web Languages',
-        'Frameworks & Data',
-        'Tools & Platforms',
-        'Areas Of Interest',
-      ])
-      await expect(section).not.toContainText(
-        /Concepts explored|Currently expanding|Binary trees|TCP sockets|Multithreading|race conditions/i,
-      )
-      await expect(section.locator('.spoken-language-list')).toHaveCount(0)
+for(const width of [320,390,720])test('phone skill filters preserve group membership and fit at '+width,async({page})=>{
+  await page.setViewportSize({width,height:844})
+  await page.goto('/#skills')
+  const picker=page.locator('#skills select'), section=page.locator('#skills')
+  await expect(picker.locator('option')).toHaveCount(7)
+  for(const index of [1,2,3,4,5,6,0]){
+    await picker.selectOption({index})
+    const lamps=section.locator('.skill-lantern')
+    await expect(lamps.first()).toBeVisible()
+    expect(await lamps.evaluateAll(nodes=>nodes.every(button=>{
+      const a=button.querySelector('.skill-lantern-label'),box=a.getBoundingClientRect()
+      return box.left>=-1&&box.right<=innerWidth+1&&a.scrollWidth<=a.clientWidth+1
+    }))).toBeTruthy()
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+  }
+  await picker.selectOption({index:1})
+  const qwen=section.getByRole('button',{name:'Qwen'})
+  await qwen.scrollIntoViewIfNeeded()
+  await expect(section.locator('[data-catching],[data-flight]')).toHaveCount(0)
+  await qwen.click({trial:true})
+  await expect(qwen).toBeInViewport({ratio:1})
+  const before=await qwen.boundingBox()
+  const oldY=await page.evaluate(()=>scrollY);await qwen.click()
+  await expect(section.locator('.skill-proof a')).toHaveAttribute('href','#project/newton')
+  expect(Math.abs(await page.evaluate(()=>scrollY)-oldY)).toBeLessThan(3)
+  await page.waitForTimeout(500)
+  expect(Math.abs((await qwen.boundingBox()).y-before.y)).toBeLessThanOrEqual(2)
+  expect(Math.abs(await page.evaluate(()=>scrollY)-oldY)).toBeLessThan(3)
+  const bbox=await section.locator('.skill-proof').boundingBox()
+  expect(bbox.x).toBeGreaterThanOrEqual(0);expect(bbox.x+bbox.width).toBeLessThanOrEqual(width+1)
+})
 
-      for (const group of await section.locator('.skill-inventory__row').all()) {
-        await group.scrollIntoViewIfNeeded()
-        await expect(group).toHaveCSS('opacity', '1')
-        await expect(group).toHaveCSS('transform', 'none')
-        await expect(group.locator('h3')).toBeInViewport()
-        await expect(group.locator('.mark-list')).toBeInViewport()
-        const box = await group.boundingBox()
-        expect(box.x).toBeGreaterThanOrEqual(0)
-        expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
-      }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-      await section.scrollIntoViewIfNeeded()
-      await page.screenshot({ path: `.local/skills-list-${viewport.width}.png` })
-      expect(errors).toEqual([])
-    })
+// The target itself, not scrollY, is the visible anchor. Replacing an earlier
+// card shrinks the page above the newly clicked lantern.
+for(const scenario of [{width:1440,height:900,first:'Python'},{width:390,height:844,first:'HTML/CSS'}])
+test('changing evidence keeps the activated lantern stable at '+scenario.width,async({page})=>{
+  await page.setViewportSize({width:scenario.width,height:scenario.height})
+  await page.goto('/#skills')
+  const section=page.locator('#skills')
+  const button=name=>section.getByRole('button',{name,exact:true})
+  await button(scenario.first).click()
+  const checkActivation=async(name,pressed)=>{
+    const target=button(name)
+    await target.scrollIntoViewIfNeeded()
+    const before=await target.boundingBox()
+    await target.click()
+    await expect(target).toHaveAttribute('aria-pressed',String(pressed))
+    const after=await target.boundingBox()
+    expect(Math.abs(after.y-before.y)).toBeLessThanOrEqual(2)
+    await page.waitForTimeout(350)
+    expect(Math.abs((await target.boundingBox()).y-before.y)).toBeLessThanOrEqual(2)
+  }
+  // Observe actual responsive paint origin, not merely unchanged CSS class.
+  const qwen=button('Qwen')
+  await qwen.scrollIntoViewIfNeeded()
+  await expect(section.locator('#skill-evidence')).toBeVisible()
+  const paint=()=>section.evaluate(el=>{
+    const p=getComputedStyle(el,'::before')
+    return {size:p.backgroundSize,mask:p.maskSize,origin:el.getBoundingClientRect().top+parseFloat(p.backgroundPositionY)}
   })
-}
-
-for (const width of [900, 1440]) {
-  test(`project selection drops unrelated lanterns before catching the stack on one cord at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 })
-    await page.goto('/#skills')
-    const root = page.locator('#skills')
-    const field = root.locator('.lanterns')
-    const filter = root.getByRole('combobox', { name: 'Skills by project' })
-    const choose = async (name) => {
-      await filter.click()
-      await page.getByRole('listbox').getByRole('option', { name }).click()
+  const bamboo=await paint()
+  const motion=section.evaluate(el=>new Promise(resolve=>{
+    const frames=[],start=performance.now()
+    function sample(){
+      const card=el.querySelector('.skill-paper-shell')
+      frames.push({count:el.querySelectorAll('.skill-evidence').length,active:el.querySelectorAll('.skill-evidence:not([inert])').length,opacity:card?Number(getComputedStyle(card).opacity):null})
+      if(performance.now()-start<650)requestAnimationFrame(sample);else resolve(frames)
     }
-    await expect(root.getByText(/Gravity Chamber|Inspect technology/i)).toHaveCount(0)
-    await expect(field.locator('button')).toHaveCount(28)
-    await page.evaluate(() => document.fonts.ready)
-    const java = field.getByRole('button', { name: 'Java', exact: true })
-    await expect(java).toBeInViewport()
-    // Record the retained lamp at selection, after the picker has opened.
-    await java.evaluate(button => {
-      document.addEventListener('pointerdown', () => {
-        window.javaStart = button.querySelector('canvas').getBoundingClientRect().y
-      }, true)
-    })
-    // Freeze the first flight and its delayed catch at creation, before the
-    // browser can finish either animation between Playwright commands.
-    await root.evaluate(section => {
-      const animate = Element.prototype.animate
-      const paused = []
-      Element.prototype.animate = function(...args) {
-        const animation = animate.apply(this, args)
-        if (section.contains(this) && this.matches('.departures canvas, .lanterns button')) {
-          animation.pause()
-          paused.push(animation)
-        }
-        return animation
-      }
-      window.resumeDrop = () => {
-        Element.prototype.animate = animate
-        paused.forEach(animation => animation.play())
-      }
-    })
-    await choose(/minecraft/i)
-    const departing = root.locator('.departures canvas').first()
-    await expect(departing).toBeVisible()
-    // Sample the same flight even when software rendering skips frames.
-    const distance = await departing.evaluate(canvas => {
-      const flight = canvas.getAnimations()[0]
-      const time = flight.currentTime
-      const y = () => canvas.getBoundingClientRect().top
-      flight.currentTime = 0
-      const start = y()
-      flight.currentTime = flight.effect.getTiming().duration / 2
-      const delta = y() - start
-      flight.currentTime = time
-      return delta
-    })
-    expect(distance).toBeGreaterThan(12)
-    const drift = await java.evaluate(button => {
-      const hold = button.getAnimations().find(a => a.effect.getTiming().delay > 0)
-      const time = hold.currentTime
-      hold.currentTime = hold.effect.getTiming().delay / 2
-      const delta = button.querySelector('canvas').getBoundingClientRect().y - window.javaStart
-      hold.currentTime = time
-      return Math.abs(delta)
-    })
-    await page.evaluate(() => window.resumeDrop())
-    expect(drift).toBeLessThan(20)
-    await expect(root.locator('[data-catching]')).toHaveCount(0)
-    await expect(root.locator('.project-cord')).toHaveCount(1)
-    const overflow = await field.evaluate(el => {
-      const pivot = el.querySelector('button:last-child .pendant')
-      const saved = pivot.style.transform
-      pivot.style.transform = 'rotate(-10deg)'
-      const extra = el.parentElement.scrollWidth - el.parentElement.clientWidth
-      pivot.style.transform = saved
-      return extra
-    })
-    expect(overflow).toBe(0)
-    await expect(field.locator('span')).toHaveText(['Java', 'Velocity', 'Maven', 'Git', 'GitHub'])
-    await expect(root.locator('.departures canvas,.skill-map')).toHaveCount(0)
-    await field.getByRole('button', { name: 'GitHub' }).press('Enter')
-    await expect(root.locator('output')).toContainText('Minecraft')
-    await choose('All Skills')
-    const stage = root.locator('.gravity-stage')
-    await expect(stage).toHaveAttribute('data-phase', 'lift')
-    const returning = field.locator('[aria-label="Python"] canvas')
-    const launch = (await returning.boundingBox()).y
-    expect(launch).toBeGreaterThan(900)
-    await expect.poll(async () => (await returning.boundingBox()).y).toBeLessThan(launch - 50)
-    await expect(stage).toHaveAttribute('data-phase', 'hang')
-    await expect(field.locator('button')).toHaveCount(28)
-    await choose(/newton/i)
-    await expect(departing).toBeVisible()
-    await choose(/redis/i)
-    await expect(field.locator('span')).toHaveText(['Python', 'TCP sockets', 'Threading', 'JSON'])
-    await root.getByRole('button', { name: 'List', exact: true }).click()
-    await expect(stage).toHaveAttribute('data-phase', 'fall')
-    await expect(filter).toContainText(/redis/i)
-    await expect(stage).toHaveAttribute('data-phase', 'list')
-    const items = root.locator('.mark-list button')
-    await expect(items).toHaveText(['Python', 'TCP sockets', 'Threading', 'JSON'])
-    await choose(/Exam Registration/i)
-    await expect(root.getByRole('button', { name: 'List', exact: true })).toHaveAttribute('aria-pressed', 'true')
-    await expect(items).toHaveText(['Python', 'Flask', 'PostgreSQL', 'SQL'])
-    await expect(items.first()).toBeVisible()
-    await root.getByRole('button', { name: 'Lanterns' }).click()
-    await expect(stage).toHaveAttribute('data-phase', 'lift')
-    await expect(stage).toHaveAttribute('data-phase', 'hang')
-    await expect(root.locator('output, .project-interests')).toHaveCount(0)
-    await expect(field.locator('span')).toHaveText(['Python', 'Flask', 'PostgreSQL', 'SQL'])
-    const lamp = field.locator('canvas').first()
-    const origin = (await lamp.boundingBox()).y
-    await root.getByRole('button', { name: 'List', exact: true }).click()
-    await expect(stage).toHaveAttribute('data-phase', 'fall')
-    await expect.poll(async () => (await lamp.boundingBox())?.y).toBeGreaterThan(origin + 35)
-    await expect(stage).toHaveAttribute('data-phase', 'list')
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await choose(/newton/i)
-    await expect(items).toHaveCount(8)
-    await expect(stage).toHaveAttribute('data-phase', 'list')
-    await choose('All Skills')
-    await expect(items).toHaveCount(28)
-    await expect(stage).toHaveAttribute('data-phase', 'list')
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-  })
-}
+    requestAnimationFrame(sample)
+  }))
+  await checkActivation('Qwen',true)
+  const frames=await motion
+  expect(frames.every(f=>f.count<=2 && f.active===1)).toBeTruthy()
+  expect(frames.some(f=>f.count===2)).toBeTruthy()
+  expect(frames.some(f=>f.opacity>0&&f.opacity<.98)).toBeTruthy()
+  const afterPaint=await paint()
+  expect(afterPaint.size).toBe(bamboo.size);expect(afterPaint.mask).toBe(bamboo.mask)
+  expect(Math.abs(afterPaint.origin-bamboo.origin)).toBeLessThanOrEqual(2)
+  await page.waitForTimeout(950)
+  expect(Math.abs((await paint()).origin-bamboo.origin)).toBeLessThanOrEqual(2)
+  await expect(section.locator('#skill-evidence a')).toHaveAttribute('href','#project/newton')
+  await checkActivation('Qwen',false)
+  await checkActivation('Qwen',true)
+  await checkActivation(scenario.first,true)
+  const start=await page.evaluate(()=>scrollY)
+  await page.mouse.wheel(0,400)
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(start+100)
+  await page.waitForTimeout(1400)
+  expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(start+100)
+})
 
-for (const width of [320, 390, 720]) {
-  test('phone lanterns fit every filter and list collapses at ' + width, async ({page}) => {
-    await page.setViewportSize({width, height: 844})
-    await page.goto('/#skills')
-    const picker = page.locator('#skills select')
-    await expect(picker.locator('option')).toHaveCount(7)
-    for (const index of [1,2,3,4,5,6,0]) {
-      await picker.selectOption({index})
-      const stage = page.locator('.gravity-stage')
-      await expect(stage).toHaveAttribute('data-phase','hang')
-      expect(await stage.evaluate(el=>{
-        const bounds=el.getBoundingClientRect()
-        const items=[...el.querySelectorAll('.lanterns button')]
-        return items.length>0 && items.every(button=>{
-          const box=button.querySelector("span").getBoundingClientRect()
-          return box.left>=bounds.left-1 && box.right<=bounds.right+1 && box.bottom<=bounds.bottom+1
-        })
-      })).toBe(true)
-    }
-    await page.getByRole('button',{name:'List',exact:true}).click()
-    await expect(page.locator('.gravity-stage')).toHaveAttribute('data-phase','list')
-    expect(await page.evaluate(()=>document.querySelector('#contact-title').getBoundingClientRect().top-document.querySelector('.skill-inventory').getBoundingClientRect().bottom)).toBeLessThan(160)
-  })
-}
+test('Skills anchor correction is not undone by a recently arrived navigation',async({page})=>{
+  await page.setViewportSize({width:1440,height:1200})
+  await page.goto('/#about')
+  await page.getByRole('radio',{name:'Skills',exact:true}).click()
+  await expect.poll(()=>page.locator('#skills').evaluate(el=>Math.abs(el.getBoundingClientRect().top)),{timeout:15000}).toBeLessThan(2)
+  const python=page.getByRole('button',{name:'Python',exact:true}),react=page.getByRole('button',{name:'React',exact:true})
+  await python.click()
+  await expect(python).toHaveAttribute('aria-pressed','true')
+  const before=await react.boundingBox()
+  expect(before.y).toBeLessThan(1150)
+  // The previous paper may still be opening, moving the not-yet-pressed
+  // row smoothly. Record the actual hit target at physical pointerdown,
+  // rather than a stale box from an earlier animation frame.
+  await page.evaluate(()=>document.addEventListener('pointerdown',event=>{
+    const button=event.target.closest('.skill-lantern')
+    window.__skillsTestDown={name:button?.getAttribute('aria-label'),top:button?.getBoundingClientRect().top}
+  },{once:true,capture:true}))
+  await page.mouse.click(before.x+before.width/2,Math.min(before.y+before.height/2,1160))
+  await expect(react).toHaveAttribute('aria-pressed','true')
+  const down=await page.evaluate(()=>window.__skillsTestDown)
+  expect(down.name).toBe('React')
+  for(const ms of [350,1200]){
+    await page.waitForTimeout(ms)
+    expect(Math.abs((await react.boundingBox()).y-down.top)).toBeLessThanOrEqual(2)
+  }
+})

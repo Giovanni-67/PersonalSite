@@ -33,6 +33,10 @@ export default function ProjectRail({ projects }) {
       }
       const slug = location.hash.startsWith('#project/') ? location.hash.slice(9) : null
       const project = projects.find(item => item.variant === slug)
+      if (project) {
+        controller.current?.choose(projects.indexOf(project), true)
+        originRef.current = document.activeElement?.closest('.skill-proof a') || null
+      }
       setSelected(project || null)
       if (!project) originRef.current?.focus({ preventScroll: true })
     }
@@ -71,6 +75,10 @@ export default function ProjectRail({ projects }) {
     dialogRef.current?.close()
     originRef.current?.focus({ preventScroll: true })
     history.replaceState(null, '', '#work')
+    if (!originRef.current || originRef.current.closest('.skill-proof')) {
+      document.getElementById('work')?.scrollIntoView({behavior:'instant'})
+      document.querySelector('.work-wall a')?.focus({preventScroll:true})
+    }
     setSelected(null)
   }
   return <>

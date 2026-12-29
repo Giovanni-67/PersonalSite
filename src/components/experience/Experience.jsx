@@ -1,21 +1,22 @@
-import usePhone from '../../hooks/usePhone'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { GlassButton } from '../liquid-glass/glass-button'
 import { experience } from '../../data/portfolio'
 import './Experience.css'
 import { Handscroll } from '../effects/InkScenes'
 
+const initialIndex = Math.max(0, experience.findIndex(item => item.id === 'coder-school'))
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
 
 export default function Experience() {
-  const phone = usePhone()
-  const Arrow = phone ? 'button' : GlassButton
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useState(initialIndex)
   const track = useRef(null)
   const eventRefs = useRef([]), gesture = useRef(null), suppressClick = useRef(false)
   const item = experience[selected]
   const scrollTimer = useRef(0)
   useLayoutEffect(() => () => clearTimeout(scrollTimer.current), [])
+  useLayoutEffect(() => {
+    const tab = eventRefs.current[initialIndex]
+    track.current.scrollLeft = tab.offsetLeft
+  }, [])
   function syncTouchScroll() {
     if (!matchMedia('(max-width: 899px)').matches || gesture.current) return
     clearTimeout(scrollTimer.current)
@@ -77,9 +78,9 @@ export default function Experience() {
       <header className="career__header">
         <h2 id="experience-heading" className="academic-heading">Experience <span>/ Leadership</span></h2>
         <div className="career__controls">
-          {[-1,1].map(direction=><Arrow className="glass-arrow" {...(phone ? {} : {material:"tinted",pull:false,size:"lg"})} type="button" key={direction} aria-label={direction<0?'Previous experience':'Next experience'} disabled={selected+direction<0||selected+direction>=experience.length} onClick={()=>select(selected+direction)}>
+          {[-1,1].map(direction=><button className="gallery-arrow" type="button" key={direction} aria-label={direction<0?'Previous experience':'Next experience'} disabled={selected+direction<0||selected+direction>=experience.length} onClick={()=>select(selected+direction)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" style={{transform:direction<0?'rotate(180deg)':undefined}}><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>
-          </Arrow>)}
+          </button>)}
         </div>
       </header>
       <div className="career__stage">
@@ -98,7 +99,7 @@ export default function Experience() {
             <span className="career__organization">{entry.organization}</span>
           </button>)}
         </div>
-        <p className="career__position" aria-live="polite">{selected + 1} / {experience.length} · Swipe or use the arrows</p>
+        <p className="sr-only" aria-live="polite" aria-atomic="true">{item.role}, {selected + 1} of {experience.length}</p>
         <div id="career-detail" className="career__detail" role="tabpanel" aria-labelledby={`career-tab-${item.id}`} tabIndex="0">
           <div><h3>{item.role}</h3><p className="career__organization">{item.organization}{item.location&&` · ${item.location}`}</p></div>
           <p className="career__description">{item.description}</p>

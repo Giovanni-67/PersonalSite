@@ -28,7 +28,7 @@ function grain(wood) {
   return texture
 }
 
-export function mountCourt(canvas,host,{introductionOnly=false, remote=null}={}) {
+export function mountCourt(canvas,host,{introductionOnly=false, remote=null, assetBase=document.baseURI}={}) {
   const assets=new T.LoadingManager()
   let courtReady=false
   assets.onLoad=()=>{courtReady=true;preparePlayback()}
@@ -48,7 +48,7 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null}={})
   // A graded CC0 Poly Haven sky in full HDR range. It lights the scene through
   // image-based lighting and is tone-compressed only for the visible dome.
   let exterior
-  new HDRLoader(assets).load(environmentUrl('courtyard-sky.hdr'),texture=>{
+  new HDRLoader(assets).load(new URL(environmentUrl('courtyard-sky.hdr'),assetBase).href,texture=>{
     if(disposed){texture.dispose();return}
     exterior=texture
     texture.mapping=T.EquirectangularReflectionMapping
@@ -60,7 +60,7 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null}={})
   })
   function surface(label,materials) {
     for(const [property,suffix] of [['map','color'],['normalMap','normal'],['roughnessMap','roughness']]){
-      const url=environmentUrl(`${label}-${suffix}.webp`)
+      const url=new URL(environmentUrl(`${label}-${suffix}.webp`),assetBase).href
       const texture=remote ? new T.Texture() : loader.load(url,schedule)
       if (remote) loader.load(url, bitmap => {
         texture.image=bitmap
@@ -406,10 +406,14 @@ export function mountCourt(canvas,host,{introductionOnly=false, remote=null}={})
     resize()
     return message => {
       if (message.view) {
+        const { width, height, ratio } = remote
         Object.assign(remote,message.view)
         visible=!remote.hidden
         last=performance.now()
-        resize()
+        // Reassigning even identical dimensions clears the offscreen buffer.
+        // At film handoff the worker stops drawing, so retain its final frame.
+        if (width !== remote.width || height !== remote.height || ratio !== remote.ratio) resize()
+        else schedule()
       } else {
         down=message.down
         targetX=T.MathUtils.clamp(targetX-message.dx*.002,-.32,.32)

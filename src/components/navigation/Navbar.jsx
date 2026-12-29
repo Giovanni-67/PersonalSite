@@ -1,7 +1,6 @@
 import PhoneNav from './PhoneNav'
 import usePhone from '../../hooks/usePhone'
-import { GlassCard } from '../liquid-glass/glass-card'
-import GlassNavigationTabs from './GlassNavigationTabs'
+import NavigationTabs from './GlassNavigationTabs'
 import PortfolioSelect from './PortfolioSelect'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useActiveSection } from '../../hooks/useActiveSection'
@@ -12,7 +11,7 @@ const sectionIds = navItems.map(([id]) => id)
 
 export default function Navbar() {
   const phone = usePhone()
-  const activeSection = useActiveSection(sectionIds)
+  const [activeSection, scrollToSection] = useActiveSection(sectionIds)
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme)
   const [revealed, setRevealed] = useState(false)
   const [desktop, setDesktop] = useState(() => matchMedia('(min-width: 1200px)').matches)
@@ -21,18 +20,20 @@ export default function Navbar() {
   const [occluded, setOccluded] = useState(false)
   const headerRef = useRef(null)
   useEffect(() => {
-    // Apply the palette after the newly mounted glass layer resets its host.
-    const frame = requestAnimationFrame(() => {
-      const shell = headerRef.current?.querySelector('.nav-shell--glass')
-      if (shell) shell.dataset.glassTone = theme
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [theme, phone, revealed, occluded])
+    const system = matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => {
+      try { if (['dark','light'].includes(localStorage.getItem('portfolio-theme-choice'))) return } catch {}
+      document.documentElement.dataset.theme = system.matches ? 'dark' : 'light'
+      setTheme(document.documentElement.dataset.theme)
+    }
+    system.addEventListener('change', sync)
+    return () => system.removeEventListener('change', sync)
+  }, [])
   const navigate = id => {
     if (!sectionIds.includes(id)) return
     setSelection(id)
     if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`)
-    document.getElementById(id)?.scrollIntoView({behavior:'instant',block:'start'})
+    scrollToSection(id)
   }
   useEffect(() => { if (activeSection) setSelection(activeSection) }, [activeSection])
 
@@ -82,16 +83,16 @@ export default function Navbar() {
   }, [])
 
   return <header inert={!revealed || occluded} aria-hidden={!revealed || occluded} data-revealed={revealed} ref={headerRef} className={`site-header${isScrolled ? ' site-header--scrolled' : ''}`}>
-    {revealed && !occluded && (phone ? <PhoneNav items={navItems} {...{selection,navigate,theme,setTheme}} /> : <GlassCard material="tinted" blur={5} optics={{bendMode:'bezel',rimShine:.5}} className="nav-shell nav-shell--glass rounded-full">
-      <a className="brand" href="#about" aria-label="Giovanni Peila, back to top">Giovanni Peila</a>
+    {revealed && !occluded && (phone ? <PhoneNav items={navItems} {...{selection,navigate,theme,setTheme}} /> : <div className="nav-shell nav-shell--matte">
+      <a className="brand" href="#about" onClick={e=>{ if (!e.metaKey && !e.ctrlKey) { e.preventDefault(); navigate('about') } }} aria-label="Giovanni Peila, back to top">Giovanni Peila</a>
       <ThemeSwitch theme={theme} onChange={setTheme} />
-      <nav className={desktop ? 'glass-desktop-navigation' : 'glass-compact-navigation'} aria-label="Primary navigation">
-        {desktop ? <GlassNavigationTabs key={theme} value={selection} onValueChange={navigate}
+      <nav className={desktop ? 'desktop-navigation' : 'compact-navigation-shell'} aria-label="Primary navigation">
+        {desktop ? <NavigationTabs value={selection} onValueChange={navigate}
           options={navItems.map(([value,label]) => ({value,label}))} />
           : <PortfolioSelect label={<span className="sr-only">Navigate to section</span>} placeholder="Menu"
               value={selection} onValueChange={navigate} className="compact-navigation"
               options={navItems.map(([value,label]) => ({value,label}))} />}
       </nav>
-    </GlassCard>)}
+    </div>)}
   </header>
 }

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-const codes = ['CSC 2001', 'CSC 1000', 'CIT 230', 'CS 202', 'CIT 130', 'CIT 260', 'CIT 180', 'CIT 129', 'AP CS A']
+const codes = ['CSC 2001', 'CIT 230', 'CS 202', 'CIT 130', 'CIT 260', 'CIT 180', 'CIT 129', 'AP CS A']
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
   test.describe(`initial viewport ${viewport.width}`, () => {

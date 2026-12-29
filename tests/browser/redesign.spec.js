@@ -32,7 +32,7 @@ test('carousel keyboard selection opens a project and preserves browser history'
   await wall.press('ArrowRight')
   await expect(wall.locator('canvas')).toHaveAttribute('data-position', '1.0000')
   await wall.press('ArrowRight')
-  await expect(page.locator('#work h3')).toHaveText('Minecraft Server Development')
+  await expect(page.locator('#work h3')).toHaveText('WindPvP — Minecraft Server Development')
   await wall.press('Enter')
   await expect(page).toHaveURL(/#project\/minecraft$/)
   const dialog = page.getByRole('dialog')

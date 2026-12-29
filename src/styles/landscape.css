@@ -95,7 +95,15 @@ html[data-impact] .site-header { opacity:1; pointer-events:auto }
 
 .cinematic-video {--arrival:0}
 .cinematic-video[data-state="intro"] video,.cinematic-video[data-state="resting"] video {opacity:0}
-.cinematic-video[data-film-ready] .terrain-view {visibility:hidden}
+@media (min-width: 681px) {
+  .cinematic-video[data-film-ready] .terrain-view {visibility:hidden}
+}
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+  .cinematic-video[data-state="loading"]:not([data-film-ready]) h1 canvas {
+    animation: encounter-cue .18s ease-out both;
+  }
+  @keyframes encounter-cue { to { scale: .985; opacity: .88 } }
+}
 
 /* Navigation enters only once the visitor reaches the portfolio content. */
 .site-header[data-revealed] {transform:translateY(-115%);visibility:hidden;transition:transform .65s cubic-bezier(.22,1,.36,1),padding .35s ease}
@@ -106,6 +114,15 @@ html[data-impact] .site-header { opacity:1; pointer-events:auto }
 /* The opening uses the actual camera from its first frame, never a cropped poster. */
 .cinematic-video .terrain-view {opacity:1}
 .cinematic-video .courtyard {background:var(--hero-bg)}
+/* Keep the opening shot painted even if Safari discards the frozen WebGL surface. */
+@media (max-width: 680px) {
+  .cinematic-video[data-scene-ready] .courtyard {
+    background: var(--hero-bg) url('/assets/environments/encounter-dark-still.webp') center / cover;
+  }
+  [data-theme="light"] .cinematic-video[data-scene-ready] .courtyard {
+    background-image: url('/assets/environments/encounter-light-still.webp');
+  }
+}
 .courtyard-loading{position:absolute;z-index:3;inset:0;background:#080808;opacity:1;pointer-events:none;transition:opacity .6s ease,visibility .6s ease}
 .courtyard-loading .site-loader__mark{font-family:var(--serif);font-size:3rem;letter-spacing:.1em;color:#f4f4f4}
 .courtyard-loading .site-loader__line{background:#ffffff30}

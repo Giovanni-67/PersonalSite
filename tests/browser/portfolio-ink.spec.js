@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('the project and skill selectors keep translucent surfaces in both themes', async ({ page }) => {
+test('the project and skill selectors keep opaque matte surfaces in both themes', async ({ page }) => {
   await page.goto('/#work')
   for (const theme of ['light', 'dark']) {
     if (await page.locator('html').getAttribute('data-theme') !== theme)
@@ -9,12 +9,15 @@ test('the project and skill selectors keep translucent surfaces in both themes',
     for (const id of ['work', 'skills']) {
       const trigger = page.locator('#' + id + ' [role=combobox]')
       await page.locator('#' + id).evaluate(el => el.scrollIntoView({ behavior: 'instant' }))
-      await expect(trigger).toHaveAttribute('data-glass-tone', theme)
-      await expect(trigger).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      const surface = await trigger.evaluate(el=>({background:getComputedStyle(el).backgroundColor,blur:getComputedStyle(el).backdropFilter}))
+      expect(surface.background).toMatch(/^rgb\(/)
+      expect(surface.blur).toBe('none')
+      await expect(trigger.locator('canvas')).toHaveCount(0)
       await trigger.click()
-      const menu = page.locator('[data-glass-popup][data-open]')
-      await expect(menu).toHaveAttribute('data-glass-tone', theme)
-      await expect(menu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      const menu = page.locator('.portfolio-options[data-open]')
+      await expect(menu).toBeVisible()
+      expect(await menu.evaluate(el=>getComputedStyle(el).backgroundColor)).toMatch(/^rgb\(/)
+      await expect(menu.locator('canvas')).toHaveCount(0)
       await expect(menu.getByRole('option').first()).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(trigger).toBeFocused()
@@ -22,22 +25,17 @@ test('the project and skill selectors keep translucent surfaces in both themes',
   }
 })
 
-test('Exam Registration keeps its painted lanterns and catches them in one row', async ({page}) => {
+test('Exam Registration filter retains real painted marks in their source groups',async({page})=>{
   await page.goto('/#skills')
-  const field = page.locator('#skills .lanterns')
-  const python = field.locator('[aria-label="Python"] canvas')
-  await expect(python).toHaveAttribute('data-painted', 'true')
-  await page.locator('#skills [role=combobox]').click()
-  await page.getByRole('option', {name: 'Exam Registration System'}).click()
-  await expect(page.locator('.departures canvas').first()).toBeVisible()
-  await expect(python).toBeInViewport()
-  await expect(page.locator('#skills [data-catching]')).toHaveCount(0)
-  await expect(field.locator('span')).toHaveText(['Python', 'Flask', 'PostgreSQL', 'SQL'])
-  await expect(field.locator('.project-cord')).toBeVisible()
-  const lamps = field.locator('canvas[data-painted]')
-  await expect(lamps).toHaveCount(4)
-  const tops = await lamps.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top))
-  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(45)
+  const section=page.locator('#skills')
+  await expect(section.getByRole('button',{name:'Python'}).locator('canvas')).toHaveAttribute('data-painted','true')
+  await section.getByRole('combobox',{name:'Skills by project'}).click()
+  await page.getByRole('option',{name:'Exam Registration System'}).click()
+  await expect(section.locator('.skill-group-heading')).toHaveText(['Programming and Web','Frameworks and Data'])
+  await expect(section.locator('.skill-lantern-label')).toHaveText(['Python','SQL','Flask','PostgreSQL'])
+  await expect(section.locator('.skill-lantern canvas[data-painted=true]')).toHaveCount(4)
+  await expect(section.locator('.skill-gold-cord')).toHaveCount(2)
+  await expect(section.locator('.departures canvas')).toHaveCount(0)
 })
 
 test('brush titles have distinct capital forms and the banner remains clickable in a gust', async ({page}) => {
@@ -78,26 +76,21 @@ test('brush titles have distinct capital forms and the banner remains clickable 
   await expect(page.getByRole('dialog')).toHaveAccessibleName(/Newton/)
 })
 
-test('stationary dropdowns repaint the glass after changing themes', async ({page}) => {
+test('stationary dropdown surfaces update with changing themes', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('portfolio-theme-choice', 'light'))
   await page.goto('/#work')
-  for (const id of ['work', 'skills']) {
-    await page.locator('#' + id).evaluate(el => el.scrollIntoView({behavior: 'instant'}))
-    const control = page.locator('#' + id + ' [role=combobox]')
-    await expect(control).toHaveAttribute('data-glass-ready', '')
-    const brightness = () => control.evaluate(el => {
-      const canvas = el.querySelector('canvas')
-      const rect = canvas.getBoundingClientRect(), host = el.getBoundingClientRect()
-      const x = canvas.width * (host.x + host.width * .8 - rect.x) / rect.width
-      const y = canvas.height * (host.y + host.height / 2 - rect.y) / rect.height
-      const [r, g, b, a] = canvas.getContext('2d').getImageData(x, y, 1, 1).data
-      return a ? (r + g + b) / 3 : NaN
-    })
-    await expect.poll(brightness).toBeGreaterThan(150)
+  for(const id of ['work','skills']){
+    await page.locator('#'+id).evaluate(el=>el.scrollIntoView({behavior:'instant'}))
+    const control=page.locator('#'+id+' [role=combobox]')
+    await expect(control).toBeVisible()
+    const color=()=>control.evaluate(el=>getComputedStyle(el).backgroundColor)
+    const light=await color()
     await page.locator('.theme-switch').click()
-    await expect.poll(brightness).toBeLessThan(100)
+    await expect(page.locator('html')).toHaveAttribute('data-theme','dark')
+    await expect.poll(color).not.toBe(light)
     await page.locator('.theme-switch').click()
-    await expect.poll(brightness).toBeGreaterThan(150)
+    await expect(page.locator('html')).toHaveAttribute('data-theme','light')
+    await expect.poll(color).toBe(light)
   }
 })
 

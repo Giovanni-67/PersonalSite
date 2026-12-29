@@ -45,7 +45,7 @@ test('offscreen scenes and settled contours stop drawing, then wake on input', a
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   await mountContours(page, true)
-  await expect(page.locator('.nav-shell--glass')).toHaveCount(0)
+  await expect(page.locator('.nav-shell--matte')).toHaveCount(0)
   await page.waitForTimeout(400)
   await page.evaluate(() => { window.sceneDraws = {} })
   await page.mouse.click(1100, 700)
@@ -54,7 +54,8 @@ test('offscreen scenes and settled contours stop drawing, then wake on input', a
   // Exercise the real closing animation and remount of the resting header.
   await dialog.getByRole('button', { name: 'Back To Projects' }).click()
   await expect(dialog).toHaveCount(0, { timeout: 15000 })
-  await expect(page.locator('.nav-shell--glass')).toHaveAttribute('data-glass-ready', '')
+  await expect(page.locator('.nav-shell--matte')).toBeVisible()
+  await expect(page.locator('.nav-shell--matte canvas')).toHaveCount(0)
   await page.mouse.click(1100, 700)
   await expect.poll(() => page.evaluate(() => window.sceneDraws.background || 0)).toBeGreaterThan(0)
   await page.screenshot({ path: '.local/render-lifecycle.png' })

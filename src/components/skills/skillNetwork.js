@@ -4,8 +4,8 @@ export const skillCategories = skills.filter(group => group.label !== 'Spoken la
 const [languages, frameworks, tools, interests] = skillCategories
 const graphCategories = new Map(skillCategories.flatMap(group => group.items.map(name => [name, group.label])))
 const projectLabels = {
-  newton: 'Newton', exam: 'Exam Registration', minecraft: 'Minecraft Server',
-  slo: 'SLO Opportunities', rewind: 'Rewind', redis: 'Redis-like Service',
+  newton: 'Newton', exam: 'Exam Registration', minecraft: 'WindPvP',
+  slo: 'SLO Opportunities', rewind: 'Rewind', redis: 'Redis-inspired Service',
 }
 const stackAliases = { 'Git/GitHub': ['Git', 'GitHub'], 'JavaScript SDK': ['JavaScript'] }
 // These links come from each project's written description and implementation notes.

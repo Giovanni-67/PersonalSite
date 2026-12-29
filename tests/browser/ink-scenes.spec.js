@@ -81,33 +81,9 @@ test('the three monks shift in place and the skiff leaves the splash behind', as
   await expect(skiff.locator('.lost-sword')).toHaveCSS('opacity', '0')
 })
 
-test('lanterns show all names and selecting one identifies its project', async ({ page }) => {
-  await page.goto('/#skills')
-  const names = page.locator('.lanterns button span')
-  await expect(names).toHaveCount(28)
-  expect(
-    await names.evaluateAll((items) =>
-      items.every((el) => getComputedStyle(el).opacity === '1' && el.scrollWidth <= el.clientWidth + 1),
-    ),
-  ).toBe(true)
-  const qwen = page.locator('.lanterns button[aria-label="Qwen"]')
-  await qwen.focus()
-  await page.keyboard.press('Enter')
-  await expect(qwen).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('#skills output')).toContainText('Newton')
-  await page.getByRole('button', { name: 'List', exact: true }).click()
-  await expect(page.locator('.skill-inventory')).toHaveCSS('opacity', '1')
-  await page.getByRole('button', { name: 'Lanterns', exact: true }).click()
-  await expect(qwen).toHaveAttribute('aria-pressed', 'false')
-  await page.locator('.theme-switch').click()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-})
-
 test('a dragged lantern swings independently of its label without selecting it', async ({ page }) => {
   await page.goto('/#skills')
-  const button = page.locator('.lanterns button[aria-label="Python"]')
+  const button = page.locator('.skill-lantern[aria-label="Python"]')
   await button.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.evaluate(() => document.fonts.ready)
   const center = async (locator) => {
@@ -115,7 +91,7 @@ test('a dragged lantern swings independently of its label without selecting it',
     return box.x + box.width / 2
   }
   const lamp = button.locator('canvas')
-  const label = button.locator('span')
+  const label = button.locator('.skill-lantern-label')
   const start = await center(label)
   const { y, height } = await lamp.boundingBox()
   await page.mouse.move(start, y + height / 2)
@@ -130,67 +106,6 @@ test('a dragged lantern swings independently of its label without selecting it',
   await expect(button).toHaveAttribute('aria-pressed', 'true')
 })
 
-for (const width of [390, 1440]) {
-  test(`lanterns fall over the list and reattach after rapid switching at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 })
-    await page.goto('/#skills')
-    const stage = page.locator('#skills .gravity-stage')
-    const list = page.getByRole('button', { name: 'List', exact: true })
-    const hang = page.getByRole('button', { name: 'Lanterns', exact: true })
-    await expect(stage).toHaveAttribute('data-phase', 'hang')
-    await page.evaluate(() => document.fonts.ready)
-    if (width === 390) {
-      for (let i = 0; i < 3; i++) {
-        await list.click()
-        await expect(stage).toHaveAttribute('data-phase', 'list')
-        await expect(stage.locator('.lanterns')).toBeHidden()
-        await expect(stage.locator('.skill-inventory__row').last()).toBeVisible()
-        await hang.click()
-        await expect(stage).toHaveAttribute('data-phase', 'hang')
-        await expect(stage.locator('.lanterns button')).toHaveCount(28)
-        await expect(stage.locator('.skill-inventory')).toBeHidden()
-      }
-      return
-    }
-    const initial = await stage.boundingBox()
-    const lamp = stage.locator('.lanterns canvas').first()
-    const top = (await lamp.boundingBox()).y
-    await list.click()
-    await expect(stage).toHaveAttribute('data-phase', 'fall')
-    await page.waitForFunction(
-      () => {
-        const rows = document.querySelectorAll('#skills .skill-inventory__row')
-        return Number(rows[0].style.opacity) > 0.2 && Number(rows[3].style.opacity) === 0
-      },
-      null,
-      { timeout: 2000 },
-    )
-    expect((await lamp.boundingBox()).y).toBeGreaterThan(top + 25)
-    await expect(stage).toHaveAttribute('data-phase', 'list')
-    await expect(lamp).toBeHidden()
-    await expect(stage.locator('.skill-inventory__row').last()).toHaveCSS('opacity', '1')
-    expect(await stage.boundingBox()).toEqual(initial)
-    await hang.click()
-    await expect(stage).toHaveAttribute('data-phase', 'lift')
-    expect((await lamp.boundingBox()).y).toBeGreaterThan(900)
-    await expect.poll(async () => (await lamp.boundingBox()).y).toBeLessThan(850)
-    await expect(stage).toHaveAttribute('data-phase', 'lift')
-    await list.click()
-    await hang.click()
-    const liftStart = await page.evaluate(() => performance.now())
-    await expect(stage).toHaveAttribute('data-phase', 'hang')
-    expect(await page.evaluate(() => performance.now()) - liftStart).toBeGreaterThan(1800)
-    await expect(stage.locator('.lanterns canvas')).toHaveCount(28)
-    await expect(lamp).toBeVisible()
-    expect(Math.abs((await lamp.boundingBox()).y - top)).toBeLessThan(14)
-    expect(await stage.boundingBox()).toEqual(initial)
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await list.click()
-    expect(await stage.getAttribute('data-phase')).toBe('list')
-    await hang.click()
-    expect(await stage.getAttribute('data-phase')).toBe('hang')
-  })
-}
 for (const theme of ['light', 'dark']) {
   test(`ripples reach both sides of the reflection without painting the bank in ${theme}`, async ({
     page,
@@ -225,7 +140,7 @@ test('the background stories pause out of view and respect motion changes', asyn
     const scene = page.locator('#' + id + ' .ink-life')
     await scene.evaluate(el => el.scrollIntoView({behavior: 'instant', block: 'center'}))
     if (id === 'experience') {
-      await page.getByRole('tablist', { name: 'Experience timeline' }).getByRole('tab').last().click()
+      await page.getByRole('tablist', { name: 'Experience timeline' }).getByRole('tab').filter({hasText:'CSAI Club, Cal Poly'}).click()
       await expect(page.locator('#career-detail')).toContainText('CSAI')
       await expect(scene.locator('.river-tiger')).toBeInViewport({ ratio: .95 })
       await expect(scene.locator('.ink-dragon')).toHaveCount(0)
@@ -257,8 +172,9 @@ for (const width of [320, 1440]) {
     const painting = page.locator('#experience .river')
     const story = painting.locator('.ink-river > *')
     await expect(tabs).toHaveCount(4)
-    await tabs.first().focus()
-    for (const [index, name] of ['lotus-tale', 'stump-tale', 'river-panda', 'river-tiger'].entries()) {
+    await expect(tabs.first()).toHaveAttribute('aria-selected','true')
+    await tabs.first().press('Home')
+    for (const [index, name] of ['stump-tale', 'river-panda', 'lotus-tale', 'river-tiger'].entries()) {
       if (index) await page.keyboard.press('ArrowRight')
       await expect(tabs.nth(index)).toHaveAttribute('aria-selected', 'true')
       await expect(story).toHaveCount(1)
@@ -268,7 +184,7 @@ for (const width of [320, 1440]) {
     }
     await expect(page.getByRole('button', { name: 'Next experience' })).toBeDisabled()
     await page.keyboard.press('Home')
-    await expect(story).toHaveClass('lotus-tale')
+    await expect(story).toHaveClass('stump-tale')
   })
 }
 

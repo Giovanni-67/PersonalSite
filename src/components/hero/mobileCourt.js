@@ -47,7 +47,7 @@ export function mobileCourt(original, root, motion, entered, fallback) {
   try {
     const offscreen = canvas.transferControlToOffscreen()
     original.replaceWith(canvas)
-    worker.postMessage({canvas:offscreen,view:view()},[offscreen])
+    worker.postMessage({canvas:offscreen,view:view(),assetBase:document.baseURI},[offscreen])
   } catch (error) {
     stop()
     throw error

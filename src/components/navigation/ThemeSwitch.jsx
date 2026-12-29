@@ -1,5 +1,3 @@
-import { GlassButton } from '../liquid-glass/glass-button'
-
 export default function ThemeSwitch({ theme, onChange, compact }) {
   const next = theme === 'dark' ? 'light' : 'dark'
   const changeTheme = (event) => {
@@ -15,5 +13,5 @@ export default function ThemeSwitch({ theme, onChange, compact }) {
     document.startViewTransition(apply)
   }
   if (compact) return <button className="phone-theme" onClick={changeTheme}>Switch to {next} mode</button>
-  return <GlassButton material="tinted" pull={false} className="theme-switch glass-theme-control" type="button" aria-label={`Change theme to ${next}`} title={`Switch to ${next} mode`} onClick={changeTheme}>{theme === 'dark' ? 'Light' : 'Dark'}</GlassButton>
+  return <button className="theme-switch free-theme-control" type="button" aria-label={`Change theme to ${next}`} title={`Switch to ${next} mode`} onClick={changeTheme}>{theme === 'dark' ? 'Light' : 'Dark'}</button>
 }

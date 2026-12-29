@@ -12,7 +12,7 @@
     color: var(--ink);
     --nav-fg: var(--ink);
   }
-  .site-header .phone-nav, #phone-links, .phone-select, button.glass-arrow, .phone-trigger, #contact .contact-channel {
+  .site-header .phone-nav, #phone-links, .phone-select, button.glass-arrow, #contact .contact-channel {
     color: var(--ink);
     background: linear-gradient(150deg, #ffffff19, transparent 65%), var(--bone);
     border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
@@ -57,12 +57,6 @@
     background: none;
     margin-top: 6px;
     color: var(--seal);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    #phone-links:not([hidden]) { animation: unfold-menu .2s ease-out; }
-    @keyframes unfold-menu {
-      from { opacity: 0; transform: translateY(-14px) scale(.8); }
-    }
   }
   .phone-select {
     min-width: 0;
@@ -156,8 +150,7 @@
     pointer-events: none;
   }
   .phone-scroll-copy strong { font-size: clamp(1.35rem, 6vw, 2rem); line-height: 1.12; }
-  .phone-scroll-copy p { margin-top: .8rem; font-size: 1rem; line-height: 1.38; }
-  #work .work-summary p, #work .work-link-text-arrow { display: none; }
+  #work .work-link-text-arrow { display: none; }
   #work .work-link-arrow { display: inline-block; }
   #skills { padding-bottom: 1rem; }
   #contact .contact-channel { border-radius: 32px; }

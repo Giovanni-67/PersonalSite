@@ -4,7 +4,7 @@ const records = {
     source: 'https://github.com/Giovanni-67/newton',
     problem: 'A student can know where they got stuck without knowing how to describe the mistake to a tutor.',
     decision: 'Keep recognition and verification separate. A student reviews the transcription before a deterministic checker evaluates the two sides using exact rational arithmetic.',
-    limit: 'Independent verification covers distributive-property expansions. Voice tutoring runs in local development. Signed-in learning history stores derived observations.',
+    limit: 'The deployed demo verifies supported distributive-property expansions. An expanded local checker supports selected tasks from arithmetic through Calculus I; broader handwriting accuracy is unmeasured. Voice tutoring runs locally. Signed-in learning history stores derived observations.',
     layers: [
       ['Whiteboard', 'Excalidraw supplies the handwritten input. A worksheet can sit alongside as a reference.'],
       ['Recognition & Review', 'Groq-hosted Qwen transcribes the handwriting. The student compares and confirms the draft, including any mistakes.'],
@@ -20,7 +20,7 @@ const records = {
     photo: 'exam-registration.webp', alt: 'Students seated at desks in an examination room.', source: 'https://github.com/Giovanni-67/ExamRegistration',
     problem: 'Students need to choose an available exam session while instructors manage sessions and capacity.',
     decision: 'The registration route checks the student’s existing reservation and rechecks capacity under a database lock before inserting a new registration.',
-    limit: 'The example uses one fictional session and a local seat count. The full application requires sign-in and a configured database.',
+    limit: 'The example uses one fictional session and a local seat count. The full application requires sign-in and a configured database; the public demo is not deployed.',
     layers: [
       ['Student Portal', 'A signed-in student chooses an exam session from the available appointments.'],
       ['Flask Registration', 'The route checks for an existing booking, then checks session capacity before creating a new booking.'],
@@ -67,10 +67,10 @@ const records = {
     photo: 'rewind.webp', alt: 'An illustration of a figure inspecting a display through a magnifying glass.',
     problem: 'A bug report can leave developers without the sequence of events needed to reproduce a failure. Browser activity can also contain sensitive information.',
     decision: 'The proposed SDK redacts sensitive input before a timeline is stored or sent for analysis. The planned analysis and reproduction steps consume that sanitized timeline.',
-    limit: 'Rewind is in development. This example uses fictional events and a prewritten test illustration. It captures no visitor activity and calls no external model.',
+    limit: 'Rewind is a design concept, not a released product. This example uses fictional events and a prewritten test illustration. It captures no visitor activity and calls no external model.',
     layers: [
       ['Browser Events', 'The planned SDK captures interactions and errors leading up to a failure.'],
-      ['Privacy Filter', 'Sensitive input is removed before downstream storage or transmission.'],
+      ['Privacy Filter', 'The proposed privacy filter would remove sensitive input before downstream storage or transmission.'],
       ['Test Draft', 'The design uses Gemini to draft a Playwright reproduction from a sanitized timeline for a controlled environment.'],
     ],
     question: 'Choose A Sample Failure', action: 'Trace Sample Failure',
@@ -83,7 +83,7 @@ const records = {
     photo: 'redis.webp', alt: 'A diagram of network service data structures.',
     problem: 'When multiple clients operate on the same key, the order in which requests are handled changes what each client observes.',
     decision: 'A threaded TCP service accepts commands from multiple clients and persists data in JSON. This example varies the order of SET and GET on an initially empty key.',
-    limit: 'The examples illustrate two possible orders. They use local state and make no guarantee about lock behavior or production throughput.',
+    limit: 'This simplified Redis-inspired learning project is not Redis itself. The examples show two possible local request orders, with no guarantee about lock behavior or production throughput.',
     layers: [
       ['TCP Clients', 'Two clients submit commands that refer to the same key.'],
       ['Command Service', 'The server supports PING, SET, GET, and DEL. Multiple clients can connect through threads.'],
