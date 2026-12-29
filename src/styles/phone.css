@@ -87,19 +87,20 @@
     background-position: right top;
     opacity: .23;
   }
-  /* On a narrow screen the two distinct object groups get their own crop.
-     This shows the brushes and paper first, then the inkstone and inkstick. */
+  /* Keep the upper brush-and-paper painting; the lower coursework gets a
+     separate bound bamboo-slip manuscript, scaled as a complete object. */
   #education::after {
-    inset: auto 0 1.5rem;
-    height: 460px;
-    background: url('/assets/ink/scholar-treasures.webp') left bottom / auto 100% no-repeat;
-    mask: linear-gradient(to bottom, transparent, black 85px, black calc(100% - 90px), transparent);
-    opacity: .20;
+    inset: auto 0 2.5rem;
+    height: 340px;
+    background: url('/assets/ink/bamboo-manuscript.webp') center / contain no-repeat;
+    mask: linear-gradient(to bottom, transparent, black 38px, black calc(100% - 38px), transparent);
+    opacity: .40;
   }
   #education:not([data-art-ready])::after { background-image:none !important; }
-  :root[data-theme] #education.academic::after { filter:url(#paper-balance) saturate(.8); }
+  :root[data-theme] #education.academic::after { filter:saturate(.88); }
   :root[data-theme=dark] #education.academic::after {
-    filter:url(#paper-balance) saturate(.8) invert(1) hue-rotate(180deg);
+    filter:url(#bamboo-paper-cutout) invert(1) hue-rotate(180deg) saturate(.95) brightness(1.25);
+    opacity: .52;
   }
   :root[data-theme] :is(#work, #education, #skills)::before { filter: none; }
   :root[data-theme=dark] :is(#work, #education, #skills)::before {

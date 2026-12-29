@@ -134,6 +134,19 @@ export default function Education() {
   }, [])
 
   return <section id="education" className="academic" aria-labelledby="education-heading">
+    {/* Lift the nearly-white paper from the night rendition so only manuscript
+        pigments remain; a pale image rectangle must not darken the page. */}
+    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+      <filter id="bamboo-paper-cutout" colorInterpolationFilters="sRGB">
+        <feColorMatrix values="1 0 0 0 0
+                               0 1 0 0 0
+                               0 0 1 0 0
+                               -.2126 -.7152 -.0722 1 0" />
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="3" intercept="-.22" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
     <BrushScript name="craft" />
     <div className="academic-width academic__sheet" ref={sheet}>
       <h2 id="education-heading" className="academic-heading">Education</h2>

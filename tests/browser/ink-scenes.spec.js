@@ -386,28 +386,32 @@ for(const width of [390,320])for(const theme of ['light','dark'])test('the mobil
   expect(tones[3]).toBeGreaterThan(tones[0]+8)
 })
 
-for(const width of [1440,390,320])test('scholar tools preserve their proportions and separate margin crops at '+width,async({page})=>{
+for(const width of [1440,390,320])for(const theme of ['light','dark'])test('scholar brushes and mobile bamboo manuscript preserve their proportions at '+width+' '+theme,async({page})=>{
   await page.setViewportSize({width,height:844})
+  await page.emulateMedia({colorScheme:theme,reducedMotion:'reduce'})
   await page.goto('/#education')
   const education=page.locator('#education')
   await expect.poll(()=>education.evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('scholar-treasures.webp')
   const art=await education.evaluate(el=>['::before','::after'].map(pseudo=>{
     const paint=getComputedStyle(el,pseudo)
-    return {image:paint.backgroundImage,size:paint.backgroundSize,position:paint.backgroundPosition,animation:paint.animationName,pointer:paint.pointerEvents}
+    return {image:paint.backgroundImage,size:paint.backgroundSize,position:paint.backgroundPosition,animation:paint.animationName,pointer:paint.pointerEvents,filter:paint.filter}
   }))
   expect(art[0].animation).toBe('none')
   expect(art[0].pointer).toBe('none')
   if(width<=720){
     expect(art[0].size).toBe('auto 100%')
-    expect(art[0].position).toBe('100% 0%')
-    expect(art[1].image).toContain('scholar-treasures.webp')
-    expect(art[1].size).toBe('auto 100%')
-    expect(art[1].position).toBe('0% 100%')
+    expect(art[0].position).toMatch(/^100% 0(?:px|%)$/)
+    expect(art[1].image).toContain('bamboo-manuscript.webp')
+    expect(art[1].size).toBe('contain')
+    expect(art[1].position).toBe('50% 50%')
+    expect(art[1].pointer).toBe('none')
+    if(theme==='dark') expect(art[1].filter).toContain('bamboo-paper-cutout')
   }else{
     expect(art[0].size).toBe('100% auto')
-    expect(art[1].image).not.toContain('scholar-treasures.webp')
+    expect(art[1].image).not.toContain('bamboo-manuscript.webp')
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0)
   await expect(education.getByRole('heading',{name:'Education',exact:true})).toBeVisible()
   await expect(education.getByRole('heading',{name:'Relevant Coursework'})).toBeVisible()
+  await expect(education.locator('.coursework button')).toHaveCount(8)
 })
