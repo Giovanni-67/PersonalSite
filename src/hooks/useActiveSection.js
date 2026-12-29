@@ -39,8 +39,9 @@ export function useActiveSection(sectionIds) {
       select(target)
       schedule()
     }
-    let animation = 0
+    let animation = 0, galleryCheck = 0
     travel.current = id => {
+      clearTimeout(galleryCheck)
       cancelAnimationFrame(animation)
       const target = sections.find(section => section.id === id)
       if (!target) return
@@ -63,6 +64,7 @@ export function useActiveSection(sectionIds) {
       step(start)
     }
     const cancel = () => {
+      clearTimeout(galleryCheck)
       cancelAnimationFrame(animation)
       animation = 0
       // Stop the native smooth scroll before handing control back to user input.
@@ -71,6 +73,7 @@ export function useActiveSection(sectionIds) {
       schedule()
     }
     const onWheel = event => {
+      clearTimeout(galleryCheck)
       cancelAnimationFrame(animation)
       animation = 0
       if (destination && event.cancelable && !event.ctrlKey && event.deltaY && Math.abs(destination.getBoundingClientRect().top)>2) {
@@ -98,16 +101,18 @@ export function useActiveSection(sectionIds) {
       }
     }
     const resetTouch = () => { touchOrigin = null }
-    // A focus scroll can expose the controls while leaving the poster offscreen.
-    // Only an explicit gallery interaction can restart a finished journey.
+    // Focus can scroll a gallery button into view before the poster arrives.
+    // Check once after the click and any active journey have both settled.
     const alignGallery = event => {
-      const tools = event.target.closest?.('#work .work-tools')
-      if (!tools || animation || location.hash !== '#work') return
-      const work = tools.closest('#work')
-      const action = work.querySelector('.work-wall a')
-      if (work.getBoundingClientRect().top > 2 && action?.getBoundingClientRect().bottom > innerHeight) {
-        travel.current('work')
+      if (!event.target.closest?.('#work .work-tools') || location.hash !== '#work') return
+      clearTimeout(galleryCheck)
+      const check = () => {
+        if (location.hash !== '#work') return
+        if (animation) { galleryCheck = setTimeout(check, 50); return }
+        const top = document.getElementById('work')?.getBoundingClientRect().top
+        if (top > 2) travel.current('work')
       }
+      galleryCheck = setTimeout(check, 100)
     }
     const onPointerDown = event => {
       // Clicking a control during the journey is not a scroll gesture.
@@ -122,7 +127,7 @@ export function useActiveSection(sectionIds) {
     }
     // Record the selected link before the browser starts scrolling.
     document.addEventListener('click', navigate, true)
-    document.addEventListener('click', alignGallery)
+    document.addEventListener('click', alignGallery, true)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', cancel)
     window.addEventListener('wheel', onWheel, { passive: false })
@@ -135,12 +140,13 @@ export function useActiveSection(sectionIds) {
     window.addEventListener('popstate', cancel)
     update()
     return () => {
+      clearTimeout(galleryCheck)
       cancelAnimationFrame(animation)
       window.removeEventListener('popstate', cancel)
       handoff.disconnect()
       cancelAnimationFrame(frame)
       document.removeEventListener('click', navigate, true)
-      document.removeEventListener('click', alignGallery)
+      document.removeEventListener('click', alignGallery, true)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', cancel)
       window.removeEventListener('wheel', onWheel)
