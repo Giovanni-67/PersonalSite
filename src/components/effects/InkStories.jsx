@@ -221,7 +221,8 @@ function WindWheel() {
 
 export function LotusRider() {
   return (
-    <svg className="lotus-tale" viewBox="0 0 190 100">
+    <div className="lotus-tale">
+    <svg viewBox="0 0 190 100">
       <g transform="translate(46 84)">
         <g className="river-lotus">
           <path fill="currentColor" opacity=".34" d="M-40 1Q0 -1 40 0L8 2L21 4L-19 3L-8 2Z" />
@@ -232,6 +233,8 @@ export function LotusRider() {
           <path fill="#bb6661" d="M0 0Q-4 -5 0 -13Q3 -5 0 0M-3 4L18 3L10 5L-12 6Z" />
         </g>
       </g>
+      </svg>
+    <svg className="lotus-flight" viewBox="0 0 190 100">
       <g className="rider">
         <g transform="scale(.25)" fill="#2b2527" strokeLinejoin="round">
           <g className="trailing-leg">
@@ -274,5 +277,6 @@ export function LotusRider() {
         </g>
       </g>
     </svg>
+    </div>
   )
 }
