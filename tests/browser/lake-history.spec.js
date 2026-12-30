@@ -51,7 +51,7 @@ for (const event of ['pageshow','visibilitychange','contextrestored']) {
 
 test('normal back and forward navigation keeps the Contact lake and links', async ({page}) => {
   await page.goto('/#about')
-  await page.goto('/#contact')
+  await page.getByRole('radio',{name:'Contact',exact:true}).click()
   const lake = page.locator('canvas.lake')
   await expect.poll(async () => (await pixel(lake))[3],{timeout:15000}).toBe(255)
   const base = await painting(lake)
