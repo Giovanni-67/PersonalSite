@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react'
 const base = import.meta.env.BASE_URL + 'assets/ink/'
 
 // Follow the painted shore in native image coordinates.
-const bank = [[0,.72],[.24,.72],[.25,.86],[.37,.86],[.385,.72],[.58,.71],[.72,.755],[1,.76]]
+// The painted skiff is removed below; keep the waterline continuous through its former footprint.
+const bank = [[0,.72],[.385,.72],[.58,.71],[.72,.755],[1,.76]]
 function shore(u) {
   const x=Math.max(0,Math.min(1,u))
   for(let i=1;i<bank.length;i++){
