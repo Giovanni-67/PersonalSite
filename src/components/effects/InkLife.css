@@ -315,9 +315,10 @@
   --leaf: #465655;
   filter: saturate(.72) brightness(.83) blur(clamp(.22px, .03vw, .85px));
 }
-/* Scale with the landscape so the full hop stays in the clearing above the bridge. */
+/* Keep the entire hop on the near bank, inside the mobile crop. */
 [data-theme='dark'] .stump-tale { --cloth: #ed8439; --sleeve: #ffb35e; }
-.stump-tale { left: 24.65%; top: 52.5%; width: 6%; }
+.stump-tale { left: 27%; top: 76%; width: 8%; opacity: .98; filter: saturate(.94); }
+[data-theme=dark] .stump-tale { filter: brightness(1.08); }
 .river-panda { left: 41.35%; top: 81%; width: 2.7%; }
 .river-tiger { opacity: .94; left: 67.6%; top: 79%; width: 4.65%; }
 .panda-chew { transform-origin: 46px 47px; animation: nibble 4s ease-in-out infinite; }
