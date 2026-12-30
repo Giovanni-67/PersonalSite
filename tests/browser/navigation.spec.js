@@ -115,8 +115,11 @@ test('a project control click during Work navigation does not strand the page; w
 })
 
 test('a gallery activation recovers either side of a displaced Work landing', async ({page}) => {
-  await page.getByRole('link',{name:'Skip to About'}).press('Enter')
-  await openNavLink(page, 'Work')
+  // This test needs the gallery's native, settled landing, not an in-flight section journey.
+  // The separate Skip and Work navigation tests cover the new route through About.
+  await page.goto('about:blank')
+  await page.goto('/#work')
+  await page.evaluate(() => document.fonts.ready)
   const work = page.locator('#work')
   for (const offset of [-220, 48]) {
     // Wait for the previous journey to release its final frames before displacing it.
