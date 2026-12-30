@@ -115,11 +115,11 @@
   .skill-chooser .portfolio-trigger svg { transition:transform .18s cubic-bezier(.2,.8,.2,1); }
   .skill-chooser .portfolio-trigger[data-open] svg { transform:rotate(180deg); }
 }
-/* Reuse the scholar's window and blossoming branches. Their scale and
+/* Keep each blossom margin at its natural proportion. Its scale and
    vertical origin stay stable while cards and filtered rows fold. */
 #skills.skill-grouped { --skill-paint-height:max(760px,100svh); }
 #skills.skill-grouped .skill-section__inner { position:relative; z-index:1; }
-#skills.skill-grouped .ink-grove { bottom:auto; height:var(--skill-paint-height); }
+#skills.skill-grouped .ink-grove { bottom:0; height:auto; }
 :root[data-theme] #skills.skill-grouped::before {
   opacity:.52; background-size:max(100%,calc(var(--skill-paint-height) * 2)) var(--skill-paint-height);
   background-position:center var(--skill-art-offset,0px);
@@ -194,3 +194,32 @@
 .skill-groups[data-catching] .skill-lantern-lane {overflow:clip;overflow-clip-margin:6px}
 .skill-groups[data-catching] .skill-lantern-label {animation:hook-label .7s both}
 @keyframes hook-label {0%,76%{opacity:0}100%{opacity:1}}
+
+/* Desktop: remove the window side of the academy painting, and let the two
+   existing blossom trees frame one garden at their native proportions. */
+@media(min-width:721px) {
+  :root[data-theme] #skills.skill-grouped::before {
+    mask-image:linear-gradient(90deg,transparent 65%,#000 95%),linear-gradient(to bottom,transparent,#000 95px,#000 calc(100% - 95px),transparent);
+  }
+  :root[data-theme] #skills.skill-grouped[data-art-ready]::after,
+  :root[data-theme] #skills.skill-grouped[data-art-ready]:has(.skill-groups[data-project-filter='all'])::after {
+    content:'';
+    position:absolute; z-index:-1; pointer-events:none;
+    inset:0; height:auto;
+    background:url('/assets/ink/skills-lower-blossom.webp') no-repeat left var(--skill-art-offset,0px)/auto var(--skill-paint-height);
+    opacity:.44; filter:url(#paper-balance);
+    mask-image:linear-gradient(90deg,#000,#000 6%,transparent 38%),linear-gradient(to bottom,transparent,#000 85px,#000 calc(100% - 75px),transparent);
+    mask-size:100% var(--skill-paint-height);
+    mask-position:center var(--skill-art-offset,0px);
+    mask-repeat:no-repeat; mask-composite:intersect;
+  }
+  :root[data-theme=dark] #skills.skill-grouped[data-art-ready]::after,
+  :root[data-theme=dark] #skills.skill-grouped[data-art-ready]:has(.skill-groups[data-project-filter='all'])::after {
+    opacity:.38; filter:url(#paper-balance) invert(1) hue-rotate(180deg);
+  }
+}
+@media(min-width:721px) and (max-width:1199px) {
+  :root[data-theme] #skills.skill-grouped::before {
+    background-position:right var(--skill-art-offset,0px);
+  }
+}

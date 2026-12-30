@@ -424,3 +424,33 @@
   .ink-lake .skiff { transform: translate(125px, 36px); opacity: 1; }
   .ink-lake :is(.sword-ring,.boat-notch,.lost-sword) { opacity: 0; }
 }
+
+/* Three existing leaves on each margin: offset their origins and mirror
+   the drift towards the centre. No new SVGs or animation loop. */
+#skills .ink-leaf {
+  --leaf-direction: 1;
+  top: calc(var(--skill-paint-height) * .2);
+  animation-name: drift-skill-leaf;
+  color: #637a6e;
+}
+#skills .ink-leaf:nth-child(even) {
+  --leaf-direction: -1;
+  top: calc(var(--skill-paint-height) * .12);
+  color: #bd743d;
+}
+[data-theme='dark'] #skills .ink-leaf:nth-child(odd) { color: #a5c1a8; }
+@keyframes drift-skill-leaf {
+  0% { opacity: 0; transform: rotate(12deg); }
+  14% { opacity: .58; transform: translate(calc(var(--leaf-direction) * 2vw), 8vh) rotate(66deg); }
+  27% { transform: translate(calc(var(--leaf-direction) * 4vw), 19vh) rotate(-35deg) scaleY(.54); }
+  43% { opacity: .38; transform: translate(calc(var(--leaf-direction) * 2vw), 33vh) rotate(38deg); }
+  60%, 100% { opacity: 0; transform: translate(calc(var(--leaf-direction) * 5vw), 52vh) rotate(-72deg); }
+}
+@media (max-width: 720px) {
+  #skills:has(.skill-groups[data-project-filter='all']) .ink-leaf:nth-child(odd) {
+    top: max(12%,calc(100% - min(52%,var(--skill-paint-height)) + 55px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #skills .ink-leaf { animation: none; }
+}

@@ -355,7 +355,7 @@ test('all six audited project links open their matching case-study dialog',async
   }
 })
 
-for(const width of [1440,390,320])test('the lower blossom stays proportionate and belongs to the full skills inventory at '+width,async({page})=>{
+for(const width of [1440,390,320])test('the blossom stays proportionate across views and follows the responsive layout at '+width,async({page})=>{
   await page.setViewportSize({width,height:844})
   await page.goto('/#skills')
   const section=page.locator('#skills')
@@ -365,10 +365,16 @@ for(const width of [1440,390,320])test('the lower blossom stays proportionate an
   })
   await expect.poll(async()=>(await read()).image).toContain('skills-lower-blossom.webp')
   const initial=await read()
-  expect(initial.size).toBe('auto 100%')
-  expect(initial.position).toBe('0% 100%')
+  if(width>720){
+    expect(initial.size).toBe('auto 844px')
+    expect(initial.position).toBe('0% 0px')
+    expect(initial.lowerHeight/initial.sectionHeight).toBeCloseTo(1,2)
+  }else{
+    expect(initial.size).toBe('auto 100%')
+    expect(initial.position).toBe('0% 100%')
+    expect(initial.lowerHeight/initial.sectionHeight).toBeLessThanOrEqual(.521)
+  }
   expect(initial.anim).toBe('none')
-  expect(initial.lowerHeight/initial.sectionHeight).toBeLessThanOrEqual(.521)
   expect(initial.overflow).toBe(0)
   await section.getByRole('button',{name:'Lanterns',exact:true}).click()
   await expect(section.locator('.skill-lantern')).toHaveCount(25)
@@ -379,6 +385,9 @@ for(const width of [1440,390,320])test('the lower blossom stays proportionate an
     await filter.click()
     await page.getByRole('option',{name:'Newton — AI Study Companion'}).click()
   }
-  await expect.poll(async()=>(await read()).image).toBe('none')
+  if(width>720){
+    await expect.poll(async()=>(await read()).image).toContain('skills-lower-blossom.webp')
+    expect((await read()).size).toBe(initial.size)
+  }else await expect.poll(async()=>(await read()).image).toBe('none')
   expect(await section.locator('.skill-lantern').count()).toBeGreaterThan(0)
 })

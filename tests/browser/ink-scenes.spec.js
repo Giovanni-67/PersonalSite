@@ -416,3 +416,81 @@ for(const width of [1440,390,320])for(const theme of ['light','dark'])test('scho
   await expect(education.getByRole('heading',{name:'Relevant Coursework'})).toBeVisible()
   await expect(education.locator('.coursework button')).toHaveCount(8)
 })
+
+for (const viewport of [{width:1440,height:900}, {width:390,height:844}]) {
+  for (const colorScheme of ['light','dark']) {
+    test.describe(`paired artwork ${viewport.width} ${colorScheme}`, () => {
+      test.use({viewport,colorScheme,reducedMotion:'reduce',isMobile:viewport.width<721,hasTouch:viewport.width<721})
+      test('Education keeps the brushes and Skills keeps both blossom margins', async ({page}) => {
+        await page.goto('/#education')
+        const education=page.locator('#education')
+        await education.scrollIntoViewIfNeeded()
+        await expect(education).toHaveAttribute('data-art-ready','')
+        const readPaint=(section,part)=>section.evaluate((node,pseudo)=>{
+          const css=getComputedStyle(node,pseudo)
+          return {image:css.backgroundImage,mask:css.maskImage,size:css.backgroundSize,position:css.position,pointer:css.pointerEvents}
+        },part)
+        const right=await readPaint(education,'::before')
+        const left=await readPaint(education,'::after')
+        expect(right.image).toContain('scholar-treasures.webp')
+        if(viewport.width>800) {
+          expect(left.image).toContain('academy.webp')
+          expect(left.size).toBe('auto 100%')
+          expect(left.pointer).toBe('none')
+          expect(right.mask).toContain('61%')
+        } else {
+          const course=await readPaint(education.locator('.academic__courses'),'::before')
+          expect(course.image).toContain('bamboo-manuscript.webp')
+          expect(left.image).not.toContain('academy.webp')
+        }
+        const skills=page.locator('#skills')
+        await skills.scrollIntoViewIfNeeded()
+        await expect(skills).toHaveAttribute('data-art-ready','')
+        const coral=await readPaint(skills,'::before')
+        const cooler=await readPaint(skills,'::after')
+        expect(coral.image).toContain('academy.webp')
+        expect(cooler.image).toContain('skills-lower-blossom.webp')
+        expect(cooler.pointer).toBe('none')
+        expect(cooler.size).toMatch(/^auto /)
+        if(viewport.width>720) expect(coral.mask).toContain('65%')
+        await expect(skills.getByRole('button',{name:'List',exact:true})).toHaveAttribute('aria-pressed','true')
+        await expect(skills.locator('.ink-leaf')).toHaveCount(6)
+        await expect(skills.locator('.ink-butterfly')).toHaveCount(2)
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0)
+      })
+    })
+  }
+}
+
+test('Skills leaves drift in from both garden margins without adding particles', async ({page}) => {
+  await page.goto('/#skills')
+  const grove=page.locator('#skills .ink-grove')
+  await grove.scrollIntoViewIfNeeded()
+  await expect(grove).toHaveAttribute('data-playing','')
+  const metrics = await grove.evaluate(el=>{
+    const leaves=[...el.querySelectorAll('.ink-leaf')]
+    function sample(time){
+      for(const leaf of leaves) for(const animation of leaf.getAnimations()){
+        animation.pause()
+        animation.effect.updateTiming({delay:0})
+        animation.currentTime=time
+      }
+      return leaves.slice(0,2).map(leaf=>{
+        const style=getComputedStyle(leaf)
+        const matrix=new DOMMatrix(style.transform)
+        return {x:matrix.m41,y:matrix.m42,opacity:Number(style.opacity)}
+      })
+    }
+    return {count:leaves.length,early:sample(1000),later:sample(4300)}
+  })
+  expect(metrics.count).toBe(6)
+  expect(metrics.later[0].x).toBeGreaterThan(0)
+  expect(metrics.later[1].x).toBeLessThan(0)
+  for(const i of [0,1]){
+    expect(metrics.later[i].y).toBeGreaterThan(metrics.early[i].y)
+    expect(metrics.later[i].opacity).toBeGreaterThan(.3)
+  }
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect(grove).toBeHidden()
+  await expect(grove).not.toHaveAttribute('data-playing','')
+})

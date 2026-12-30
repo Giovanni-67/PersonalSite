@@ -919,3 +919,27 @@
 #skills:not([data-art-ready])::before {
   background-image: none !important;
 }
+
+/* In the two-column Education layout, retain the brushes and paper at
+   right and move the academy window and desk to the left. */
+@media (min-width: 801px) {
+  #education::before {
+    mask: linear-gradient(to bottom, transparent, black 90px, black calc(100% - 100px), transparent), linear-gradient(to right, transparent 61%, black 94%);
+    mask-composite: intersect;
+    opacity: .34;
+  }
+  #education::after {
+    inset: clamp(5rem, 8vw, 8rem) 0 auto;
+    height: min(100%, var(--education-paint-height));
+    background: url('/assets/ink/academy.webp') left center / auto 100% no-repeat;
+    mask: linear-gradient(to bottom, transparent, black 90px, black calc(100% - 100px), transparent), linear-gradient(to right, black 5%, transparent 39%);
+    mask-composite: intersect;
+    opacity: .40;
+    filter: url(#paper-balance) saturate(.8);
+  }
+  [data-theme='dark'] #education::after {
+    filter: url(#paper-balance) saturate(.8) invert(1) hue-rotate(180deg);
+    opacity: .34;
+  }
+  #education:not([data-art-ready])::after { background-image: none !important; }
+}
