@@ -179,26 +179,28 @@ export function MarkedBoat() {
 // 守株待兔. One rabbit passes. The farmer waits by the stump alone.
 export function WaitingFarmer() {
   return (
-    <svg className="stump-tale" viewBox="0 0 140 54" fill="#725338" stroke="#594430" strokeWidth=".9" strokeLinejoin="round">
+    <svg className="stump-tale" viewBox="0 0 140 54" fill="#54381f" stroke="#2f251e" strokeWidth="1.25" strokeLinejoin="round">
       <path fill="var(--ground)" stroke="none" d="M0 47Q27 39 41 43T85 40Q113 35 140 46L119 49L96 48L69 51L72 48L34 50L43 47Z" />
       <path fill="var(--leaf)" opacity=".75" stroke="none" d="M1 47L14 48L26 45L24 48L44 49L38 51L16 50ZM80 48L94 46L107 49L119 46L134 47L124 51L110 50L100 53Z" />
       <path fill="none" opacity=".55" d="M10 47l23 -2m4 3l23 -2m5 2l30 -2m5 1l22 -2" />
       <path d="M75 47Q85 43 82 33L78 29L84 32L84 28L93 27L91 36L98 31L92 39Q91 44 99 46L89 45L86 48L85 45Z" />
       <ellipse cx="88.5" cy="28" rx="5" ry="1.5" fill="#dfb986" />
-      <path fill="#a68553" d="M108 33Q96 32 99 37L104 43L101 46H109L107 39Q117 42 117 36Z" />
-      <path fill="#526a65" d="M108 37L101 39L100 45H96Q94 47 105 46L106 42L115 40L116 36Z" />
-      <path fill="none" strokeWidth="1.7" d="M120 46L125 18L131 21" />
-      <g className="farmer">
-        <path fill="var(--cloth, #557575)" d="M106 23Q116 20 118 38L105 36L106 31L100 30Z" />
-        <path fill="#b26542" d="M106 32L117 34L117 36L105 34Z" />
-        <path fill="#e1b686" d="M104 17L112 18L110 24Q102 25 104 17M104 27L102 23L105 22L107 27Z" />
-        <path fill="var(--sleeve, #79918a)" d="M112 26Q109 33 101 31L102 26L106 27L109 25" />
-        <path fill="#ba8a4f" d="M97 21L108 13L120 19Q108 22 97 21Z" />
-        <path fill="none" stroke="#efd299" d="M102 19L108 15L114 18M108 15L106 19" />
+      <g transform="translate(108 46) scale(1.16) translate(-108 -46)">
+        <path fill="#a68553" d="M108 33Q96 32 99 37L104 43L101 46H109L107 39Q117 42 117 36Z" />
+        <path fill="var(--trousers)" d="M108 37L101 39L100 45H96Q94 47 105 46L106 42L115 40L116 36Z" />
+        <path fill="none" strokeWidth="1.7" d="M120 46L125 18L131 21" />
+        <g className="farmer">
+          <path fill="var(--cloth, #557575)" d="M106 23Q116 20 118 38L105 36L106 31L100 30Z" />
+          <path fill="#b26542" d="M106 32L117 34L117 36L105 34Z" />
+          <path fill="#e1b686" d="M104 17L112 18L110 24Q102 25 104 17M104 27L102 23L105 22L107 27Z" />
+          <path fill="var(--sleeve, #79918a)" d="M112 26Q109 33 101 31L102 26L106 27L109 25" />
+          <path fill="var(--straw)" d="M97 21L108 13L120 19Q108 22 97 21Z" />
+          <path fill="none" stroke="#efd299" d="M102 19L108 15L114 18M108 15L106 19" />
+        </g>
       </g>
-      <g className="hare" fill="#ead6ab">
-        <path d="M-5 -5Q-5 -11 2 -7L4 -9Q-3 -16 1 -15L6 -10Q4 -17 7 -16L8 -9Q15 -4 6 -5L4 -2L9 0H2L-1 -2L-7 0L-5 -4Q-11 -3 -9 -7Z" />
-        <circle cx="8" cy="-7" r=".7" />
+      <g className="hare" fill="#fff5d9" strokeWidth="1.5">
+        <path d="M-9 -6Q-8 -14 1 -10L3 -12Q-6 -23 -1 -21L6 -14Q4 -24 8 -22L9 -13Q18 -6 8 -6L5 -3L11 0H2L-1 -2L-9 0L-6 -5Q-15 -3 -12 -10Z" />
+        <circle cx="9" cy="-10" r="1" fill="#281d18" />
       </g>
       <path fill="var(--leaf)" stroke="none" d="M2 48L0 39L6 45L5 35L10 44L17 39L12 48ZM74 48L69 42L76 45L76 39L80 47ZM117 49L112 43L121 46L129 35L126 44L138 40L129 48Z" />
     </svg>
