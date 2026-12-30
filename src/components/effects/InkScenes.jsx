@@ -77,6 +77,7 @@ function LakeSurface() {
     let photo,
       frame,
       active = false,
+      lost = false,
       marks = [],
       width = 0,
       height = 0
@@ -85,13 +86,15 @@ function LakeSurface() {
     const waterline=x=>placement.y+shore((x-placement.x)/placement.w)*placement.h
     const draw = (now) => {
       frame = 0
-      if (!photo?.naturalWidth || !width || !height) return
+      if (lost || ctx.isContextLost?.() || !photo?.naturalWidth || !width || !height) return
       if (marks.length && now - previous < 15) return queue()
       previous = now
       if (!placement || original.width !== width || original.height !== height) {
         original.width = width
         original.height = height
         const background = original.getContext('2d')
+        // Rebuild the water patch too: a suspended browser can reclaim either bitmap.
+        featherCrop(clearWater,photo,skiffBox.x+210,skiffBox.y)
         placement=coverPainting(photo,width,height)
         background.drawImage(photo,placement.x,placement.y,placement.w,placement.h)
         const {x,y,w,h}=skiffBox, scale=placement.w/photo.naturalWidth
@@ -127,7 +130,29 @@ function LakeSurface() {
       queue()
     }
     const queue = () => {
-      if (!frame) frame = requestAnimationFrame(draw)
+      if (!lost && !frame) frame = requestAnimationFrame(draw)
+    }
+    // History restoration or a reclaimed backing store need a full repaint;
+    // an ordinary ripple restores only its dirty rectangle.
+    const invalidate = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      placement = null
+      marks = []
+      dirty = null
+      previous = 0
+      queue()
+    }
+    const contextLost = () => {
+      lost = true
+      invalidate()
+    }
+    const contextRestored = () => {
+      lost = false
+      invalidate()
+    }
+    const visibilityChanged = () => {
+      if (document.visibilityState === 'visible') invalidate()
     }
     const layout = () => {
       const scale = Math.min(1.5, devicePixelRatio, 1920 / Math.max(1, canvas.clientWidth))
@@ -167,9 +192,7 @@ function LakeSurface() {
       marks = []
       photo = new Image()
       photo.onload = () => {
-        featherCrop(clearWater,photo,skiffBox.x+210,skiffBox.y)
-        original.width = 0
-        queue()
+        invalidate()
       }
       photo.src = url
     }
@@ -185,10 +208,18 @@ function LakeSurface() {
     )
     visible.observe(area)
     area.addEventListener('pointermove', move)
+    window.addEventListener('pageshow', invalidate)
+    document.addEventListener('visibilitychange', visibilityChanged)
+    canvas.addEventListener('contextlost', contextLost)
+    canvas.addEventListener('contextrestored', contextRestored)
     return () => {
       if (photo) photo.onload = null
       cancelAnimationFrame(frame)
       area.removeEventListener('pointermove', move)
+      window.removeEventListener('pageshow', invalidate)
+      document.removeEventListener('visibilitychange', visibilityChanged)
+      canvas.removeEventListener('contextlost', contextLost)
+      canvas.removeEventListener('contextrestored', contextRestored)
       size.disconnect()
       visible.disconnect()
     }
