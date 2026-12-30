@@ -186,8 +186,9 @@ test('water interaction leaves the cleared lake plate unchanged and honors reduc
   await page.mouse.move(r.x+dx+w*.31,r.y+dy+h*.55)
   const before=await painting()
   await page.mouse.move(r.x+dx+w*.31,r.y+dy+h*.80)
-  await page.waitForTimeout(450)
-  expect(await painting()).toBe(before)
+  // Open water where the painted skiff used to be must respond, then settle back to the same plate.
+  await expect.poll(async()=>await painting()!==before,{timeout:1000}).toBe(true)
+  await expect.poll(async()=>await painting()===before,{timeout:3000}).toBe(true)
   await page.emulateMedia({reducedMotion:'reduce'})
   await expect(page.locator('.ink-life.ink-lake')).not.toHaveAttribute('data-playing','')
   await expect(page.locator('.boat-tale .skiff')).toHaveCSS('transform','matrix(1, 0, 0, 1, 125, 36)')
