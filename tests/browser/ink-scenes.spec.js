@@ -417,7 +417,7 @@ for(const width of [1440,390,320])for(const theme of ['light','dark'])test('scho
   await expect(education.locator('.coursework button')).toHaveCount(8)
 })
 
-for (const viewport of [{width:1440,height:900}, {width:390,height:844}]) {
+for (const viewport of [{width:1440,height:900}, {width:801,height:900}, {width:800,height:900}, {width:768,height:1024}, {width:721,height:900}, {width:720,height:900}, {width:390,height:844}]) {
   for (const colorScheme of ['light','dark']) {
     test.describe(`paired artwork ${viewport.width} ${colorScheme}`, () => {
       test.use({viewport,colorScheme,reducedMotion:'reduce',isMobile:viewport.width<721,hasTouch:viewport.width<721})
@@ -433,7 +433,7 @@ for (const viewport of [{width:1440,height:900}, {width:390,height:844}]) {
         const right=await readPaint(education,'::before')
         const left=await readPaint(education,'::after')
         expect(right.image).toContain('scholar-treasures.webp')
-        if(viewport.width>800) {
+        if(viewport.width>720) {
           expect(left.image).toContain('academy.webp')
           expect(left.size).toBe('auto 100%')
           expect(left.pointer).toBe('none')

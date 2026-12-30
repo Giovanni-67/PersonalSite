@@ -920,9 +920,9 @@
   background-image: none !important;
 }
 
-/* In the two-column Education layout, retain the brushes and paper at
-   right and move the academy window and desk to the left. */
-@media (min-width: 801px) {
+/* Above the phone breakpoint, preserve the right brushes and paper and
+   move the academy window and desk to the left in both tablet layouts. */
+@media (min-width: 721px) {
   #education::before {
     mask: linear-gradient(to bottom, transparent, black 90px, black calc(100% - 100px), transparent), linear-gradient(to right, transparent 61%, black 94%);
     mask-composite: intersect;
