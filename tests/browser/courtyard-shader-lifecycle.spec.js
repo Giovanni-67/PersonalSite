@@ -40,7 +40,7 @@ test('skipping the courtyard during shader preparation cancels rendering without
   await page.locator('.skip-link').focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('.courtyard-scroll')).toHaveCount(0)
-  await expect(page.locator('#work')).toBeFocused()
+  await expect(page.locator('#about')).toBeFocused()
   const draws = await page.evaluate(() => window.shaderRetirement.draws)
   await page.evaluate(() => window.releaseShaderCheck())
   await expect.poll(() => page.evaluate(() => window.shaderRetirement.checked)).toBe(true)

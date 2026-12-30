@@ -31,5 +31,5 @@ export default function AboutReveal({ children }) {
       motion.removeEventListener('change', schedule)
     }
   }, [])
-  return <section ref={section} id="about" className="section section--about" aria-labelledby="about-heading"><div className="about-aperture">{children}</div></section>
+  return <section ref={section} id="about" className="section section--about" tabIndex={-1} aria-labelledby="about-heading"><div className="about-aperture">{children}</div></section>
 }

@@ -70,7 +70,7 @@ test('hero stops rendering WebGL when offscreen and stays retired on return', as
     const page = await context.newPage()
     await page.goto(baseURL)
     await expect.poll(() => page.evaluate(() => window.beamDraws)).toBeGreaterThan(5)
-    await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
+    await page.getByRole('link',{name:'Skip to About'}).press('Enter')
     await page.getByRole('radio', { name: 'Skills', exact: true }).click()
     await expect(page).toHaveURL(/#skills$/)
     const drawsDuring = () => page.evaluate(async () => {

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { navigate } from './controls'
 
 test('opening defers distant artwork and skipping avoids the encounter', async ({ page }) => {
   const requests = []
@@ -6,8 +7,9 @@ test('opening defers distant artwork and skipping avoids the encounter', async (
   await page.goto('/')
   await expect(page.locator('#top')).toHaveAttribute('data-state', 'intro')
   expect(requests.some(url => /academy|scholar-treasures|bamboo-manuscript|skills-lower-blossom|lake-ink-scroll|panorama-|scroll-scenes/.test(url))).toBe(false)
-  await page.getByRole('link', { name: 'Skip to Work' }).press('Enter')
-  await expect(page.locator('#work')).toBeFocused()
+  await page.getByRole('link', { name: 'Skip to About' }).press('Enter')
+  await expect(page.locator('#about')).toBeFocused()
+  await navigate(page, 'Work')
   await expect.poll(() => requests.some(url => url.includes('scroll-scenes.webp'))).toBe(true)
   expect(requests.some(url => url.includes('encounter-'))).toBe(false)
 })

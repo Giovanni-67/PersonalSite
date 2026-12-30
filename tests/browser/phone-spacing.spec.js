@@ -4,12 +4,12 @@ test.use({viewport:{width:390,height:844},hasTouch:true})
 
 test('transparent Skip and menu retain focus, tap area and destination',async({page})=>{
   await page.goto('/')
-  const skip=page.getByRole('link',{name:'Skip to Work'})
+  const skip=page.getByRole('link',{name:'Skip to About'})
   await expect(skip).toHaveText('Skip')
   await page.keyboard.press('Tab')
   await expect(skip).toBeFocused()
   await skip.press('Enter')
-  await expect(page.locator('#work')).toBeFocused()
+  await expect(page.locator('#about')).toBeFocused()
   const menu=page.getByRole('button',{name:'Navigation menu'})
   for(const control of [skip,menu]){
     await expect(control).toHaveCSS('background-image','none')

@@ -64,7 +64,7 @@ export default function App() {
   }, [])
 
   return <>
-    <a className="skip-link" href="#work" aria-label="Skip to Work">Skip</a>
+    <a className="skip-link" href="#about" aria-label="Skip to About">Skip</a>
     <Navbar />
     {/* Balance the amber paper in the river painting while retaining local pigment. */}
     <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>

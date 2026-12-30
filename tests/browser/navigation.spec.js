@@ -17,8 +17,9 @@ for (const viewport of [
   test.describe(`initial navigation layout ${viewport.width}x${viewport.height}`, () => {
   test.use({ viewport: { width: viewport.width, height: viewport.height }, reducedMotion: viewport.reducedMotion || 'no-preference' })
   test(`Work lands flush from above and below without reversing at ${viewport.width}x${viewport.height}`, async ({ page }) => {
-    for (const origin of ['top', 'about', 'skills', 'contact']) {
-      if (origin !== 'top') await openNavLink(page, origin[0].toUpperCase() + origin.slice(1))
+    await page.getByRole('link',{name:'Skip to About'}).press('Enter')
+    for (const origin of ['about', 'skills', 'contact']) {
+      await openNavLink(page, origin[0].toUpperCase() + origin.slice(1))
       const source = page.locator(`#${origin}`)
       // Contact can be shorter or taller than the viewport; anchors clamp at the page end.
       await expect.poll(() => source.evaluate(element => {
@@ -34,14 +35,13 @@ for (const viewport of [
         window.navigationPositions = []
         window.recordNavigation = true
         const sample = () => {
-          // Measure from About because the intro is removed during the skip.
+          // Measure from the About anchor to detect late layout corrections.
           window.navigationPositions.push(-document.querySelector('#about').getBoundingClientRect().top)
           if (window.recordNavigation) requestAnimationFrame(sample)
         }
         requestAnimationFrame(sample)
       })
-      if (origin === 'top') await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
-      else await openNavLink(page, 'Work')
+      await openNavLink(page, 'Work')
       await expect(page).toHaveURL(/#work$/)
       await expect.poll(() => page.locator('#work').evaluate(element => Math.abs(element.getBoundingClientRect().top))).toBeLessThan(1)
       await expect.poll(() => page.evaluate(target => Math.abs(scrollY - target), target)).toBeLessThan(1)
@@ -64,7 +64,7 @@ test('the intro starts without a selection and returning to About keeps one sele
   const nav = page.getByRole('navigation')
   const about = nav.getByRole('radio', { name: 'About', exact: true })
   await expect(nav).toBeHidden()
-  await page.getByRole('link', { name: 'Skip to Work' }).press('Enter')
+  await page.getByRole('link', { name: 'Skip to About' }).press('Enter')
   for (const method of ['brand', 'wheel']) {
     const work = nav.getByRole('radio', { name: 'Work', exact: true })
     await work.click()
@@ -80,19 +80,21 @@ test('the intro starts without a selection and returning to About keeps one sele
   }
 })
 
-test('keyboard skip link and repeated Work navigation return to the gallery', async ({page}) => {
+test('keyboard skip focuses About and repeated Work navigation returns to the gallery', async ({page}) => {
   const work=page.locator('#work')
-  const skip=page.getByRole('link',{name:'Skip to Work'})
+  const skip=page.getByRole('link',{name:'Skip to About'})
   await skip.focus()
   await skip.press('Enter')
-  await expect(work).toBeFocused()
+  await expect(page.locator('#about')).toBeFocused()
+  await openNavLink(page, 'Work')
+  await expect.poll(()=>work.evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThan(1)
   await page.locator('#contact').scrollIntoViewIfNeeded()
   await page.getByRole('radio',{name:'Work',exact:true}).press('Space')
   await expect.poll(()=>work.evaluate(el=>Math.abs(el.getBoundingClientRect().top))).toBeLessThan(1)
 })
 test('a project control click during Work navigation does not strand the page; wheel still interrupts', async ({ page }) => {
   const work = page.locator('#work')
-  await page.getByRole('link', { name:'Skip to Work' }).press('Enter')
+  await page.getByRole('link', { name:'Skip to About' }).press('Enter')
   await openNavLink(page,'About')
   await expect.poll(() => page.locator('#about').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
   await openNavLink(page,'Work')
@@ -113,7 +115,8 @@ test('a project control click during Work navigation does not strand the page; w
 })
 
 test('a gallery activation recovers either side of a displaced Work landing', async ({page}) => {
-  await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
+  await page.getByRole('link',{name:'Skip to About'}).press('Enter')
+  await openNavLink(page, 'Work')
   const work = page.locator('#work')
   for (const offset of [-220, 48]) {
     // Wait for the previous journey to release its final frames before displacing it.
@@ -138,7 +141,8 @@ test('a gallery activation recovers either side of a displaced Work landing', as
 test.describe('mobile fallback paper', () => {
   test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:true,colorScheme:'dark'})
   test('a moving paper has a single readable copy and action', async ({page}) => {
-    await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
+    await page.getByRole('link',{name:'Skip to About'}).press('Enter')
+    await openNavLink(page, 'Work')
     const wall=page.getByRole('group',{name:'Project scrolls'})
     await expect.poll(() => page.locator('#work').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
     await page.evaluate(() => {
@@ -171,7 +175,8 @@ test.describe('mobile fallback paper', () => {
     await expect(page).toHaveURL(/#project\/exam/)
   })
   test('vertical touch swipe takes ownership from section navigation', async ({page}) => {
-    await page.getByRole('link',{name:'Skip to Work'}).press('Enter')
+    await page.getByRole('link',{name:'Skip to About'}).press('Enter')
+    await openNavLink(page, 'Work')
     await expect.poll(() => page.locator('#work').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2)
     await openNavLink(page,'About')
     const client = await page.context().newCDPSession(page)

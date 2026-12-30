@@ -76,7 +76,7 @@ test('skip, touch navigation, evidence and theme override',async({browser})=>{
  await page.goto('/')
  await expect(page.locator('.skip-link')).toBeInViewport()
  await page.locator('.skip-link').tap()
- await expect(page.locator('#work-title')).toBeInViewport()
+ await expect(page.locator('#about-heading')).toBeInViewport()
  await page.locator('.phone-trigger').tap()
  await page.locator('.phone-theme').tap()
  await expect(page.locator('html')).toHaveAttribute('data-theme','light')

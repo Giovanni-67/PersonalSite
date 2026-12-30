@@ -59,8 +59,8 @@ export default function Hero() {
       if (!location.hash && !history.state?.introComplete) {
         history.replaceState({...history.state, introComplete:true}, '', location.href)
       }
-      // The native skip link focused Work before the intro left the layout.
-      if (document.activeElement?.id === 'work') {
+      // The native skip link focused About before the intro left the layout.
+      if (document.activeElement?.id === 'about') {
         document.activeElement.scrollIntoView({ behavior: 'instant', block: 'start' })
       } else if (offset.current !== null) {
         window.scrollTo({ top: offset.current, behavior: 'instant' })
@@ -73,10 +73,10 @@ export default function Hero() {
       const top = about.getBoundingClientRect().top
       if (top <= 0) finish(-top)
     }
-    const skip = document.querySelector('.skip-link[href="#work"]')
+    const skip = document.querySelector('.skip-link[href="#about"]')
     function skipIntro(event) {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-      // Let the native anchor position and focus Work in its final layout.
+      // Let the native anchor position and focus About in its final layout.
       flushSync(() => setComplete(true))
     }
     skip?.addEventListener('click', skipIntro)
