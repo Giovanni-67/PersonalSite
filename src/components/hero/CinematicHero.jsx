@@ -52,6 +52,9 @@ export default function CinematicHero({ onComplete }) {
       frame = 0
       if (state !== 'playing') return
       const progress = performanceProgress(6.5 + film.currentTime)
+      // Return to the authored speed before the braking turn and staff lift.
+      const rate = progress < .47 ? 1.1 : 1
+      if (film.playbackRate !== rate) film.playbackRate = rate
       if (root.dataset.progress === progress.toFixed(5)) {
         frame = requestAnimationFrame(paint)
         return
