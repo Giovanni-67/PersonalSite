@@ -63,3 +63,18 @@ test('normal-motion drags settle on middle entries and rapid arrows stay in sync
  expect(activeBounds.x+activeBounds.width).toBeLessThanOrEqual(rowBounds.x+rowBounds.width+1)
  await page.screenshot({path:'.local/experience-refinement-light.png'})
 })
+
+test('the incoming river follows each arrow through wrap and rapid reversals', async ({page})=>{
+  await page.goto('/#experience')
+  const river=page.locator('.river')
+  for(const sign of [1,1,1,1,-1,-1,-1,-1,1,-1,1,-1]){
+    await page.getByRole('button',{name:sign>0?'Next experience':'Previous experience'}).click()
+    const delta=await river.evaluate(async el=>{
+      const x=el.getBoundingClientRect().x
+      for(let i=0;i<5;i++)await new Promise(requestAnimationFrame)
+      return el.getBoundingClientRect().x-x
+    })
+    expect(delta*sign).toBeGreaterThan(0)
+  }
+  await expect(page.getByRole('tab',{selected:true})).toContainText('Teaching Assistant')
+})

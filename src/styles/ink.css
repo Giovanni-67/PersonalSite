@@ -447,17 +447,39 @@
   margin-left: calc(50% - 50vw);
 }
 .river-view {
+  position: relative;
   mask: var(--mist) center/100% 100% no-repeat;
 }
 .handscroll:active {
   cursor: grabbing;
 }
-.river {
+.river, .river-bank {
   position: relative;
   width: max(144%, 980px);
   aspect-ratio: 4.04;
   transform: translateX(calc((100vw - 100%) * var(--progress)));
-  transition: transform 1.2s cubic-bezier(0.22, 0.62, 0.22, 1);
+}
+.river-bank {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--river) center/100% 100%;
+  filter: var(--river-tone);
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .river-bank, .river-bank + .river {
+    animation: river-arrive 1s cubic-bezier(.22,.62,.22,1) both;
+  }
+  .river-bank { animation-name: river-depart; }
+}
+@keyframes river-arrive {
+  from { translate: calc(-9vw * var(--direction)); opacity: 0; }
+  to { translate: 0; opacity: 1; }
+}
+@keyframes river-depart {
+  from { visibility: visible; translate: 0; }
+  to { visibility: hidden; translate: calc(9vw * var(--direction)); }
 }
 .river::before {
   content: '';
@@ -914,6 +936,7 @@
 /* Suppress only the offscreen paintings, including the inline scroll fallback. */
 #work:not([data-art-ready])::before,
 #work:not([data-art-ready]) .work-poster,
+#experience:not([data-art-ready]) .river-bank,
 #experience:not([data-art-ready]) .river::before,
 #education:not([data-art-ready])::before,
 #skills:not([data-art-ready])::before {
