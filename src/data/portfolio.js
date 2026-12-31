@@ -5,6 +5,7 @@ export const projects = [
     category: 'Entrepreneurial experience',
     context: 'Team Twofold · Cal Poly AI Hackathon · November 2026',
     stack: ['TypeScript', 'Next.js', 'Supabase'],
+    posterStack: ['Qwen 3.8-27B', 'Groq', 'MathLive', 'BigInt'],
     description: 'An AI math tutor that reads handwritten algebra. I built a review step so students can correct a misread symbol before Newton suggests what to try next.',
     details: [
       'Integrated Groq-hosted Qwen handwriting recognition with student review before checking.',

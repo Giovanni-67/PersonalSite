@@ -7,7 +7,7 @@ const smoothstep = (a, b, v) => {
 // This hit region encloses the lettering, not an unrelated viewport offset.
 export const CTA_UV = { left: .55, right: .885, top: .81, bottom: .92 }
 export const CTA_TEXT = 'Click'
-export const stackText = project => project.stack.join(' / ') + (project.status ? ' · ' + project.status : '')
+export const stackText = project => (project.posterStack ?? project.stack).join(' / ') + (project.status ? ' · ' + project.status : '')
 export function projectPoint(state, index, u, v) {
   const { width, height, radius, halfHeight, arc, step, position, velocity, wind, windIndex } = state
   // Match the actual vertex shader, including lower drift and velocity deformation.

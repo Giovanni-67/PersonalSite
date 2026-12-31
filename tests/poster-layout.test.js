@@ -26,7 +26,17 @@ test('CTA geometry tracks the same curled, moving paper in desktop and tablet di
 test('poster stack is plain compact project data, with no decorative action arrow', () => {
   assert.equal(CTA_TEXT,'Click')
   for(const project of projects) {
-    assert.ok(stackText(project).startsWith(project.stack.join(' / ')))
+    assert.ok(stackText(project).startsWith((project.posterStack ?? project.stack).join(' / ')))
     assert.ok(!stackText(project).includes('Skills:'))
+  }
+})
+
+test('Newton poster highlights its implemented recognition and exact math while preserving the detail stack', () => {
+  const newton = projects.find(project => project.variant === 'newton')
+  assert.equal(stackText(newton), 'Qwen 3.8-27B / Groq / MathLive / BigInt')
+  assert.deepEqual(newton.stack, ['TypeScript', 'Next.js', 'Supabase'])
+  for (const project of projects.filter(project => project.variant !== 'newton')) {
+    assert.equal(project.posterStack, undefined)
+    assert.ok(stackText(project).startsWith(project.stack.join(' / ')))
   }
 })
