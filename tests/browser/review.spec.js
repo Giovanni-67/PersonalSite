@@ -22,7 +22,7 @@ for(const width of [390,1440]) for(const colorScheme of ['light','dark']){
  await expect(page.locator('html')).toHaveAttribute('data-theme',colorScheme)
  await expect(page.locator('.work-wall .poster-description')).toContainText('An AI math tutor')
  await expect(page.locator('.work-caption, .work-summary')).toHaveCount(0)
- await expect(page.locator('.work-wall .work-stack')).toHaveText('TypeScript / Next.js / Supabase')
+ await expect(page.locator('.work-wall .work-stack')).toHaveText('Qwen 3.8-27B / Groq / MathLive / BigInt')
  await expect(link.locator('svg')).toHaveCount(0)
  if(width===390){
    expect(await page.locator('.work-poster .poster-copy h3').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Switzer')
