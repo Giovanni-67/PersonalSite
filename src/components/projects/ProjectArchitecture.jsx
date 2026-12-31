@@ -222,10 +222,10 @@ export default function ProjectArchitecture({ project, onClose }) {
       <div className="study-hero">
         <div className="study-title">
           <h2 id="detail-title" tabIndex={-1}>{project.title}</h2>
+          {project.status && <p className="study-context">{project.status}</p>}
           <p className="work-stack">{project.stack.join(' / ')}</p>
           <p className="study-description">{study.overview}</p>
           {project.context && <p className="study-context">{project.context}</p>}
-          {project.status && <p className="study-context">{project.status}</p>}
           <p className="study-choice"><strong>{contributions[project.variant]}</strong><br />{study.decision}</p>
           {(project.url || study.source) && <div className="study-links">
             {project.url && <a className="work-link" href={project.url} target="_blank" rel="noreferrer">Try {project.variant === 'newton' ? 'Newton' : project.title}</a>}

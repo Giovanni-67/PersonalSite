@@ -63,6 +63,7 @@ export const projects = [
   {
     title: 'Rewind',
     variant: 'rewind',
+    status: 'In Progress',
     category: 'Independent project',
     stack: ['TypeScript SDK', 'DOM Event APIs', 'Node.js', 'Playwright', 'JSON'],
     description: 'Rewind captures browser interactions with consent and replays bugs without retaining form values. It verifies whether the original failure returns, rather than merely reporting an exception.',

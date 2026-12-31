@@ -8,6 +8,8 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 1440, hei
     await page.goto('/#project/rewind')
     const dialog = page.getByRole('dialog', { name: 'Rewind' })
     await expect(dialog).toBeVisible()
+    await expect(dialog.getByText('In Progress', {exact: true})).toBeInViewport()
+    await expect(dialog.locator('.study-title > h2 + .study-context')).toHaveText('In Progress')
     const tabs = dialog.getByRole('navigation', { name: 'Project sections' })
     await expect(dialog.getByRole('link', { name: 'Source Code' })).toHaveAttribute('href', 'https://github.com/Giovanni-67/Rewind')
     await expect(dialog.getByText('Privacy-First Bug Reproduction & Regression Testing')).toBeVisible()
