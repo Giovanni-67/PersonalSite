@@ -64,17 +64,50 @@ test('normal-motion drags settle on middle entries and rapid arrows stay in sync
  await page.screenshot({path:'.local/experience-refinement-light.png'})
 })
 
-test('the incoming river follows each arrow through wrap and rapid reversals', async ({page})=>{
+test('river movement follows arrows and retains the real scene across rapid reversals', async ({page})=>{
+  await page.setViewportSize({width:390,height:844})
   await page.goto('/#experience')
-  const river=page.locator('.river')
-  for(const sign of [1,1,1,1,-1,-1,-1,-1,1,-1,1,-1]){
-    await page.getByRole('button',{name:sign>0?'Next experience':'Previous experience'}).click()
+  const river=page.locator('.river'), bank=page.locator('.river-bank')
+  const next=page.getByRole('button',{name:'Next experience'})
+  const prev=page.getByRole('button',{name:'Previous experience'})
+  // For normal settled moves, both incoming/outgoing travel in input direction.
+  for(const sign of [1,1,1,1,-1,-1,-1,-1]){
+    await (sign>0?next:prev).click()
+    await expect(bank).toHaveCount(1)
+    await expect(bank.locator('.ink-life')).toHaveCount(1)
     const delta=await river.evaluate(async el=>{
       const x=el.getBoundingClientRect().x
       for(let i=0;i<5;i++)await new Promise(requestAnimationFrame)
       return el.getBoundingClientRect().x-x
     })
     expect(delta*sign).toBeGreaterThan(0)
+    await expect(bank).toHaveCount(0)
   }
+  // Freeze the actual rendered phase, reverse, and verify both real nodes
+  // begin at exactly their prior pose/opacity rather than jumping to a crop.
+  await next.click()
+  const before=await page.locator('.river-view').evaluate(el=>{
+    const nodes=[...el.querySelectorAll('[data-chapter]')]
+    for(const layer of nodes)for(const a of layer.getAnimations()) {a.pause();a.currentTime=380}
+    window.__priorRiverNodes=nodes
+    return nodes.map(node=>({id:node.dataset.chapter,x:node.getBoundingClientRect().x,opacity:Number(getComputedStyle(node).opacity)}))
+  })
+  await prev.click()
+  const after=await page.locator('.river-view').evaluate(el=>{
+    const nodes=[...el.querySelectorAll('[data-chapter]')]
+    for(const layer of nodes)for(const a of layer.getAnimations()){a.pause();a.currentTime=0}
+    const result=nodes.map(node=>({id:node.dataset.chapter,x:node.getBoundingClientRect().x,opacity:Number(getComputedStyle(node).opacity),retained:window.__priorRiverNodes.includes(node)}))
+    for(const layer of nodes)for(const a of layer.getAnimations())a.play()
+    return result
+  })
+  expect(after).toHaveLength(2)
+  for(const layer of before){
+    const same=after.find(el=>el.id===layer.id)
+    expect(same.retained).toBe(true)
+    expect(Math.abs(same.x-layer.x)).toBeLessThan(2)
+    expect(Math.abs(same.opacity-layer.opacity)).toBeLessThan(.03)
+  }
+  await expect(bank).toHaveCount(0)
   await expect(page.getByRole('tab',{selected:true})).toContainText('Teaching Assistant')
+  await expect(river.locator('.stump-tale')).toBeVisible()
 })

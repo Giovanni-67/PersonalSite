@@ -7,10 +7,10 @@ const initialIndex = Math.max(0, experience.findIndex(item => item.id === 'coder
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
 
 export default function Experience() {
-  const [{selected, previous, direction}, setScene] = useState({selected:initialIndex, previous:initialIndex, direction:0})
+  const [{selected, direction}, setScene] = useState({selected:initialIndex, direction:0})
   function changeScene(next, direction) {
     setScene(current => current.selected === next ? current : {
-      selected:next, previous:current.selected, direction
+      selected:next, direction
     })
   }
   const track = useRef(null)
@@ -109,7 +109,7 @@ export default function Experience() {
         </div>
       </header>
       <div className="career__stage">
-        <Handscroll direction={direction} previousId={experience[previous].id} index={selected} count={experience.length} select={select} experienceId={item.id} />
+        <Handscroll direction={direction} index={selected} count={experience.length} select={select} experienceId={item.id} />
         <div className="career__scroller" ref={track} role="tablist" aria-label="Experience timeline"
           onScroll={syncTouchScroll} onPointerDown={start} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
           onClickCapture={event=>{if(suppressClick.current&&event.detail!==0){event.preventDefault();event.stopPropagation();suppressClick.current=false}}}>

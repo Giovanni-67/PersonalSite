@@ -205,7 +205,7 @@ test('the background stories pause out of view and respect motion changes', asyn
   const scenes = page.locator('.ink-life')
   await expect(scenes).toHaveCount(5)
   for (const id of ['about', 'work', 'experience', 'skills','contact']) {
-    const scene = page.locator('#' + id + ' .ink-life')
+    const scene = page.locator('#' + id + (id === 'experience' ? ' .river .ink-life' : ' .ink-life'))
     await scene.evaluate(el => el.scrollIntoView({behavior: 'instant', block: 'center'}))
     if (id === 'experience') {
       await page.getByRole('tablist', { name: 'Experience timeline' }).getByRole('tab').filter({hasText:'CSAI Club, Cal Poly'}).click()

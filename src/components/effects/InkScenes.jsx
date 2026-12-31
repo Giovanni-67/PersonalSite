@@ -1,5 +1,5 @@
 import InkLife, { riverChapterProgress } from './InkLife'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const base = import.meta.env.BASE_URL + 'assets/ink/'
 
@@ -229,7 +229,82 @@ function LakeSurface() {
 export const Lake = () => <><LakeSurface /><InkLife scene="lake" /></>
 export const InkWash = () => <><div className="painting ink" aria-hidden="true" /><InkLife scene="peaks" /></>
 
-export function Handscroll({ index, count, select, experienceId, previousId, direction }) {
+// Retain the actual painted scene and its cameo until the directional
+// transition finishes; when interrupted, continue from its rendered pose.
+function RiverTransition({ experienceId, direction }) {
+  const [scene, setScene] = useState(() => ({ active: experienceId, layers: [experienceId] }))
+  const nodes = useRef(new Map())
+  const serial = useRef(0)
+  const animations = useRef(new Map())
+  if (scene.active !== experienceId) {
+    setScene({ active: experienceId, layers: scene.layers.includes(experienceId) ? scene.layers : [...scene.layers, experienceId] })
+  }
+  useLayoutEffect(() => {
+    const turn = ++serial.current
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+    const layers = [...nodes.current.entries()]
+    const hadScene = layers.some(([,el]) => el.dataset.rendered === 'true')
+    function settle() {
+      for (const [id,el] of layers) {
+        animations.current.get(id)?.cancel()
+        animations.current.delete(id)
+        el.style.translate = '0px'
+        el.style.opacity = id === experienceId ? '1' : '0'
+        el.dataset.rendered = 'true'
+      }
+      setScene(current => current.active === experienceId && current.layers.length > 1
+        ? {active: experienceId, layers: [experienceId]} : current)
+    }
+    if (!hadScene || !direction || reduce.matches) {
+      settle()
+      return
+    }
+    const shift = Math.min(180, Math.max(56, innerWidth * .18)) * direction
+    // Read every layer before cancelling any animation, so fast reversals
+    // preserve the frame the visitor was actually looking at.
+    const snapshots = layers.map(([id,el]) => {
+      const css = getComputedStyle(el)
+      const initialized = el.dataset.rendered === 'true'
+      return {id,el,x:initialized ? (parseFloat(css.translate) || 0) : -shift,
+        opacity:initialized ? Number(css.opacity) : 0}
+    })
+    const waits = []
+    for (const {id,el,x,opacity} of snapshots) {
+      animations.current.get(id)?.cancel()
+      el.dataset.rendered = 'true'
+      const active = id === experienceId
+      const endX = active ? 0 : x + shift
+      const endOpacity = active ? 1 : 0
+      el.style.translate = endX + 'px'
+      el.style.opacity = String(endOpacity)
+      const animation = el.animate([
+        {translate: x + 'px', opacity},
+        {translate: endX + 'px', opacity: endOpacity}
+      ], {duration: 1050, easing: 'cubic-bezier(.22,.62,.22,1)'})
+      animations.current.set(id,animation)
+      waits.push(animation.finished)
+    }
+    Promise.allSettled(waits).then(() => {
+      if (turn !== serial.current) return
+      animations.current.clear()
+      setScene(current => current.active === experienceId
+        ? {active: experienceId, layers:[experienceId]} : current)
+    })
+    const motionChanged = () => { if (reduce.matches) {++serial.current;settle()} }
+    reduce.addEventListener('change',motionChanged)
+    return () => reduce.removeEventListener('change',motionChanged)
+  }, [experienceId, direction])
+  return <div className="river-view" style={{'--direction':direction}}>
+    {scene.layers.map(id => <div key={id} ref={el => { if(el) nodes.current.set(id,el); else nodes.current.delete(id) }}
+      className={id===experienceId?'river':'river-bank'}
+      data-chapter={id} style={{'--progress':riverChapterProgress(id)}}>
+      <div className="river-mist" />
+      <InkLife scene="river" chapter={id} />
+    </div>)}
+  </div>
+}
+
+export function Handscroll({ index, count, select, experienceId, direction }) {
   const start = useRef(null)
   return (
     <div
@@ -255,14 +330,7 @@ export function Handscroll({ index, count, select, experienceId, previousId, dir
         start.current = null
       }}
     >
-      <div className="river-view" style={{ '--direction': direction }}>
-        {direction !== 0 && <div key={'bank-'+experienceId} className="river-bank"
-          style={{ '--progress': riverChapterProgress(previousId) }} />}
-        <div key={experienceId} className="river" style={{ '--progress': riverChapterProgress(experienceId) }}>
-          <div className="river-mist" />
-          <InkLife key={experienceId} scene="river" chapter={experienceId} />
-        </div>
-      </div>
+      <RiverTransition experienceId={experienceId} direction={direction} />
     </div>
   )
 }
