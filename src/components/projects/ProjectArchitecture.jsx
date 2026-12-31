@@ -138,7 +138,7 @@ function Architecture({ study, project, next }) {
       </div>
     </div>
     <div className="architecture-example">
-      <h4>{project.variant==='rewind'?'Planned Workflow Simulation':'Local Simulation'}</h4>
+      <h4>{project.variant==='rewind'?'Verified Replay Illustration':'Local Simulation'}</h4>
       <div className="simulation-controls">
         <label>{study.question}
           <select value={sample} onChange={e=>{setSample(Number(e.target.value));setRun(0);setStep(-1)}}>{study.examples.map((ex,i)=><option key={ex.name} value={i}>{ex.name}</option>)}</select>
@@ -206,7 +206,7 @@ const contributions = {
   exam: 'Full-stack development and database migration',
   minecraft: 'Java gameplay balancing',
   slo: 'Opportunity search and matching',
-  rewind: 'Local checkout replay',
+  rewind: 'Privacy-First Bug Reproduction & Regression Testing',
   redis: 'TCP server and persistence',
 }
 
@@ -250,7 +250,7 @@ export default function ProjectArchitecture({ project, onClose }) {
             <p>{study.problem}</p>
             <p>{study.example}</p>
           </div>
-          <div className="case-item"><h4>{project.variant==='rewind'?'Project Scope':project.variant==='minecraft'?'Contributions':'Project Work'}</h4><ul>{project.details.map(d=><li key={d}>{d}</li>)}</ul></div>
+          <div className="case-item"><h4>{project.variant==='rewind'?'Engineering Contributions':project.variant==='minecraft'?'Contributions':'Project Work'}</h4><ul>{project.details.map(d=><li key={d}>{d}</li>)}</ul>{study.roadmap && <><h4>Next Architecture</h4><p>{study.roadmap}</p></>}</div>
         </div>
       </section>
     </div>
