@@ -27,7 +27,7 @@ test('poster summaries distinguish real implementations, local verification and 
   assert.match(by('minecraft').description, /four character classes/)
   assert.match(by('slo').description, /Cal Poly clubs, research and competitions/)
   assert.equal(by('slo').status, undefined)
-  assert.equal(by('rewind').status, undefined)
+  assert.equal(by('rewind').status, 'In Progress')
   assert.match(by('rewind').description, /with consent/)
   assert.match(by('rewind').details.join(' '), /public source contains the original checkout workflow/)
   assert.match(studyFor(by('rewind')).roadmap, /planned integrations, not features of the current runner/)
