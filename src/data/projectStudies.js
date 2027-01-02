@@ -19,7 +19,7 @@ const records = {
     ],
   },
   exam: {
-    photo: 'exam-registration.webp', alt: 'Students seated at desks in an examination room.', source: 'https://github.com/Giovanni-67/ExamRegistration',
+    source: 'https://github.com/Giovanni-67/ExamRegistration',
     overview: 'I built two views of the same exam schedule. Instructors create sessions and set capacity. Students can reserve a time, review their appointments and cancel a booking to free up a seat.',
     problem: 'Two students open the same exam schedule. Both see one seat left, and both click Book. Even if each page showed the right count when it loaded, the second request may arrive while the first is still saving.',
     example: 'I had to handle a second race too. One student could submit several requests at once and exceed the three-booking limit. Locking the student record lets the app check that limit in order, while locking the session protects the last seat across different students.',
@@ -38,7 +38,6 @@ const records = {
     ],
   },
   minecraft: {
-    photo: 'minecraft.webp', alt: 'A Minecraft town with block-built streets and towers.',
     overview: 'I worked directly with the server founder on a live Java update. My part was translating player feedback into specific rules for how characters deal damage, recover health and move.',
     problem: 'A balance change can come down to a single block. If an Archer lands a shot from 24 blocks away and then from 25, those hits fall into different damage bands. The boundary matters as much as the damage value.',
     example: 'Other classes had a different constraint. A Paladin could have the right abilities and still run out of room to use them. Combining two effects on one disc freed a hotbar slot while keeping both effects available.',
@@ -55,7 +54,7 @@ const records = {
     })),
   },
   slo: {
-    photo: 'cal-poly-slo.webp', alt: 'Aerial view of the Cal Poly San Luis Obispo campus.', source: 'https://github.com/Giovanni-67/Cal-Poly-Opportunities',
+    source: 'https://github.com/Giovanni-67/Cal-Poly-Opportunities',
     overview: 'I built SLO Opportunities for students who have an interest in mind but don’t know which club, lab or event to search for. They can start with a major, combine interests or browse the whole catalog.',
     problem: 'Suppose you want to build a robot. A club might offer weekly build sessions, a lab might need programming help, and a competition might be recruiting a team. Searching one campus directory at a time makes it easy to miss two of those paths.',
     example: 'I wanted students to see why a suggestion appeared. A major can be a useful starting point, but it can also hide a good fit in another department. Students can remove that restriction, compare the reasons for each match and check the original listing before committing.',
@@ -72,7 +71,6 @@ const records = {
     })),
   },
   rewind: {
-    photo: 'rewind.webp', alt: 'An illustration of a figure inspecting a display through a magnifying glass.',
     source: 'https://github.com/Giovanni-67/Rewind',
     overview: 'Rewind is an automated bug reproduction and regression-testing project: a developer needs the sequence that caused a failure, not just an error message. I built a privacy-first browser recorder and a verified replay runner that reconstruct supported failures from action identifiers instead of retaining what the user typed.',
     problem: 'A screenshot or exception tells a developer where something went wrong, but often not which interactions caused it. Recording an entire session can expose credentials, form values and personal information. Rewind separates evidence collection from replay so the original defect can be checked without copying the original input.',
@@ -93,7 +91,6 @@ const records = {
     ],
   },
   redis: {
-    photo: 'redis.webp', alt: 'A diagram of network service data structures.',
     overview: 'I built a Python server that several clients can connect to over TCP. Each client sends commands over its own connection, but they all read and write the same set of keys.',
     problem: 'Imagine two clients sharing a scoreboard. One saves a score of 7 while another asks for the current score. If the key is new, the reader might get 7 or find nothing. The order in which the server handles the commands explains both results.',
     example: 'The two command sequences show what each one can observe. Swapping the order of the read and write changes the reply even though the commands are identical. Restarting the server raises a separate question about which values survive after every connection closes.',
@@ -113,7 +110,7 @@ const records = {
 }
 
 export const studyFor = project => records[project.variant]
-export const photoUrl = (project, gallery = false) => {
-  const photo = studyFor(project).photo
-  return import.meta.env.BASE_URL + 'assets/projects/' + (gallery ? 'gallery/' + photo.replace(/\.[^.]+$/, '.webp') : photo)
+export const photoUrl = project => {
+  const photo = studyFor(project)?.photo
+  return photo ? import.meta.env.BASE_URL + 'assets/projects/' + photo : null
 }

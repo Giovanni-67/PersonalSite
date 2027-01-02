@@ -112,3 +112,16 @@ test('each study adds a distinct overview, problem and worked example', () => {
     assert.equal(new Set(parts).size, parts.length, project.variant)
   }
 })
+
+test('only Newton retains the case study photo that is actually rendered', () => {
+  for (const project of projects) {
+    const study = studyFor(project)
+    if (project.variant === 'newton') {
+      assert.equal(study.photo, 'newton.png')
+      assert.match(study.alt, /personal tutor/)
+    } else {
+      assert.equal(study.photo, undefined)
+      assert.equal(study.alt, undefined)
+    }
+  }
+})

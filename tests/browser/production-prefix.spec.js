@@ -16,7 +16,7 @@ test('Pages build serves the complete courtyard and all asset bytes below /Perso
   try {
     const origin = 'http://127.0.0.1:' + server.httpServer.address().port
     const url = origin + base
-    expect((await request.get(origin + '/assets/environments/pagoda.glb')).status()).toBe(404)
+    expect((await request.get(origin + '/assets/environments/wukong.glb')).status()).toBe(404)
     const failures = []
     page.on('pageerror', error => failures.push(error.message))
     page.on('response', response => {
